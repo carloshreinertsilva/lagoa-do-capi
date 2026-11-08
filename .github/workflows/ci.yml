@@ -1,0 +1,42 @@
+# Confere o jogo a cada envio para a main e em cada pull request:
+# formatação, análise, testes e a versão web compilando.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', '.claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.7
+
+jobs:
+  flutter:
+    name: Flutter (análise e testes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: Formatação
+        run: dart format --output=none --set-exit-if-changed lib test tool
+      - name: Análise
+        run: flutter analyze
+      - name: Testes de unidade
+        run: flutter test
+      - name: Versão web
+        run: flutter build web --release
