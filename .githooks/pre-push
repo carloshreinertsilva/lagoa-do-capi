@@ -1,0 +1,9 @@
+#!/bin/sh
+# Impede envio direto para a main: toda mudança entra por pull request.
+while read -r _local _sha ref _rsha; do
+  if [ "$ref" = "refs/heads/main" ]; then
+    echo "Envio direto para a main bloqueado. Use uma branch e um pull request." >&2
+    exit 1
+  fi
+done
+exit 0
