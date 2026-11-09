@@ -4,6 +4,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import '../core/fases.dart';
+import '../core/missoes.dart';
 import '../game/lagoa_game.dart';
 import '../l10n/idioma.dart';
 import '../services/progresso.dart';
@@ -46,6 +47,10 @@ String objetivo(Fase f) {
     'filhotes',
     'Os filhotes estão presos nas bolhas. Limpe as frutas acima deles para que subam até a superfície.',
   ),
+  4 => (
+    'missoes',
+    'A partir de agora você tem 3 missões por dia. Complete todas para manter sua sequência de dias!',
+  ),
   5 => (
     'coleta',
     'Nesta fase, a meta é coletar uma fruta específica. Fique de olho nela!',
@@ -72,7 +77,8 @@ class _JogoScreenState extends State<JogoScreen> {
   bool? _resultado;
   int _estrelas = 0;
   String? _aviso;
-  Timer? _timer;
+  String? _banner;
+  Timer? _timer, _timerBanner;
 
   Fase get _fase => Fases.numero(widget.numero);
 
@@ -90,7 +96,8 @@ class _JogoScreenState extends State<JogoScreen> {
   void _novoJogo() {
     _carregado = false;
     _jogo = LagoaGame(fase: _fase, aoMudar: _mudou, aoFim: _fim)
-      ..aoComemorar = _comemora;
+      ..aoComemorar = _comemora
+      ..aoJogar = ((r) => _registra(EventoJogada.de(r)));
     _jogo.loaded.then((_) {
       if (mounted) setState(() => _carregado = true);
     });
@@ -108,8 +115,32 @@ class _JogoScreenState extends State<JogoScreen> {
     });
   }
 
+  void _registra(EventoJogada e) {
+    final r = widget.progresso.registra(e);
+    if (r == null || !mounted) return;
+    if (r.diaCompleto) {
+      _mostraBanner(
+        tr('Missões de hoje completas! Sequência: {n}. +{e} estrelas', {
+          'n': r.sequencia,
+          'e': r.estrelas,
+        }),
+      );
+    } else if (r.novas > 0) {
+      _mostraBanner(tr('Missão concluída!'));
+    }
+  }
+
+  void _mostraBanner(String texto) {
+    _timerBanner?.cancel();
+    setState(() => _banner = texto);
+    _timerBanner = Timer(const Duration(milliseconds: 2600), () {
+      if (mounted) setState(() => _banner = null);
+    });
+  }
+
   void _fim(bool venceu) {
     if (!mounted) return;
+    if (venceu) _registra(const EventoJogada(vitorias: 1));
     Sons.toca(venceu ? 'win.wav' : 'lose.wav');
     if (venceu) {
       final sobra = _jogo.restantes / _fase.jogadas;
@@ -131,6 +162,7 @@ class _JogoScreenState extends State<JogoScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _timerBanner?.cancel();
     super.dispose();
   }
 
@@ -264,6 +296,7 @@ class _JogoScreenState extends State<JogoScreen> {
                   ],
                 ),
               ),
+              if (_banner != null) _bannerMissao(),
               if (_aviso != null) _cartaoAviso(),
               if (_resultado != null) _cartaoFim(),
             ],
@@ -324,6 +357,35 @@ class _JogoScreenState extends State<JogoScreen> {
           ),
         ),
       );
+
+  Widget _bannerMissao() => Positioned(
+    left: 20,
+    right: 20,
+    bottom: 24,
+    child: IgnorePointer(
+      child: Semantics(
+        liveRegion: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Cores.painel,
+            border: Border.all(color: Cores.ouro, width: 2),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.local_fire_department_rounded,
+                color: Color(0xFFFF8A3D),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(_banner!, style: corpo(15))),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _cartaoAviso() => _cartao([
     Text(tr('Novidade!'), style: titulo(26, Cores.ouro)),

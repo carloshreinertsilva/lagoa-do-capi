@@ -38,17 +38,30 @@ dart run tool/simulate.dart 1 30 40
 
 Referência atual do robô: fases normais 77%, difíceis 51% e de alívio 92%.
 
-## Refazer as frutas
+## Refazer a arte
+
+As frutas são pintadas no Gemini, em vinil 3D, com fundo liso verde `#00FF00`
+(magenta `#FF00FF` no limão). Os originais ficam em `art/frutas/fontes/`. Para
+recortar uma fruta nova, gere o PNG em `art/frutas/` a partir do recorte:
 
 ```sh
-node tool/arte/servir.js
-```
-
-Abra http://127.0.0.1:18791/, rode `gerar()` no console e depois:
-
-```sh
+python tool/arte/recortar_fundo.py art/frutas/fontes/caju.jpg art/frutas/fontes/caju.webp
+python -c "from PIL import Image; Image.open('art/frutas/fontes/caju.webp').save('art/frutas/caju.png')"
 python tool/arte/montar.py
 ```
+
+A bolha e as medalhas dos especiais são renderizadas em 3D: rode
+`node tool/arte/servir.js`, abra http://127.0.0.1:18791/, execute
+`gerar(['bolha', 'esp_linhah', 'esp_linhav', 'esp_pa', 'esp_redemoinho'])` no
+console e depois `montar.py`.
+
+## Missões e sequência de dias
+
+A partir da fase 4, o jogador recebe 3 missões por dia, iguais para todos com o
+mesmo progresso (`lib/core/missoes.dart`). Concluir as 3 soma um dia à sequência
+e dá 2 estrelas, com prêmios fixos aos 3, 7, 14 e a cada 30 dias. Um dia perdido
+é perdoado uma vez, e o perdão volta a cada 7 dias seguidos. A recompensa vem
+das missões, nunca do tempo no app, e o dia termina quando as 3 ficam prontas.
 
 ## Ainda não tem
 

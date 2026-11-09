@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lagoa/core/missoes.dart';
+import 'package:lagoa/l10n/idioma.dart';
+import 'package:lagoa/screens/missoes_sheet.dart';
+
+void main() {
+  for (final largura in [320.0, 375.0]) {
+    for (final idioma in ['pt', 'en', 'es']) {
+      testWidgets('painel cabe em $largura px ($idioma)', (t) async {
+        idiomaAtual = idioma;
+        addTearDown(() => idiomaAtual = 'pt');
+        t.view.physicalSize = Size(largura, 720);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        final e = EstadoMissoes(sequencia: 12, ultimoDia: 400)
+          ..garanteDia(400, 12);
+        await t.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: MissoesSheet(estado: e, hoje: 400)),
+          ),
+        );
+        expect(t.takeException(), isNull);
+        expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
+      });
+    }
+  }
+}

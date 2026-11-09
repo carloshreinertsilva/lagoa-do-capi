@@ -74,6 +74,9 @@ class LagoaGame extends FlameGame {
   /// Chamado em jogadas bonitas: o Capi comemora.
   void Function()? aoComemorar;
 
+  /// Cada jogada concluída, para as missões do dia.
+  void Function(Resultado)? aoJogar;
+
   late Lagoa lagoa;
   int usadas = 0;
   late final _Cena _cena;
@@ -376,6 +379,7 @@ class _Cena extends PositionComponent
       _anima(sb_, r: d(a_.r), c: d(a_.c), ms: 130),
     ]);
     final res = l.troca(a_, b)!;
+    game.aoJogar?.call(res);
     game.usadas++;
     game.aoMudar();
     await _toca(res.passos);
