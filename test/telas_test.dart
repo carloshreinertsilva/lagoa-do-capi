@@ -1,0 +1,220 @@
+import 'dart:io';
+
+import 'package:capimatch/l10n/idioma.dart';
+import 'package:capimatch/l10n/textos_telas.dart';
+import 'package:capimatch/screens/abertura_screen.dart';
+import 'package:capimatch/screens/ajustes_screen.dart';
+import 'package:capimatch/screens/colecao_screen.dart';
+import 'package:capimatch/screens/menu_screen.dart';
+import 'package:capimatch/screens/rotas.dart';
+import 'package:capimatch/services/ajustes.dart';
+import 'package:capimatch/services/colecao.dart';
+import 'package:capimatch/services/progresso.dart';
+import 'package:capimatch/ui/imagem_pilha.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+DadosApp _dados({int filhotes = 0, int liberada = 1, String? chapeu}) {
+  final p = PreferenciasEmMemoria()
+    ..setInt('filhotes_total', filhotes)
+    ..setInt('liberada', liberada);
+  if (chapeu != null) p.setString('chapeu_usado', chapeu);
+  return _dadosDe(p);
+}
+
+DadosApp _dadosDe(SharedPreferences p) {
+  final progresso = Progresso(p);
+  return DadosApp(
+    progresso: progresso,
+    ajustes: Ajustes(p),
+    colecao: Colecao(progresso, p),
+  );
+}
+
+void _tamanho(WidgetTester t, double w, double h) {
+  t.view.physicalSize = Size(w, h);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+}
+
+Future<void> _mostra(WidgetTester t, Widget tela) async {
+  await t.pumpWidget(MaterialApp(home: tela));
+  await t.pump(const Duration(milliseconds: 50));
+}
+
+void main() {
+  tearDown(() => idiomaAtual = 'pt');
+
+  group('menu', () {
+    for (final largura in [320.0, 430.0]) {
+      for (final altura in [480.0, 568.0, 932.0]) {
+        for (final idioma in ['pt', 'en', 'es']) {
+          testWidgets('cabe em $largura x $altura ($idioma)', (t) async {
+            idiomaAtual = idioma;
+            _tamanho(t, largura, altura);
+            final d = _dados(filhotes: 24, liberada: 100, chapeu: 'straw');
+            final sem = t.ensureSemantics();
+            await _mostra(t, MenuScreen(dados: d));
+            expect(t.takeException(), isNull);
+            for (final r in [
+              'Desafio do dia',
+              'Duelo',
+              'Loja',
+              'Guarda-roupa',
+              'Ajustes',
+            ]) {
+              expect(find.bySemanticsLabel(tr(r)), findsOneWidget);
+            }
+            expect(find.bySemanticsLabel(RegExp(tr('Jogar'))), findsOneWidget);
+            sem.dispose();
+          });
+        }
+      }
+    }
+
+    testWidgets('atalho "em breve" abre e volta', (t) async {
+      _tamanho(t, 375, 700);
+      await _mostra(t, MenuScreen(dados: _dados()));
+      await t.tap(find.text('Loja'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Em breve na lagoa!'), findsOneWidget);
+    });
+  });
+
+  group('coleção', () {
+    test('um bicho a cada 3 filhotes, até 8', () {
+      expect(_dados(filhotes: 2).colecao.bichosGanhos, 0);
+      expect(_dados(filhotes: 3).colecao.bichosGanhos, 1);
+      expect(_dados(filhotes: 23).colecao.bichosGanhos, 7);
+      expect(_dados(filhotes: 500).colecao.bichosGanhos, 8);
+      expect(_dados(filhotes: 500).colecao.proximoBicho, isNull);
+      expect(_dados(filhotes: 4).colecao.filhotesParaProximo, 2);
+    });
+
+    test('chapéu preso não pode ser usado e o salvo é validado', () async {
+      final c = _dados().colecao;
+      final palha = Colecao.chapeus.first;
+      await c.usa(palha);
+      expect(c.chapeuUsado, isNull);
+      final d = _dados(liberada: 6, chapeu: 'straw');
+      expect(d.colecao.chapeuUsado?.id, 'straw');
+      await d.colecao.usa(null);
+      expect(d.colecao.chapeuUsado, isNull);
+    });
+
+    testWidgets('gera PNG mesmo sem a arte dos bichos', (t) async {
+      final png = await t.runAsync(
+        () => geraImagemDaPilha(
+          _dados(filhotes: 24, liberada: 6, chapeu: 'straw').colecao,
+        ),
+      );
+      expect(png!.sublist(1, 4), 'PNG'.codeUnits);
+      const saida = String.fromEnvironment('SAIDA_PNG');
+      if (saida.isNotEmpty) File(saida).writeAsBytesSync(png);
+    });
+
+    test('todo nome de bicho e chapéu tem tradução', () {
+      for (final c in Colecao.chapeus) {
+        expect(textosTelas[c.nomePt]?['en'], isNotEmpty, reason: c.nomePt);
+        expect(textosTelas[c.nomePt]?['es'], isNotEmpty, reason: c.nomePt);
+      }
+      expect(Colecao.bichos.length, 8);
+      expect(Colecao.chapeus.length, lessThanOrEqualTo(10));
+    });
+
+    for (final largura in [320.0, 430.0]) {
+      testWidgets('tela cabe em $largura', (t) async {
+        _tamanho(t, largura, 640);
+        await _mostra(t, ColecaoScreen(dados: _dados(filhotes: 12)));
+        expect(t.takeException(), isNull);
+      });
+    }
+  });
+
+  group('ajustes', () {
+    testWidgets('troca idioma e redesenha', (t) async {
+      _tamanho(t, 320, 640);
+      await _mostra(t, AjustesScreen(dados: _dados()));
+      expect(find.text('Idioma'), findsOneWidget);
+      await t.tap(find.text('English'));
+      await t.pump();
+      expect(idiomaAtual, 'en');
+      expect(find.text('Language'), findsOneWidget);
+    });
+
+    testWidgets('apagar pede confirmação na própria tela', (t) async {
+      _tamanho(t, 320, 800);
+      final p = PreferenciasEmMemoria()..setInt('liberada', 9);
+      final d = _dadosDe(p);
+      await _mostra(t, AjustesScreen(dados: d));
+      await t.tap(find.text('Apagar meus dados'));
+      await t.pump();
+      expect(find.text('Apagar tudo'), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      await t.tap(find.text('Cancelar'));
+      await t.pump();
+      expect(find.text('Apagar tudo'), findsNothing);
+      expect(p.getInt('liberada'), 9);
+    });
+
+    testWidgets('restaurar compras fica inativo sem callback', (t) async {
+      _tamanho(t, 320, 800);
+      await _mostra(t, AjustesScreen(dados: _dados()));
+      final sem = t.ensureSemantics();
+      await t.pump();
+      expect(
+        t.getSemantics(find.bySemanticsLabel('Restaurar compras')),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+      );
+      sem.dispose();
+    });
+  });
+
+  group('abertura', () {
+    testWidgets('segue para o menu em até 2,5 s', (t) async {
+      _tamanho(t, 375, 700);
+      final d = _dados();
+      await t.pumpWidget(
+        MaterialApp(home: AberturaScreen(carregar: () async => d)),
+      );
+      await t.pump(AberturaScreen.duracao);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 240));
+      expect(find.byType(MenuScreen), findsOneWidget);
+      expect(find.byType(AberturaScreen), findsNothing);
+    });
+
+    testWidgets('toque pula', (t) async {
+      _tamanho(t, 375, 700);
+      final d = _dados();
+      await t.pumpWidget(
+        MaterialApp(home: AberturaScreen(carregar: () async => d)),
+      );
+      await t.pump(const Duration(milliseconds: 100));
+      await t.tap(find.byType(AberturaScreen));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byType(MenuScreen), findsOneWidget);
+    });
+
+    testWidgets('respeita animações reduzidas', (t) async {
+      _tamanho(t, 375, 700);
+      final d = _dados();
+      await t.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            disableAnimations: true,
+            size: Size(375, 700),
+          ),
+          child: MaterialApp(home: AberturaScreen(carregar: () async => d)),
+        ),
+      );
+      await t.pump(AberturaScreen.duracaoReduzida);
+      await t.pump();
+      await t.pump();
+      expect(find.byType(MenuScreen), findsOneWidget);
+    });
+  });
+}

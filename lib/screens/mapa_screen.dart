@@ -127,6 +127,22 @@ class _MapaScreenState extends State<MapaScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Row(
                   children: [
+                    if (Navigator.of(context).canPop()) ...[
+                      Semantics(
+                        button: true,
+                        label: tr('Voltar'),
+                        excludeSemantics: true,
+                        child: IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: Cores.texto,
+                            size: 28,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
                     Expanded(
                       child: Text(
                         'CapiMatch!',
