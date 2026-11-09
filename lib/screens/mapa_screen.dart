@@ -129,7 +129,7 @@ class _MapaScreenState extends State<MapaScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        tr('Lagoa do Capi'),
+                        'CapiMatch!',
                         style: titulo(34, const Color(0xFFFFF3CF)),
                       ),
                     ),

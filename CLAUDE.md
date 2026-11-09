@@ -1,4 +1,4 @@
-# Lagoa do Capi — instruções para o Claude Code
+# CapiMatch! — instruções para o Claude Code
 
 Jogo de juntar frutas em Flutter + Flame. Visão geral: `README.md`.
 

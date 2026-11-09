@@ -1,4 +1,4 @@
-# Lagoa do Capi
+# CapiMatch!
 
 Jogo de juntar frutas do universo do Capi (Flutter + Flame). As frutas boiam e
 sobem, e os filhotes presos nas bolhas precisam chegar à superfície.

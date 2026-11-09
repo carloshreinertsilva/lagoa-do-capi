@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lagoa/l10n/textos.dart';
+import 'package:capimatch/l10n/textos.dart';
 
 void main() {
   test('todo texto tem inglês e espanhol', () {

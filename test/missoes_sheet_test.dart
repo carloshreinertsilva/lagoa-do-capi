@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lagoa/core/missoes.dart';
-import 'package:lagoa/l10n/idioma.dart';
-import 'package:lagoa/screens/missoes_sheet.dart';
+import 'package:capimatch/core/missoes.dart';
+import 'package:capimatch/l10n/idioma.dart';
+import 'package:capimatch/screens/missoes_sheet.dart';
 
 void main() {
   for (final largura in [320.0, 375.0]) {

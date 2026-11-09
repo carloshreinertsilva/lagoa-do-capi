@@ -3,10 +3,10 @@
 //   dart run tool/simulate.dart 1 30 40
 import 'dart:math';
 
-import 'package:lagoa/core/fases.dart';
-import 'package:lagoa/core/lagoa.dart';
-import 'package:lagoa/core/rng.dart';
-import 'package:lagoa/core/robo.dart';
+import 'package:capimatch/core/fases.dart';
+import 'package:capimatch/core/lagoa.dart';
+import 'package:capimatch/core/rng.dart';
+import 'package:capimatch/core/robo.dart';
 
 (bool, int) joga(Fase f, int semente, int top) {
   final l = Lagoa.nova(f.config);

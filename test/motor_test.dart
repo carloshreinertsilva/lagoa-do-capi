@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lagoa/core/lagoa.dart';
-import 'package:lagoa/core/rng.dart';
+import 'package:capimatch/core/lagoa.dart';
+import 'package:capimatch/core/rng.dart';
 
 String _nome(Especial e) => e.name;
 
