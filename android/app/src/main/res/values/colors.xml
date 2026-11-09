@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A cor de fundo do jogo, usada na abertura nativa. -->
+    <color name="capi_fundo">#1A1C52</color>
+</resources>

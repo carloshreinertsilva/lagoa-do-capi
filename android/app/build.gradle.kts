@@ -1,8 +1,27 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// ID do app no AdMob (único lugar no Android; no iOS fica em
+// ios/Runner/Info.plist). Por enquanto é o ID de TESTE do Google: troque pelo
+// ID real antes da produção (docs/lojas.md).
+val admobAppId = "ca-app-pub-3940256099942544~3347511713"
+
+// A chave de envio da Google Play fica fora do repositório: em
+// android/key.properties (no computador) ou em variáveis de ambiente (no CI,
+// vindas dos secrets do GitHub). Sem ela, o release usa a chave de debug, que
+// serve para testar mas é recusada pela Play Store.
+val keyProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+fun signingValue(name: String, env: String): String? =
+    keyProperties.getProperty(name) ?: System.getenv(env)
+val uploadStoreFile = signingValue("storeFile", "CAPI_KEYSTORE_PATH")
 
 android {
     namespace = "com.capimatch.app"
@@ -15,11 +34,12 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Nunca mude depois do primeiro envio à Google Play.
         applicationId = "com.capimatch.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
+        // 36 no Flutter 3.47.7.
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -27,13 +47,27 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] = admobAppId
+    }
+
+    signingConfigs {
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = rootProject.file(uploadStoreFile)
+                storePassword = signingValue("storePassword", "CAPI_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "CAPI_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "CAPI_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (uploadStoreFile != null) {
+                signingConfigs.getByName("upload")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
