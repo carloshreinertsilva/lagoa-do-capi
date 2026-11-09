@@ -1,23 +1,21 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'screens/mapa_screen.dart';
-import 'services/progresso.dart';
-import 'services/sons.dart';
+import 'screens/abertura_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  final progresso = await Progresso.carrega();
-  unawaited(Sons.carrega());
-  runApp(CapiMatchApp(progresso: progresso));
+  unawaited(
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp])
+        .catchError((Object _) {}),
+  );
+  runApp(const CapiMatchApp());
 }
 
 class CapiMatchApp extends StatelessWidget {
-  const CapiMatchApp({super.key, required this.progresso});
-  final Progresso progresso;
+  const CapiMatchApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -28,6 +26,6 @@ class CapiMatchApp extends StatelessWidget {
       brightness: Brightness.dark,
       fontFamily: 'Fredoka',
     ),
-    home: MapaScreen(progresso: progresso),
+    home: const AberturaScreen(),
   );
 }

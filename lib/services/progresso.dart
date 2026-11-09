@@ -67,6 +67,9 @@ class Progresso extends ChangeNotifier {
     return r;
   }
 
+  /// Filhotes resgatados em todas as partidas.
+  int get filhotesTotal => _p.getInt('filhotes_total') ?? 0;
+
   bool jaViu(String novidade) => _p.getBool('viu_$novidade') ?? false;
   Future<void> marcaVisto(String novidade) => _p.setBool('viu_$novidade', true);
 }
