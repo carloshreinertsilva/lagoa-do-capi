@@ -33,10 +33,22 @@ regras quebra as partidas gravadas.
 Mudou as fases? Confira a curva:
 
 ```sh
-dart run tool/simulate.dart 1 30 40
+dart run tool/simulate.dart 1 100 40
 ```
 
-Referência atual do robô: fases normais 77%, difíceis 51% e de alívio 92%.
+Referência atual do robô nas 100 fases (40 partidas por fase):
+
+| Medida | Vitória do robô |
+|---|---|
+| Fases normais | 76% (de 55% a 100%) |
+| Fases difíceis | 51% (de 40% a 70%) |
+| Fases de alívio | 91% (de 80% a 100%) |
+| Banco de sementes, ajuda 1 (2 derrotas seguidas) | 81% |
+| Banco de sementes, ajuda 2 (4 derrotas seguidas) | 88% |
+
+Estrelas nas vitórias: 16% com 1, 27% com 2 e 56% com 3. Jogadas e sementes
+ficam em `lib/core/fases_calibradas.dart`, gerado por
+`dart run tool/simulate.dart calibra 120`.
 
 ## Refazer a arte
 

@@ -20,6 +20,16 @@ class Pos {
 
 enum Especial { linhaH, linhaV, pa, redemoinho }
 
+/// Ferramentas que o jogador usa numa casa. Não gastam jogada.
+enum Ferramenta { martelo, pa, redemoinho }
+
+/// Especial já colocado no tabuleiro no início da partida.
+class Presente {
+  const Presente(this.pos, this.especial);
+  final Pos pos;
+  final Especial especial;
+}
+
 class Peca {
   Peca(this.id, this.tipo, [this.especial]);
   final int id;
@@ -37,9 +47,15 @@ class ConfigLagoa {
     required this.seed,
     this.filhotes = const [],
     this.lodo = const [],
+    this.tipos = Lagoa.tipos,
+    this.presentes = const [],
   });
   final int seed;
   final List<Pos> filhotes, lodo;
+
+  /// Quantas frutas entram em jogo (4 nas primeiras fases).
+  final int tipos;
+  final List<Presente> presentes;
 }
 
 class Troca {
@@ -125,7 +141,7 @@ class _Seq {
 }
 
 class Lagoa {
-  Lagoa._(this.seed, this.rng, this.cel, this.lodo);
+  Lagoa._(this.seed, this.rng, this.cel, this.lodo, this.nTipos);
 
   static const w = 7, h = 8, tipos = 5, filhote = -1;
 
@@ -144,13 +160,17 @@ class Lagoa {
   }
 
   final int seed;
+
+  /// Frutas em jogo nesta partida; [tipos] é o máximo do jogo.
+  final int nTipos;
   final List<int> rng;
   final List<List<Peca?>> cel;
   final List<List<bool>> lodo;
   int nid = 1, pontos = 0, resgatados = 0;
   final List<int> coletadas = List.filled(tipos, 0);
 
-  /// Jogadas feitas: trocas (r1,c1,r2,c2) e bicadas de coluna (c).
+  /// Jogadas feitas: trocas (r1,c1,r2,c2), bicadas de coluna (c) e
+  /// ferramentas (índice da ferramenta,r,c).
   final List<List<int>> log = [];
 
   static bool dentro(int r, int c) => r >= 0 && r < h && c >= 0 && c < w;
@@ -163,6 +183,7 @@ class Lagoa {
         [for (var c = 0; c < w; c++) Rng32.mult(seed, 31) + c * 104729],
         List.generate(h, (_) => List<Peca?>.filled(w, null)),
         List.generate(h, (_) => List<bool>.filled(w, false)),
+        cfg.tipos,
       );
       for (final p in cfg.lodo) {
         l.lodo[p.r][p.c] = true;
@@ -176,13 +197,16 @@ class Lagoa {
           int t;
           var guarda = 0;
           do {
-            t = l._sorteia(c) % tipos;
+            t = l._sorteia(c) % l.nTipos;
             guarda++;
           } while (guarda < 40 && l._fariaTrio(r, c, t));
           l.cel[r][c] = l._peca(t);
         }
       }
-      if (l._grupos().isEmpty && l.trocasValidas().length >= 3) return l;
+      if (l._grupos().isEmpty && l.trocasValidas().length >= 3) {
+        l._colocaPresentes(cfg.presentes);
+        return l;
+      }
     }
     throw StateError('Não foi possível gerar a lagoa');
   }
@@ -190,6 +214,15 @@ class Lagoa {
   static int _int32(int v) {
     final u = v & Rng32.mascara;
     return u >= 0x80000000 ? u - 0x100000000 : u;
+  }
+
+  void _colocaPresentes(List<Presente> lista) {
+    for (final x in lista) {
+      final p = cel[x.pos.r][x.pos.c];
+      if (p != null && !p.eFilhote) {
+        cel[x.pos.r][x.pos.c] = Peca(p.id, p.tipo, x.especial);
+      }
+    }
   }
 
   bool _fariaTrio(int r, int c, int t) {
@@ -214,6 +247,7 @@ class Lagoa {
         for (final linha in cel) [for (final p in linha) p?.copia()],
       ],
       [for (final linha in lodo) List.of(linha)],
+      nTipos,
     );
     l.nid = nid;
     l.pontos = pontos;
@@ -320,7 +354,7 @@ class Lagoa {
       }
       var fila = 0;
       for (var r = escreve; r < h; r++) {
-        final p = _peca(_sorteia(c) % tipos);
+        final p = _peca(_sorteia(c) % nTipos);
         cel[r][c] = p;
         ent.add(Entrada(p.copia(), c, h + fila, r));
         fila++;
@@ -564,12 +598,40 @@ class Lagoa {
     return _resolve(forcadas: [for (var r = 0; r < h; r++) Pos(r, c)]);
   }
 
+  /// Usa uma ferramenta na casa [p]; null se ali não houver fruta.
+  /// Martelo limpa a linha, Pá limpa em volta e Redemoinho limpa todas as
+  /// frutas iguais à tocada. Filhotes nunca são atingidos.
+  Resultado? ferramenta(Ferramenta f, Pos p) {
+    if (!dentro(p.r, p.c)) return null;
+    final alvo = cel[p.r][p.c];
+    if (alvo == null || alvo.eFilhote) return null;
+    log.add([f.index, p.r, p.c]);
+    return _resolve(forcadas: _areaFerramenta(f, p, alvo.tipo));
+  }
+
+  List<Pos> _areaFerramenta(Ferramenta f, Pos p, int tipo) => switch (f) {
+    Ferramenta.martelo => [for (var c = 0; c < w; c++) Pos(p.r, c)],
+    Ferramenta.pa => [
+      for (var r = p.r - 1; r <= p.r + 1; r++)
+        for (var c = p.c - 1; c <= p.c + 1; c++) Pos(r, c),
+    ],
+    Ferramenta.redemoinho => [
+      for (var r = 0; r < h; r++)
+        for (var c = 0; c < w; c++)
+          if (cel[r][c]?.tipo == tipo) Pos(r, c),
+    ],
+  };
+
   /// Refaz uma partida só com a semente e as jogadas.
   static Lagoa? refaz(ConfigLagoa cfg, List<List<int>> log) {
     final l = Lagoa.nova(cfg);
     for (final m in log) {
       if (m.length == 1) {
         l.coluna(m[0]);
+      } else if (m.length == 3) {
+        if (l.ferramenta(Ferramenta.values[m[0]], Pos(m[1], m[2])) == null) {
+          return null;
+        }
       } else if (l.troca(Pos(m[0], m[1]), Pos(m[2], m[3])) == null) {
         return null;
       }

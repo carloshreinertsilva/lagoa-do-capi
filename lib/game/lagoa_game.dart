@@ -45,16 +45,30 @@ class _Tw {
 }
 
 class _Part {
-  _Part(this.x, this.y, this.vx, this.vy, this.cor, this.tam);
+  _Part(
+    this.x,
+    this.y,
+    this.vx,
+    this.vy,
+    this.cor,
+    this.tam, {
+    this.boia = false,
+  });
   double x, y, vx, vy, vida = 0.5;
   final Color cor;
   final double tam;
+
+  /// Bolha da esteira: sobe em vez de cair.
+  final bool boia;
 }
 
 class _Texto {
   _Texto(this.x, this.y, this.linha, this.cheio);
   double x, y, vida = 0.95;
   final TextPainter linha, cheio;
+
+  /// Elogio de combo: o novo substitui o anterior, sem empilhar.
+  bool elogio = false;
 }
 
 class _Bolha {
@@ -76,6 +90,17 @@ class LagoaGame extends FlameGame {
 
   /// Cada jogada concluída, para as missões do dia.
   void Function(Resultado)? aoJogar;
+
+  /// Ferramenta usada com sucesso numa casa; quem chama desconta o saldo.
+  void Function(Ferramenta)? aoUsarFerramenta;
+
+  /// Ferramenta escolhida, à espera do toque numa fruta.
+  Ferramenta? armada;
+
+  /// Tutorial: mostra a dica e a mãozinha sem esperar o jogador parar.
+  bool dicaImediata = false;
+
+  bool get ocupado => isLoaded && _cena.ocupado;
 
   late Lagoa lagoa;
   int usadas = 0;
@@ -198,7 +223,7 @@ class _Cena extends PositionComponent
 
   Future<void> _espera(int ms) => Future.delayed(Duration(milliseconds: ms));
 
-  void _texto(double x, double y, String t, double tam, Color cor) {
+  _Texto _texto(double x, double y, String t, double tam, Color cor) {
     final base = TextStyle(fontFamily: 'Lilita', fontSize: tam);
     final fora = TextPainter(
       text: TextSpan(
@@ -220,7 +245,27 @@ class _Cena extends PositionComponent
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    _textos.add(_Texto(x, y, fora, dentro));
+    final novo = _Texto(x, y, fora, dentro);
+    _textos.add(novo);
+    return novo;
+  }
+
+  /// Bolhas que ficam para trás de quem sobe.
+  void _esteira(double c, double de, double para, Color cor) {
+    if (_parts.length > 150) return;
+    for (var i = 0; i < 2; i++) {
+      _parts.add(
+        _Part(
+          _x(c) + (_rnd.nextDouble() - 0.5) * cs * 0.5,
+          _y(para + (de - para) * _rnd.nextDouble()),
+          (_rnd.nextDouble() - 0.5) * cs * 0.3,
+          -cs * (0.8 + _rnd.nextDouble()),
+          cor,
+          cs * (0.03 + _rnd.nextDouble() * 0.04),
+          boia: true,
+        ),
+      );
+    }
   }
 
   void _estouro(Pos p, Color cor) {
@@ -248,7 +293,22 @@ class _Cena extends PositionComponent
       4 => (tr('Incrível!'), 'praise3.wav'),
       _ => (tr('Espetacular!'), 'praise4.wav'),
     };
-    _texto(size.x / 2, _y(_h / 2) - cs, t, cs * 0.86, const Color(0xFFFFD25C));
+    _textos.removeWhere((x) => x.elogio);
+    _texto(
+      size.x / 2,
+      _y(_h / 2) - cs,
+      t,
+      cs * 0.86,
+      const Color(0xFFFFD25C),
+    ).elogio = true;
+    _texto(
+      size.x / 2,
+      _y(_h / 2) - cs * 0.15,
+      tr('Combo x{n}', {'n': nivel}),
+      cs * (0.48 + min(nivel, 6) * 0.04),
+      const Color(0xFF8FF0FF),
+    ).elogio = true;
+    if (nivel >= 3) _tremor = max(_tremor, 0.1 + min(nivel, 6) * 0.02);
     Sons.toca(som, volume: 0.8);
     game.aoComemorar?.call();
   }
@@ -294,14 +354,22 @@ class _Cena extends PositionComponent
           await _espera(p.disparos > 0 ? 260 : 170);
         case Subida():
           final fila = <Future<void>>[];
+          var filhoteSubiu = false;
           for (final m in p.movimentos) {
             final s = _spr[m.id];
             if (s != null) {
-              fila.add(
-                _anima(s, r: m.para.toDouble(), ms: 110 + 42 * (m.de - m.para)),
-              );
+              final de = m.de.toDouble(), para = m.para.toDouble();
+              fila.add(_anima(s, r: para, ms: 110 + 42 * (m.de - m.para)));
+              if (s.p.eFilhote) {
+                filhoteSubiu = true;
+                _esteira(s.c, de, para, const Color(0xFF8FF0FF));
+                _esteira(s.c, de, para, const Color(0xFF8FF0FF));
+              } else {
+                _esteira(s.c, de, para, const Color(0x99D7F6FF));
+              }
             }
           }
+          if (filhoteSubiu) Sons.toca('place.wav', volume: 0.45);
           for (final e in p.entradas) {
             final s = _Spr(e.de.toDouble(), e.c.toDouble(), e.peca);
             _spr[e.peca.id] = s;
@@ -330,6 +398,10 @@ class _Cena extends PositionComponent
               cs * 0.5,
               const Color(0xFF8FF0FF),
             );
+          }
+          for (final c in p.colunas) {
+            _estouro(Pos(0, c), const Color(0xFF8FF0FF));
+            _estouro(Pos(0, c), Colors.white);
           }
           Sons.toca('praise2.wav');
           game.aoComemorar?.call();
@@ -383,6 +455,28 @@ class _Cena extends PositionComponent
     game.usadas++;
     game.aoMudar();
     await _toca(res.passos);
+    await _fechaJogada();
+  }
+
+  Future<void> _usaFerramenta(Ferramenta f, Pos p) async {
+    if (!_podeJogar) return;
+    final res = l.ferramenta(f, p);
+    if (res == null) return;
+    ocupado = true;
+    _sel = null;
+    _dica = null;
+    _parado = 0;
+    game.armada = null;
+    game.aoUsarFerramenta?.call(f);
+    game.aoJogar?.call(res);
+    game.aoMudar();
+    Sons.toca('place.wav');
+    _tremor = 0.22;
+    await _toca(res.passos);
+    await _fechaJogada();
+  }
+
+  Future<void> _fechaJogada() async {
     ocupado = false;
     _parado = 0;
     game.aoMudar();
@@ -400,6 +494,13 @@ class _Cena extends PositionComponent
   @override
   void onDragStart(DragStartEvent e) {
     super.onDragStart(e);
+    final f = game.armada;
+    if (f != null) {
+      _inicio = null;
+      final p = _celaEm(e.localPosition);
+      if (p != null) _usaFerramenta(f, p);
+      return;
+    }
     _inicio = _podeJogar ? _celaEm(e.localPosition) : null;
     _arrastou = false;
     _parado = 0;
@@ -429,6 +530,11 @@ class _Cena extends PositionComponent
     _dica = null;
     final p = _celaEm(e.localPosition);
     if (p == null) return;
+    final f = game.armada;
+    if (f != null) {
+      _usaFerramenta(f, p);
+      return;
+    }
     final s = _sel;
     if (s != null && (s.r - p.r).abs() + (s.c - p.c).abs() == 1) {
       _joga(s, p);
@@ -461,7 +567,7 @@ class _Cena extends PositionComponent
       p.vida -= dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vy += cs * 9 * dt;
+      if (!p.boia) p.vy += cs * 9 * dt;
       return p.vida <= 0;
     });
     _textos.removeWhere((t) {
@@ -486,7 +592,7 @@ class _Cena extends PositionComponent
     if (_tremor > 0) _tremor = max(0, _tremor - dt);
     if (_podeJogar) {
       _parado += dt;
-      if (_dica == null && _parado > 7) {
+      if (_dica == null && (game.dicaImediata || _parado > 7)) {
         _dica = melhorJogada(l, _dicaSorteio, 1, fase: game.fase);
       }
     }
@@ -517,6 +623,47 @@ class _Cena extends PositionComponent
     );
   }
 
+  /// Setinhas acima do filhote: é para lá que ele vai.
+  void _setas(Canvas c, double cx, double cy, double lado, double alfa) {
+    for (var i = 0; i < 2; i++) {
+      final k = (_tempo * 1.2 + i * 0.5) % 1;
+      final y = cy - lado * (0.46 + k * 0.3);
+      final abre = lado * 0.13;
+      c.drawPath(
+        Path()
+          ..moveTo(cx - abre, y + abre * 0.7)
+          ..lineTo(cx, y)
+          ..lineTo(cx + abre, y + abre * 0.7),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(2, lado * 0.05)
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = Colors.white.withValues(
+            alpha: (alfa * (1 - k) * 0.9).clamp(0, 1),
+          ),
+      );
+    }
+  }
+
+  /// A bolinha que mostra o arraste no tutorial.
+  void _maozinha(Canvas c, Troca d) {
+    final k = Curves.easeInOut.transform((_tempo * 0.8) % 1);
+    final centro = Offset(
+      _x(d.a.c + (d.b.c - d.a.c) * k),
+      _y(d.a.r + (d.b.r - d.a.r) * k),
+    );
+    c.drawCircle(centro, cs * 0.2, Paint()..color = const Color(0xE6FFFFFF));
+    c.drawCircle(
+      centro,
+      cs * 0.2,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = const Color(0xFF2A1650),
+    );
+  }
+
   String _medalha(Especial e) => switch (e) {
     Especial.linhaH => 'esp_linhah',
     Especial.linhaV => 'esp_linhav',
@@ -534,6 +681,15 @@ class _Cena extends PositionComponent
     }
     final borda = RRect.fromRectAndRadius(_rect, Radius.circular(cs * 0.32));
     c.drawRRect(borda, agua);
+    if (game.armada != null) {
+      c.drawRRect(
+        borda,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 + sin(_tempo * 6) * 1.2
+          ..color = const Color(0xFFFFC94D),
+      );
+    }
     c.save();
     c.clipRRect(borda);
 
@@ -638,6 +794,7 @@ class _Cena extends PositionComponent
           sp.alfa,
         );
         _desenha(c, img['bolha']!, cx, cy, lado, sp.alfa);
+        if (sp.r > 0) _setas(c, cx, cy, lado, sp.alfa);
       } else {
         c.drawOval(
           Rect.fromCenter(
@@ -662,6 +819,7 @@ class _Cena extends PositionComponent
         }
       }
     }
+    if (game.dicaImediata && d != null) _maozinha(c, d);
     c.restore();
 
     for (final p in _parts) {
