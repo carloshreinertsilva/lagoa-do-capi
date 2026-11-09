@@ -72,4 +72,12 @@ class Progresso extends ChangeNotifier {
 
   bool jaViu(String novidade) => _p.getBool('viu_$novidade') ?? false;
   Future<void> marcaVisto(String novidade) => _p.setBool('viu_$novidade', true);
+
+  /// Saldo de uma ferramenta pelo nome, para a loja e o passe.
+  int ferramentaPorNome(String nome) => _p.getInt('ferramenta_$nome') ?? 0;
+
+  Future<void> somaFerramentaPorNome(String nome, int n) async {
+    await _p.setInt('ferramenta_$nome', ferramentaPorNome(nome) + n);
+    notifyListeners();
+  }
 }

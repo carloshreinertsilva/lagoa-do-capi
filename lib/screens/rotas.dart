@@ -7,10 +7,15 @@ import '../services/ajustes.dart';
 import '../services/colecao.dart';
 import '../services/progresso.dart';
 import '../services/sons.dart';
+import '../shop/colecao_loja.dart';
+import '../shop/dinheiro.dart';
+import '../shop/loja_service.dart';
 import '../ui/palette.dart';
 import 'ajustes_screen.dart';
 import 'colecao_screen.dart';
+import 'loja_screen.dart';
 import 'mapa_screen.dart';
+import 'passe_screen.dart';
 
 /// O que as telas compartilham, carregado na abertura.
 class DadosApp {
@@ -18,11 +23,15 @@ class DadosApp {
     required this.progresso,
     required this.ajustes,
     required this.colecao,
+    this.dinheiro,
   });
 
   final Progresso progresso;
   final Ajustes ajustes;
   final Colecao colecao;
+
+  /// Anúncios, loja e carteira. Null onde a loja não foi ligada.
+  final Dinheiro? dinheiro;
 
   /// Nunca falha: sem armazenamento, o jogo segue com dados em memória.
   static Future<DadosApp> carrega() async {
@@ -30,10 +39,15 @@ class DadosApp {
     final ajustes = Ajustes(prefs);
     final progresso = Progresso(prefs);
     if (ajustes.som) unawaited(Sons.carrega());
+    final dinheiro = Dinheiro.monta(progresso, prefs)..inicia();
+    if (dinheiro.loja is! SemLoja) {
+      Rotas.restaurarCompras = dinheiro.loja.restaurar;
+    }
     return DadosApp(
       progresso: progresso,
       ajustes: ajustes,
-      colecao: Colecao(progresso, prefs),
+      colecao: ColecaoLoja(progresso, prefs, dinheiro.carteira),
+      dinheiro: dinheiro,
     );
   }
 }
@@ -49,6 +63,7 @@ abstract final class Rotas {
   static const desafio = '/desafio';
   static const duelo = '/duelo';
   static const loja = '/loja';
+  static const passe = '/passe';
 
   static final construtores = <String, ConstrutorTela>{
     mapa: (_, d) => MapaScreen(progresso: d.progresso),
@@ -56,7 +71,12 @@ abstract final class Rotas {
     ajustes: (_, d) => AjustesScreen(dados: d),
     desafio: (_, d) => EmBreveScreen(nome: tr('Desafio do dia')),
     duelo: (_, d) => EmBreveScreen(nome: tr('Duelo')),
-    loja: (_, d) => EmBreveScreen(nome: tr('Loja')),
+    loja: (_, d) => d.dinheiro == null
+        ? EmBreveScreen(nome: tr('Loja'))
+        : LojaScreen(dados: d),
+    passe: (_, d) => d.dinheiro == null
+        ? EmBreveScreen(nome: tr('Loja'))
+        : PasseScreen(dados: d),
   };
 
   /// Restaurar compras. Null até a loja existir.
