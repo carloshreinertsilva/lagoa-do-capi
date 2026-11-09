@@ -90,12 +90,6 @@ class _AjustesScreenState extends State<AjustesScreen> {
                       unawaited(_a.defineSom(v));
                       if (v) unawaited(Sons.carrega());
                     }),
-                    _chave(
-                      Icons.music_note_rounded,
-                      tr('Música'),
-                      _a.musica,
-                      (v) => unawaited(_a.defineMusica(v)),
-                    ),
                     const SizedBox(height: 14),
                     Text(tr('Idioma'), style: titulo(20, Cores.ouro)),
                     const SizedBox(height: 8),

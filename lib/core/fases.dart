@@ -228,7 +228,7 @@ abstract final class Fases {
       config: b.variante(semente: t[2]).config,
       jogadas: t[0],
       dificuldade: b.dificuldade,
-      metaPontos: b.metaPontos == null ? null : t[1],
+      metaPontos: b.metaPontos == null ? null : _metaNovato(b.numero, t[1]),
       metaFilhotes: b.metaFilhotes,
       limparLodo: b.limparLodo,
       coletarTipo: b.coletarTipo,
@@ -236,6 +236,11 @@ abstract final class Fases {
       sementes: t.sublist(2),
     );
   }
+
+  /// O robô vence fácil as primeiras fases de pontos; quem está aprendendo não.
+  /// As quatro primeiras têm 60% da meta calibrada.
+  static int _metaNovato(int fase, int meta) =>
+      fase > 4 ? meta : (meta * 0.6 / 50).round() * 50;
 
   /// A fase antes da calibragem, com a semente de partida do calibrador.
   static Fase base(int n) {
