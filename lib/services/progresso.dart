@@ -3,10 +3,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/lagoa.dart';
 import '../core/missoes.dart';
 
-/// Progresso salvo no aparelho: última fase liberada, estrelas, missões e
-/// novidades já mostradas.
+/// Progresso salvo no aparelho: última fase liberada, estrelas, missões,
+/// vitórias seguidas, ferramentas, filhotes e novidades já mostradas.
 class Progresso extends ChangeNotifier {
   Progresso(this._p);
 
@@ -26,9 +27,51 @@ class Progresso extends ChangeNotifier {
     return t;
   }
 
+  /// Vitórias seguidas guardadas na barra (0 a 3).
+  int get vitoriasSeguidas => _p.getInt('vitorias_seguidas') ?? 0;
+
+  /// Derrotas seguidas nesta fase; decidem a semente do banco.
+  int derrotasSeguidas(int fase) => _p.getInt('derrotas_$fase') ?? 0;
+
   Future<void> venceu(int fase, int qtd) async {
+    final barra = (vitoriasSeguidas + 1).clamp(0, 3);
+    await _p.setInt('vitorias_seguidas', barra);
+    await _p.remove('derrotas_$fase');
     if (qtd > estrelas(fase)) await _p.setInt('estrelas_$fase', qtd);
     if (fase >= liberada) await _p.setInt('liberada', fase + 1);
+    notifyListeners();
+  }
+
+  /// Perder zera a barra e conta para a ajuda invisível da fase.
+  Future<void> perdeu(int fase) async {
+    await _p.setInt('vitorias_seguidas', 0);
+    await _p.setInt('derrotas_$fase', derrotasSeguidas(fase) + 1);
+    notifyListeners();
+  }
+
+  /// Saldo de cada ferramenta.
+  int ferramenta(Ferramenta f) => _p.getInt('ferramenta_${f.name}') ?? 0;
+
+  Future<void> somaFerramenta(Ferramenta f, [int n = 1]) async {
+    await _p.setInt('ferramenta_${f.name}', ferramenta(f) + n);
+    notifyListeners();
+  }
+
+  /// Gasta uma ferramenta; false se o saldo acabou.
+  Future<bool> usaFerramenta(Ferramenta f) async {
+    final saldo = ferramenta(f);
+    if (saldo <= 0) return false;
+    await _p.setInt('ferramenta_${f.name}', saldo - 1);
+    notifyListeners();
+    return true;
+  }
+
+  /// Filhotes resgatados na campanha, em todas as fases.
+  int get filhotesTotal => _p.getInt('filhotes_total') ?? 0;
+
+  Future<void> somaFilhotes(int n) async {
+    if (n <= 0) return;
+    await _p.setInt('filhotes_total', filhotesTotal + n);
     notifyListeners();
   }
 
@@ -66,9 +109,6 @@ class Progresso extends ChangeNotifier {
     if (r.novas > 0) notifyListeners();
     return r;
   }
-
-  /// Filhotes resgatados em todas as partidas.
-  int get filhotesTotal => _p.getInt('filhotes_total') ?? 0;
 
   bool jaViu(String novidade) => _p.getBool('viu_$novidade') ?? false;
   Future<void> marcaVisto(String novidade) => _p.setBool('viu_$novidade', true);

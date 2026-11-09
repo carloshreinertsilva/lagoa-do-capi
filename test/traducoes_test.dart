@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:capimatch/l10n/textos.dart';
-import 'package:capimatch/l10n/textos_telas.dart';
 
 void main() {
   test('todo texto tem inglês e espanhol', () {
@@ -22,7 +21,7 @@ void main() {
     usados.addAll(['acerolas', 'cajus', 'jabuticabas', 'limões', 'cocos']);
     expect(usados.length, greaterThan(25));
     for (final t in usados) {
-      final m = Textos.mapa[t] ?? textosTelas[t];
+      final m = Textos.mapa[t];
       expect(m, isNotNull, reason: 'sem tradução: $t');
       expect(m!['en'], isNotEmpty, reason: 'sem inglês: $t');
       expect(m['es'], isNotEmpty, reason: 'sem espanhol: $t');

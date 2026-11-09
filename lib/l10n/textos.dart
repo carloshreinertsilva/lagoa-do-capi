@@ -1,6 +1,18 @@
+import 'textos_jogo.dart';
+import 'textos_loja.dart';
+import 'textos_modos.dart';
+import 'textos_telas.dart';
+
 abstract final class Textos {
-  static const mapa = <String, Map<String, String>>{
-    'Lagoa do Capi': {'en': "Capi's Lagoon", 'es': 'La Laguna de Capi'},
+  static final mapa = <String, Map<String, String>>{
+    ..._base,
+    ...textosJogo,
+    ...textosTelas,
+    ...textosLoja,
+    ...textosModos,
+  };
+
+  static const _base = <String, Map<String, String>>{
     'Jogar': {'en': 'Play', 'es': 'Jugar'},
     'Fase {n}': {'en': 'Level {n}', 'es': 'Nivel {n}'},
     'Fase {n}, bloqueada': {

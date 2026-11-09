@@ -1,7 +1,6 @@
 import 'dart:ui' as ui;
 
 import 'textos.dart';
-import 'textos_telas.dart';
 
 /// Todo texto que o jogador vê passa por [tr], com a chave em português.
 String idiomaAtual = idiomaDoAparelho();
@@ -15,7 +14,7 @@ String idiomaDoAparelho() {
 String tr(String pt, [Map<String, Object> dados = const {}]) {
   var s = pt;
   if (idiomaAtual != 'pt') {
-    s = Textos.mapa[pt]?[idiomaAtual] ?? textosTelas[pt]?[idiomaAtual] ?? pt;
+    s = Textos.mapa[pt]?[idiomaAtual] ?? pt;
   }
   dados.forEach((k, v) => s = s.replaceAll('{$k}', '$v'));
   return s;
