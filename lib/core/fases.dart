@@ -16,6 +16,7 @@ class Fase {
     this.coletarTipo,
     this.coletarQtd,
     this.sementes = const [],
+    this.livre = false,
   });
 
   final int numero, jogadas;
@@ -23,6 +24,9 @@ class Fase {
   final Dificuldade dificuldade;
   final int? metaPontos, metaFilhotes, coletarTipo, coletarQtd;
   final bool limparLodo;
+
+  /// Partida por pontos sem meta: só termina quando as jogadas acabam.
+  final bool livre;
 
   /// Banco medido pelo robô: da semente normal da fase até a mais fácil.
   final List<int> sementes;
@@ -47,6 +51,7 @@ class Fase {
         coletarTipo: coletarTipo,
         coletarQtd: coletarQtd,
         sementes: sementes,
+        livre: livre,
       );
 
   /// Usa a semente do [nivel] de ajuda (0 = normal), limitada ao banco.
@@ -55,6 +60,7 @@ class Fase {
       : variante(semente: sementes[nivel.clamp(0, sementes.length - 1)]);
 
   bool venceu(Lagoa l) =>
+      !livre &&
       (metaPontos == null || l.pontos >= metaPontos!) &&
       (metaFilhotes == null || l.resgatados >= metaFilhotes!) &&
       (!limparLodo || l.lodoRestante == 0) &&

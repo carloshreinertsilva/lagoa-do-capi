@@ -1,16 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/idioma.dart';
 
-/// Versão mostrada nos Ajustes. O envio pode trocar com
-/// `--dart-define=VERSAO_APP=...`.
-const versaoDoApp = String.fromEnvironment(
-  'VERSAO_APP',
-  defaultValue: '0.1.0+1',
-);
+/// A versão instalada, como "1.0.0 (12)". Null se o aparelho não informar.
+Future<String?> versaoInstalada() async {
+  try {
+    final i = await PackageInfo.fromPlatform();
+    return i.buildNumber.isEmpty
+        ? i.version
+        : '${i.version} (${i.buildNumber})';
+  } catch (e) {
+    debugPrint('Versão do app: $e');
+    return null;
+  }
+}
 
 /// Abre as preferências do aparelho. Se falharem ou demorarem, o jogo segue
 /// com preferências em memória: dá para jogar, só não fica salvo.

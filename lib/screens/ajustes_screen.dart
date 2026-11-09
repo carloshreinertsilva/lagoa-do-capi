@@ -27,10 +27,19 @@ class AjustesScreen extends StatefulWidget {
 class _AjustesScreenState extends State<AjustesScreen> {
   bool _confirmaApagar = false;
   bool _apagando = false;
+  String? _versao;
 
   Ajustes get _a => widget.dados.ajustes;
   Future<void> Function()? get _restaurar =>
       widget.restaurar ?? Rotas.restaurarCompras;
+
+  @override
+  void initState() {
+    super.initState();
+    versaoInstalada().then((v) {
+      if (mounted) setState(() => _versao = v);
+    });
+  }
 
   void _avisa(String texto) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -111,13 +120,15 @@ class _AjustesScreenState extends State<AjustesScreen> {
                       perigo: true,
                     ),
                     if (_confirmaApagar) _confirmacao(),
-                    const SizedBox(height: 16),
-                    Center(
-                      child: Text(
-                        tr('Versão {v}', {'v': versaoDoApp}),
-                        style: corpo(14, Cores.suave),
+                    if (_versao != null) ...[
+                      const SizedBox(height: 16),
+                      Center(
+                        child: Text(
+                          tr('Versão {v}', {'v': _versao!}),
+                          style: corpo(14, Cores.suave),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

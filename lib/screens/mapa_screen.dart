@@ -4,16 +4,18 @@ import 'package:flutter/material.dart';
 
 import '../core/fases.dart';
 import '../core/missoes.dart';
+import '../ads/ganchos_do_app.dart';
 import '../l10n/idioma.dart';
 import '../services/progresso.dart';
 import '../ui/palette.dart';
 import 'jogo_screen.dart';
 import 'missoes_sheet.dart';
+import 'rotas.dart';
 
 /// O caminho das fases: de baixo para cima, como o resto da lagoa.
 class MapaScreen extends StatefulWidget {
-  const MapaScreen({super.key, required this.progresso});
-  final Progresso progresso;
+  const MapaScreen({super.key, required this.dados});
+  final DadosApp dados;
 
   @override
   State<MapaScreen> createState() => _MapaScreenState();
@@ -23,7 +25,7 @@ class _MapaScreenState extends State<MapaScreen> {
   static const _alturaItem = 104.0;
   late final ScrollController _rolagem;
 
-  Progresso get _p => widget.progresso;
+  Progresso get _p => widget.dados.progresso;
 
   @override
   void initState() {
@@ -44,7 +46,11 @@ class _MapaScreenState extends State<MapaScreen> {
     Navigator.of(context)
         .push(
           MaterialPageRoute<void>(
-            builder: (_) => JogoScreen(numero: n, progresso: _p),
+            builder: (_) => JogoScreen(
+              numero: n,
+              progresso: _p,
+              ganchos: ganchosDoApp(context, widget.dados),
+            ),
           ),
         )
         .then((_) {

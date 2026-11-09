@@ -6,10 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/idioma.dart';
 import 'progresso.dart';
 
-enum TipoMarco { fase, estrelas, filhotes }
+/// Como um chapéu é ganho. [passe] e [pacote] são exclusivos: só a entrega da
+/// loja libera, nenhum marco de jogo.
+enum TipoMarco { fase, estrelas, filhotes, passe, pacote }
 
-/// Um chapéu e o marco que o libera. Não há sorteio: o prêmio e o caminho até
-/// ele ficam sempre à vista.
+/// Um chapéu e o caminho até ele. Não há sorteio: o prêmio e o caminho ficam
+/// sempre à vista.
 class Chapeu {
   const Chapeu(
     this.id,
@@ -45,6 +47,8 @@ class Chapeu {
     TipoMarco.fase => tr('Vença a fase {n}', {'n': alvo}),
     TipoMarco.estrelas => tr('Junte {n} estrelas', {'n': alvo}),
     TipoMarco.filhotes => tr('Resgate {n} filhotes', {'n': alvo}),
+    TipoMarco.passe => tr('Passe do Capi'),
+    TipoMarco.pacote => tr('Pacote Inicial'),
   };
 }
 
@@ -128,8 +132,8 @@ class Colecao extends ChangeNotifier {
     Chapeu(
       'pirate',
       'Tricórnio Pirata',
-      TipoMarco.fase,
-      40,
+      TipoMarco.passe,
+      0,
       largura: 1.95,
       dy: -0.20,
       aspecto: 512 / 269,
@@ -137,8 +141,8 @@ class Colecao extends ChangeNotifier {
     Chapeu(
       'wizard',
       'Chapéu de Mago',
-      TipoMarco.estrelas,
-      150,
+      TipoMarco.passe,
+      0,
       largura: 1.95,
       dy: -0.20,
       aspecto: 512 / 406,
@@ -146,8 +150,8 @@ class Colecao extends ChangeNotifier {
     Chapeu(
       'vip',
       'Cartola',
-      TipoMarco.filhotes,
-      60,
+      TipoMarco.passe,
+      0,
       largura: 1.35,
       dy: -0.36,
       aspecto: 512 / 409,
@@ -155,8 +159,8 @@ class Colecao extends ChangeNotifier {
     Chapeu(
       'fundador',
       'Capacete Dourado',
-      TipoMarco.fase,
-      100,
+      TipoMarco.pacote,
+      0,
       largura: 1.78,
       dy: -0.17,
       aspecto: 512 / 429,
@@ -192,6 +196,8 @@ class Colecao extends ChangeNotifier {
     TipoMarco.fase => progresso.liberada > c.alvo,
     TipoMarco.estrelas => progresso.totalEstrelas >= c.alvo,
     TipoMarco.filhotes => progresso.filhotesTotal >= c.alvo,
+    // Liberados pela entrega, em ColecaoLoja.
+    TipoMarco.passe || TipoMarco.pacote => false,
   };
 
   /// O chapéu em uso. Null quando o Capi está sem chapéu.

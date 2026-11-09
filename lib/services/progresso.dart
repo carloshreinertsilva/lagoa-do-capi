@@ -110,6 +110,22 @@ class Progresso extends ChangeNotifier {
     return r;
   }
 
+  /// Pontos do Desafio do [dia], ou null se ele ainda não foi tentado.
+  int? pontosDesafio(int dia) =>
+      _p.getInt('desafio_dia') == dia ? _p.getInt('desafio_pontos') ?? 0 : null;
+
+  /// O melhor Desafio do dia de todos os tempos.
+  int get recordeDesafio => _p.getInt('desafio_recorde') ?? 0;
+
+  /// Marca a tentativa do [dia] e guarda o melhor resultado dele.
+  Future<void> registraDesafio(int dia, int pontos) async {
+    final atual = pontosDesafio(dia) ?? 0;
+    final melhor = pontos > atual ? pontos : atual;
+    await _p.setInt('desafio_dia', dia);
+    await _p.setInt('desafio_pontos', melhor);
+    if (melhor > recordeDesafio) await _p.setInt('desafio_recorde', melhor);
+  }
+
   bool jaViu(String novidade) => _p.getBool('viu_$novidade') ?? false;
   Future<void> marcaVisto(String novidade) => _p.setBool('viu_$novidade', true);
 

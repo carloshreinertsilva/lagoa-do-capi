@@ -1,3 +1,4 @@
+import 'ajustes.dart';
 import 'sound/sound_player.dart';
 
 /// Efeitos sonoros. Nunca derruba o jogo: som que falha só fica mudo.
@@ -21,6 +22,7 @@ abstract final class Sons {
     }
   }
 
-  static void toca(String arquivo, {double volume = 1}) =>
-      _player?.play(arquivo, volume: volume);
+  static void toca(String arquivo, {double volume = 1}) {
+    if (Ajustes.somAtivo) _player?.play(arquivo, volume: volume);
+  }
 }

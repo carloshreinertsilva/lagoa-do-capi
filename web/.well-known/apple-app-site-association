@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["AJJKP7NQYU.com.capimatch.app"],
+        "components": [{ "/": "/duelo" }]
+      }
+    ]
+  }
+}

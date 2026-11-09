@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../ads/ganchos_do_app.dart';
 import '../core/fases.dart';
 import '../core/missoes.dart';
 import '../l10n/idioma.dart';
+import '../modos/duelo.dart';
 import '../ui/fundo_lagoa.dart';
 import '../ui/logo_capimatch.dart';
 import '../ui/palette.dart';
@@ -24,6 +27,32 @@ class MenuScreen extends StatefulWidget {
 
 class _MenuScreenState extends State<MenuScreen> {
   DadosApp get _d => widget.dados;
+  StreamSubscription<DueloConvite>? _convites;
+
+  @override
+  void initState() {
+    super.initState();
+    _convites = _d.convites?.call().listen(
+      _abreConvite,
+      onError: (Object e) => debugPrint('Link de duelo: $e'),
+    );
+  }
+
+  @override
+  void dispose() {
+    _convites?.cancel();
+    super.dispose();
+  }
+
+  void _abreConvite(DueloConvite c) {
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: Rotas.duelo),
+        builder: (_) => DueloScreen(dados: _d, convite: c),
+      ),
+    );
+  }
 
   void _atualiza() {
     if (mounted) setState(() {});
@@ -39,7 +68,11 @@ class _MenuScreenState extends State<MenuScreen> {
     nav.push(Rotas.rota(Rotas.mapa, _d)).then((_) => _atualiza());
     nav.push(
       MaterialPageRoute<void>(
-        builder: (_) => JogoScreen(numero: fase, progresso: _d.progresso),
+        builder: (_) => JogoScreen(
+          numero: fase,
+          progresso: _d.progresso,
+          ganchos: ganchosDoApp(context, _d),
+        ),
       ),
     );
   }

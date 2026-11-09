@@ -1,2 +1,12 @@
-/// O projeto ainda não tem como abrir o navegador no aparelho.
-Future<bool> abrir(String url) async => false;
+import 'package:url_launcher/url_launcher.dart';
+
+Future<bool> abrir(String url) async {
+  try {
+    return await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+  } catch (_) {
+    return false;
+  }
+}

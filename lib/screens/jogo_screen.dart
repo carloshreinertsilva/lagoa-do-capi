@@ -18,6 +18,7 @@ const _nomesFruta = ['acerolas', 'cajus', 'jabuticabas', 'limões', 'cocos'];
 const _arqFruta = ['acerola', 'caju', 'jabuticaba', 'limao', 'coco'];
 
 String objetivo(Fase f) {
+  if (f.livre) return tr('Faça o máximo de pontos');
   if (f.metaFilhotes != null && f.coletarTipo != null) {
     return tr('Colete {n} {fruta} e leve {m} filhotes até a superfície', {
       'n': f.coletarQtd!,
@@ -95,6 +96,10 @@ class JogoScreen extends StatefulWidget {
     this.movimentos,
     this.permiteFerramentas = true,
     this.aoTerminar,
+    this.faseDeModo,
+    this.titulo,
+    this.avisoAoSair,
+    this.aoPontos,
   });
   final int numero;
   final Progresso progresso;
@@ -102,8 +107,21 @@ class JogoScreen extends StatefulWidget {
   final int? semente, movimentos;
   final bool permiteFerramentas;
 
-  /// Só em modo: venceu, pontos e filhotes da partida.
+  /// Só em modo: venceu, pontos e filhotes da partida. Quem passa isto cuida
+  /// do fim e sai da tela; o cartão de fim não aparece.
   final void Function(bool venceu, int pontos, int filhotes)? aoTerminar;
+
+  /// A partida de um modo, no lugar da fase [numero].
+  final Fase? faseDeModo;
+
+  /// Título no lugar de "Fase N".
+  final String? titulo;
+
+  /// Pede confirmação antes de abandonar a partida.
+  final String? avisoAoSair;
+
+  /// Só em modo: os pontos depois de cada jogada.
+  final void Function(int pontos)? aoPontos;
 
   @override
   State<JogoScreen> createState() => _JogoScreenState();
@@ -115,6 +133,7 @@ class _JogoScreenState extends State<JogoScreen> {
   bool _carregado = false, _continuou = false, _capiFeliz = false;
   bool _videoUsado = false, _derrotaContada = false, _aguardando = false;
   bool? _resultado;
+  bool _confirmaSair = false;
   int _estrelas = 0, _especiaisDeInicio = 0;
   Ferramenta? _premio;
   String? _aviso;
@@ -126,6 +145,7 @@ class _JogoScreenState extends State<JogoScreen> {
   Progresso get _p => widget.progresso;
 
   bool get _emModo =>
+      widget.faseDeModo != null ||
       widget.semente != null ||
       widget.movimentos != null ||
       !widget.permiteFerramentas;
@@ -201,6 +221,8 @@ class _JogoScreenState extends State<JogoScreen> {
   bool get _dicaDoTutorial => _passoTutorial == 1 || _passoTutorial == 3;
 
   Fase _monta() {
+    final modo = widget.faseDeModo;
+    if (modo != null) return modo;
     final f = Fases.numero(widget.numero);
     if (_emModo) {
       return f.variante(semente: widget.semente, jogadas: widget.movimentos);
@@ -223,7 +245,9 @@ class _JogoScreenState extends State<JogoScreen> {
       ..aoComemorar = _comemora
       ..aoUsarFerramenta = _p.usaFerramenta
       ..dicaImediata = _dicaDoTutorial
-      ..aoJogar = _emModo ? null : _jogou;
+      ..aoJogar = _emModo
+          ? (_) => widget.aoPontos?.call(_jogo.lagoa.pontos)
+          : _jogou;
     _jogo.loaded.then((_) {
       if (mounted) setState(() => _carregado = true);
     });
@@ -286,26 +310,30 @@ class _JogoScreenState extends State<JogoScreen> {
 
   void _fim(bool venceu) {
     if (!mounted) return;
-    Sons.toca(venceu ? 'win.wav' : 'lose.wav');
+    Sons.toca(venceu || _fase.livre ? 'win.wav' : 'lose.wav');
     if (venceu) {
       _estrelas = _continuou
           ? 1
           : Fases.estrelas(_jogo.restantes, _fase.jogadas);
     }
-    if (_emModo) {
-      widget.aoTerminar?.call(
-        venceu,
-        _jogo.lagoa.pontos,
-        _jogo.lagoa.resgatados,
-      );
-    } else if (venceu) {
+    if (!_emModo && venceu) {
       _registra(const EventoJogada(vitorias: 1));
       final primeiraVez = widget.numero >= _p.liberada;
       _p.venceu(widget.numero, _estrelas);
       _premio = primeiraVez ? Fases.premio(widget.numero) : null;
       if (_premio != null) _p.somaFerramenta(_premio!);
     }
-    setState(() => _resultado = venceu);
+    setState(() {
+      _resultado = venceu;
+      _confirmaSair = false;
+    });
+    if (_emModo) {
+      widget.aoTerminar?.call(
+        venceu,
+        _jogo.lagoa.pontos,
+        _jogo.lagoa.resgatados,
+      );
+    }
   }
 
   /// A derrota só vale quando o jogador desiste de continuar.
@@ -598,88 +626,114 @@ class _JogoScreenState extends State<JogoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final capi = _resultado == false
+    final capi = _resultado == false && !_fase.livre
         ? 'triste'
         : (_capiFeliz || _resultado == true ? 'comemora' : 'feliz');
-    return Scaffold(
-      body: Container(
-        decoration: fundoJogo,
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Semantics(
-                          button: true,
-                          label: tr('Voltar'),
-                          excludeSemantics: true,
-                          child: IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(
-                              Icons.arrow_back_rounded,
-                              color: Cores.texto,
+    return PopScope(
+      canPop: !_pedeConfirmacao,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) setState(() => _confirmaSair = true);
+      },
+      child: Scaffold(
+        body: Container(
+          decoration: fundoJogo,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Semantics(
+                            button: true,
+                            label: tr('Voltar'),
+                            excludeSemantics: true,
+                            child: IconButton(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(
+                                Icons.arrow_back_rounded,
+                                color: Cores.texto,
+                              ),
                             ),
                           ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tr('Fase {n}', {'n': widget.numero}),
-                                style: titulo(22, Cores.ouro),
-                              ),
-                              Text(
-                                objetivo(_fase),
-                                style: corpo(14, Cores.suave),
-                              ),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.titulo ??
+                                      tr('Fase {n}', {'n': widget.numero}),
+                                  style: titulo(22, Cores.ouro),
+                                ),
+                                Text(
+                                  objetivo(_fase),
+                                  style: corpo(14, Cores.suave),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Image.asset(
-                          'assets/capi/$capi.webp',
-                          height: 58,
-                          gaplessPlayback: true,
+                          Image.asset(
+                            'assets/capi/$capi.webp',
+                            height: 58,
+                            gaplessPlayback: true,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(children: _chips()),
+                      if (_temBarra) ...[
+                        const SizedBox(height: 6),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: BarraVitorias(vitorias: _p.vitoriasSeguidas),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(children: _chips()),
-                    if (_temBarra) ...[
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: BarraVitorias(vitorias: _p.vitoriasSeguidas),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: Semantics(
-                        label: tr(
-                          'Lagoa: arraste uma fruta para trocar com a vizinha',
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: Semantics(
+                          label: tr(
+                            'Lagoa: arraste uma fruta para trocar com a vizinha',
+                          ),
+                          child: GameWidget(key: ObjectKey(_jogo), game: _jogo),
                         ),
-                        child: GameWidget(key: ObjectKey(_jogo), game: _jogo),
                       ),
-                    ),
-                    if (_temFerramentas) _barraFerramentas(),
-                    if (_passoTutorial != null) _baloaoTutorial(),
-                  ],
+                      if (_temFerramentas) _barraFerramentas(),
+                      if (_passoTutorial != null) _baloaoTutorial(),
+                    ],
+                  ),
                 ),
-              ),
-              if (_banner != null) _bannerMissao(),
-              if (_aviso != null) _cartaoAviso(),
-              if (_resultado != null) _cartaoFim(),
-            ],
+                if (_banner != null) _bannerMissao(),
+                if (_aviso != null) _cartaoAviso(),
+                if (_resultado != null && widget.aoTerminar == null)
+                  _cartaoFim(),
+                if (_confirmaSair) _cartaoSair(),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  bool get _pedeConfirmacao => widget.avisoAoSair != null && _resultado == null;
+
+  Widget _cartaoSair() => CartaoJogo(
+    filhos: [
+      Text(tr('Sair do desafio?'), style: titulo(26, Cores.ouro)),
+      const SizedBox(height: 10),
+      Text(widget.avisoAoSair!, style: corpo(16), textAlign: TextAlign.center),
+      const SizedBox(height: 6),
+      BotaoJogo(
+        texto: tr('Continuar jogando'),
+        aoTocar: () => setState(() => _confirmaSair = false),
+        principal: true,
+      ),
+      BotaoJogo(texto: tr('Sair'), aoTocar: () => Navigator.of(context).pop()),
+    ],
+  );
 
   Widget _bannerMissao() => Positioned(
     left: 20,

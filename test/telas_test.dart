@@ -73,13 +73,13 @@ void main() {
       }
     }
 
-    testWidgets('atalho "em breve" abre e volta', (t) async {
+    testWidgets('atalho do Desafio abre a tela do modo', (t) async {
       _tamanho(t, 375, 700);
       await _mostra(t, MenuScreen(dados: _dados()));
-      await t.tap(find.text('Loja'));
+      await t.tap(find.text('Desafio do dia'));
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
-      expect(find.text('Em breve na lagoa!'), findsOneWidget);
+      expect(find.text('Começar desafio'), findsOneWidget);
     });
   });
 

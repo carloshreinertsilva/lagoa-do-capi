@@ -73,6 +73,26 @@ def _bundle():
     )["data"]
 
 
+def _garante_dominios_associados(bundle):
+    """Liga Associated Domains no Bundle ID; sem isso o perfil não assina o link do duelo."""
+    caminho = f"/bundleIds/{bundle['id']}/bundleIdCapabilities"
+    for c in _api("GET", caminho + "?limit=200")["data"]:
+        if c["attributes"]["capabilityType"] == "ASSOCIATED_DOMAINS":
+            return
+    print("ligando Associated Domains no Bundle ID")
+    _api(
+        "POST",
+        "/bundleIdCapabilities",
+        {
+            "data": {
+                "type": "bundleIdCapabilities",
+                "attributes": {"capabilityType": "ASSOCIATED_DOMAINS"},
+                "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}}},
+            }
+        },
+    )
+
+
 def _apagar_perfis():
     for p in _api("GET", f"/profiles?filter[name]={urllib.parse.quote(PERFIL)}&limit=200")["data"]:
         _api("DELETE", f"/profiles/{p['id']}")
@@ -103,6 +123,7 @@ def criar(pasta):
         f.write(cert["id"])
 
     bundle = _bundle()
+    _garante_dominios_associados(bundle)
     _apagar_perfis()
     perfil = _api(
         "POST",

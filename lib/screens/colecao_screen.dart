@@ -93,7 +93,7 @@ class _ColecaoScreenState extends State<ColecaoScreen> {
                     Text(tr('Guarda-roupa'), style: titulo(22, Cores.ouro)),
                     const SizedBox(height: 4),
                     Text(
-                      tr('Cada chapéu tem um marco. Nada de sorteio.'),
+                      tr('Cada chapéu mostra como ganhar. Nada de sorteio.'),
                       style: corpo(15, Cores.suave),
                     ),
                     const SizedBox(height: 10),

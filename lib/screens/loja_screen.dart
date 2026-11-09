@@ -157,13 +157,23 @@ class _LojaScreenState extends State<LojaScreen> {
           style: corpo(17),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(d).pop(false),
-            child: Text(trLoja('Agora não'), style: corpo(16, Cores.suave)),
+          Semantics(
+            button: true,
+            label: trLoja('Agora não'),
+            excludeSemantics: true,
+            child: TextButton(
+              onPressed: () => Navigator.of(d).pop(false),
+              child: Text(trLoja('Agora não'), style: corpo(16, Cores.suave)),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(d).pop(true),
-            child: Text(trLoja('Comprar'), style: corpo(16, Cores.ouro)),
+          Semantics(
+            button: true,
+            label: trLoja('Comprar'),
+            excludeSemantics: true,
+            child: TextButton(
+              onPressed: () => Navigator.of(d).pop(true),
+              child: Text(trLoja('Comprar'), style: corpo(16, Cores.ouro)),
+            ),
           ),
         ],
       ),

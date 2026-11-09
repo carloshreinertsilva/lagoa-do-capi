@@ -7,6 +7,7 @@ environment:
   sdk: ^3.13.5
 
 dependencies:
+  app_links: ^7.2.2
   flame: ^1.38.2
   flame_audio: ^2.12.2
   flutter:
@@ -14,8 +15,10 @@ dependencies:
   google_mobile_ads: ^9.2.0
   in_app_purchase: ^3.3.1
   in_app_purchase_android: ^0.5.5
+  package_info_plus: ^10.2.2
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
   web: ^1.1.2
 
 dev_dependencies:

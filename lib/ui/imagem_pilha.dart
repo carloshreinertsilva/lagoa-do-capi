@@ -30,9 +30,9 @@ Future<Uint8List> geraImagemDaPilha(Colecao colecao) async {
     Paint()..color = Cores.agua.withValues(alpha: 0.32),
   );
 
-  final logo = await _imagem('assets/marca/logo.webp');
+  final logo = await imagemDoAsset('assets/marca/logo.webp');
   if (logo == null) {
-    _texto(
+    textoCentrado(
       c,
       'CapiMatch!',
       150,
@@ -44,7 +44,7 @@ Future<Uint8List> geraImagemDaPilha(Colecao colecao) async {
   } else {
     const h = 220.0;
     final w = h * logo.width / logo.height;
-    _desenha(c, logo, Rect.fromLTWH((largura - w) / 2, 40, w, h));
+    desenhaImagem(c, logo, Rect.fromLTWH((largura - w) / 2, 40, w, h));
   }
 
   // A pilha ocupa o espaço entre o logo e a legenda.
@@ -56,9 +56,9 @@ Future<Uint8List> geraImagemDaPilha(Colecao colecao) async {
   Rect tela(Rect r) =>
       Rect.fromLTWH(ox + r.left * e, oy + r.top * e, r.width * e, r.height * e);
 
-  final capi = await _imagem(assetCapiFeliz);
+  final capi = await imagemDoAsset(assetCapiFeliz);
   if (capi != null) {
-    _desenha(
+    desenhaImagem(
       c,
       capi,
       tela(
@@ -72,22 +72,22 @@ Future<Uint8List> geraImagemDaPilha(Colecao colecao) async {
     );
   }
   if (geo.retChapeu != null) {
-    final img = await _imagem(geo.chapeu!.asset);
-    if (img != null) _desenha(c, img, tela(geo.retChapeu!));
+    final img = await imagemDoAsset(geo.chapeu!.asset);
+    if (img != null) desenhaImagem(c, img, tela(geo.retChapeu!));
   }
   for (var i = 0; i < geo.retBichos.length; i++) {
     final id = Colecao.bichos[i];
     final r = tela(geo.retBichos[i]);
-    final img = await _imagem(assetBicho(id));
+    final img = await imagemDoAsset(assetBicho(id));
     if (img != null) {
-      _desenha(c, img, r);
+      desenhaImagem(c, img, r);
     } else {
       c.drawCircle(r.center, r.width / 2, Paint()..color = corDoBicho(id));
       _textoEm(c, id[0].toUpperCase(), r);
     }
   }
 
-  _texto(
+  textoCentrado(
     c,
     tr('Minha pilha tem {n} de {t} bichos!', {
       'n': geo.bichos,
@@ -109,7 +109,7 @@ Future<Uint8List> geraImagemDaPilha(Colecao colecao) async {
   return dados.buffer.asUint8List();
 }
 
-Future<ui.Image?> _imagem(String asset) async {
+Future<ui.Image?> imagemDoAsset(String asset) async {
   try {
     final dados = await rootBundle.load(asset);
     final codec = await ui.instantiateImageCodec(dados.buffer.asUint8List());
@@ -119,14 +119,14 @@ Future<ui.Image?> _imagem(String asset) async {
   }
 }
 
-void _desenha(Canvas c, ui.Image img, Rect destino) => c.drawImageRect(
+void desenhaImagem(Canvas c, ui.Image img, Rect destino) => c.drawImageRect(
   img,
   Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
   destino,
   Paint()..filterQuality = FilterQuality.medium,
 );
 
-void _texto(
+void textoCentrado(
   Canvas c,
   String s,
   double tam,

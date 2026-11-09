@@ -20,10 +20,6 @@ const textosTelas = <String, Map<String, String>>{
     'en': 'Capi with {n} animals in the pile',
     'es': 'Capi con {n} animales en la pila',
   },
-  'Em breve na lagoa!': {
-    'en': 'Coming soon to the lagoon!',
-    'es': '¡Pronto en la laguna!',
-  },
   'Minha pilha': {'en': 'My pile', 'es': 'Mi pila'},
   'Compartilhar minha pilha': {
     'en': 'Share my pile',
@@ -57,16 +53,16 @@ const textosTelas = <String, Map<String, String>>{
   '{n} filhotes': {'en': '{n} pups', 'es': '{n} crías'},
   '{b}, na pilha': {'en': '{b}, in the pile', 'es': '{b}, en la pila'},
   '{b}: {d}': {'en': '{b}: {d}', 'es': '{b}: {d}'},
-  'Cada chapéu tem um marco. Nada de sorteio.': {
-    'en': 'Every hat has a milestone. No random draws.',
-    'es': 'Cada sombrero tiene un hito. Nada de sorteos.',
+  'Cada chapéu mostra como ganhar. Nada de sorteio.': {
+    'en': 'Every hat shows how to earn it. No random draws.',
+    'es': 'Cada sombrero muestra cómo ganarlo. Nada de sorteos.',
   },
   'Sem chapéu': {'en': 'No hat', 'es': 'Sin sombrero'},
   'Em uso': {'en': 'Wearing', 'es': 'En uso'},
   'Usar': {'en': 'Wear', 'es': 'Usar'},
   'Vença a fase {n}': {'en': 'Beat level {n}', 'es': 'Supera el nivel {n}'},
   'Junte {n} estrelas': {'en': 'Earn {n} stars', 'es': 'Junta {n} estrellas'},
-  'Resgate {n} filhotes': {'en': 'Rescue {n} pups', 'es': 'Rescata {n} crías'},
+  'Resgate {n} filhotes': {'en': 'Save {n} pups', 'es': 'Rescata {n} crías'},
   'Tucano': {'en': 'Toucan', 'es': 'Tucán'},
   'Tatu': {'en': 'Armadillo', 'es': 'Armadillo'},
   'Jabuti': {'en': 'Tortoise', 'es': 'Tortuga'},

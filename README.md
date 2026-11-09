@@ -15,7 +15,7 @@ flutter test
 
 | Pasta | O que tem |
 |---|---|
-| `lib/core/` | Regras puras: lagoa, gerador de 32 bits, 30 fases e robô |
+| `lib/core/` | Regras puras: lagoa, gerador de 32 bits, 100 fases e robô |
 | `lib/game/` | Cena Flame: desenho, animação e toque |
 | `lib/screens/` | Mapa de fases e tela de jogo |
 | `lib/services/` | Progresso no aparelho e sons |

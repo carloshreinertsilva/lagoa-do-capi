@@ -20,6 +20,8 @@
 		<string>en</string>
 		<string>es</string>
 	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- O app iOS no AdMob (sem ele o SDK de anúncios fecha o app ao abrir).
