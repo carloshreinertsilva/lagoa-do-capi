@@ -34,6 +34,16 @@ void main() {
     expect(Produto.values.length, 8);
   });
 
+  test('na App Store o ID leva o prefixo, e a volta acha o produto', () {
+    for (final p in Produto.values) {
+      expect(p.idNaLoja(appStore: false), p.id);
+      final naAppStore = p.idNaLoja(appStore: true);
+      expect(naAppStore, 'capimatch_${p.id}');
+      expect(Produto.porId(Produto.idDoJogo(naAppStore)), p);
+      expect(Produto.porId(Produto.idDoJogo(p.id)), p);
+    }
+  });
+
   test('só anúncios e Pacote Inicial são compra única', () {
     final unicas = Produto.values.where((p) => !p.consumivel).toList();
     expect(unicas, [Produto.removerAnuncios, Produto.pacoteInicial]);

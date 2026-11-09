@@ -5,9 +5,11 @@ pago (ECA Digital, art. 20): o jogador sempre vê o que está comprando.
 
 ## Produtos para cadastrar
 
-Os IDs precisam ser exatamente estes, nas duas lojas, e cada produto precisa
-ser ativado. Na Play Console todos são produtos no app (quem decide o consumo é
-o jogo). No App Store Connect o tipo é o da coluna "App Store".
+Cada produto precisa ser ativado. Na Play Console os IDs são exatamente estes,
+e todos são produtos no app (quem decide o consumo é o jogo). No App Store
+Connect o tipo é o da coluna "App Store" e o ID leva o prefixo `capimatch_`
+(por exemplo, `capimatch_remover_anuncios`), porque a Apple não aceita o mesmo
+ID em dois apps da mesma equipe e o CapiBlocks já usa os nomes simples.
 
 | ID | Nome | Descrição | App Store | Preço (BRL) |
 |---|---|---|---|---|

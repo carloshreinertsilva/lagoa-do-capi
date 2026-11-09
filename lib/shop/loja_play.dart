@@ -12,7 +12,8 @@ import 'produtos.dart';
 LojaService? criaLojaDaPlataforma(Carteira carteira) =>
     Platform.isAndroid || Platform.isIOS ? LojaPlay(carteira) : null;
 
-/// Google Play no Android e StoreKit no iPhone, com os mesmos IDs. A entrega
+/// Google Play no Android e StoreKit no iPhone, onde os IDs levam o prefixo
+/// da App Store (veja [Produto.idNaLoja]). A entrega
 /// sai sempre do fluxo de compras, que também traz as concluídas com o jogo
 /// fechado e as que "Restaurar compras" devolve. Não há servidor nosso: quem
 /// valida é a loja, no aparelho.
@@ -40,10 +41,10 @@ class LojaPlay extends LojaService {
     try {
       if (!await _iap.isAvailable()) return;
       final resposta = await _iap.queryProductDetails({
-        for (final p in Produto.values) p.id,
+        for (final p in Produto.values) p.idNaLoja(appStore: Platform.isIOS),
       });
       for (final d in resposta.productDetails) {
-        _detalhes[d.id] = d;
+        _detalhes[Produto.idDoJogo(d.id)] = d;
       }
       _disponivel = _detalhes.isNotEmpty;
       // No Android, um Pix aprovado com o jogo fechado só aparece consultando
@@ -106,7 +107,7 @@ class LojaPlay extends LojaService {
               PurchaseStateWrapper.pending);
 
   Future<void> _processa(PurchaseDetails compra) async {
-    final id = compra.productID;
+    final id = Produto.idDoJogo(compra.productID);
     if (_aindaPendente(compra)) {
       _termina(id, ResultadoCompra.pendente);
       return;

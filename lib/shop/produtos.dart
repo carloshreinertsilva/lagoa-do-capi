@@ -79,7 +79,21 @@ enum Produto {
     }
     return null;
   }
+
+  /// O ID cadastrado na loja. A App Store não aceita o mesmo ID em dois apps
+  /// da mesma equipe, e o CapiBlocks já usa os nomes simples; lá os produtos
+  /// levam [prefixoAppStore].
+  String idNaLoja({required bool appStore}) =>
+      appStore ? '$prefixoAppStore$id' : id;
+
+  /// O [id] do jogo a partir do ID que a loja devolve.
+  static String idDoJogo(String idNaLoja) =>
+      idNaLoja.startsWith(prefixoAppStore)
+      ? idNaLoja.substring(prefixoAppStore.length)
+      : idNaLoja;
 }
+
+const prefixoAppStore = 'capimatch_';
 
 /// Até quando o Pacote Inicial é oferecido, desde a primeira abertura.
 const ofertaPacoteInicial = Duration(days: 3);
