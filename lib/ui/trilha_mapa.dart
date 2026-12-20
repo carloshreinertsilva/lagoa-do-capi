@@ -56,10 +56,17 @@ class TrechoTrilhaPainter extends CustomPainter {
     required this.liberada,
     required this.tamNo,
     this.decorar = true,
+    this.ligacaoAcesa,
+    this.acende = 1,
   });
 
   final int n, total, liberada;
   final double tamNo;
+
+  /// Comemoração de avanço: a ligação que sai do nó [ligacaoAcesa] para o
+  /// seguinte vai virando ouro até a fração [acende] (0..1) do caminho.
+  final int? ligacaoAcesa;
+  final double acende;
 
   /// Falso quando o lado livre já tem a plaquinha do trecho.
   final bool decorar;
@@ -107,6 +114,7 @@ class TrechoTrilhaPainter extends CustomPainter {
         0.5,
         1,
         n <= liberada,
+        limite: ligacaoAcesa == n - 1 ? acende : null,
       );
     }
     // Meia ligação para cima (deste nó até a próxima fase).
@@ -118,6 +126,7 @@ class TrechoTrilhaPainter extends CustomPainter {
         0.5,
         0,
         n < liberada,
+        limite: ligacaoAcesa == n ? acende : null,
       );
     }
   }
@@ -141,15 +150,18 @@ class TrechoTrilhaPainter extends CustomPainter {
   }
 
   /// Pedrinhas a cada ~14 px, saindo do meio da ligação ([de]) para o nó
-  /// ([ate]); assim os dois itens vizinhos marcam o mesmo ritmo.
+  /// ([ate]); assim os dois itens vizinhos marcam o mesmo ritmo. Com
+  /// [limite], só as pedras até essa fração da ligação (0 = nó de baixo)
+  /// ficam acesas, e a que acabou de acender cresce um pouco.
   void _pedras(
     Canvas canvas,
     Offset a,
     Offset b,
     double de,
     double ate,
-    bool feito,
-  ) {
+    bool feito, {
+    double? limite,
+  }) {
     const passos = 28, espaco = 14.0;
     final raioNo = tamNo / 2 + 2;
     final no = ate == 1 ? b : a;
@@ -163,11 +175,15 @@ class TrechoTrilhaPainter extends CustomPainter {
       if (acumulado < espaco) continue;
       acumulado = 0;
       if ((p - no).distance < raioNo) break;
-      if (feito) {
+      final acesa = limite == null ? feito : t <= limite;
+      if (acesa) {
+        // Pop da pedra recém-acesa: 1,35x que volta a 1x.
+        final novo = limite == null ? 0.0 : 1 - (limite - t) / 0.12;
+        final k = 1 + 0.35 * novo.clamp(0.0, 1.0);
         canvas
-          ..drawCircle(p.translate(0, 2), 6.2, _pedraSombra)
-          ..drawCircle(p, 6, _pedraFeita)
-          ..drawCircle(p, 3.2, _pedraMiolo)
+          ..drawCircle(p.translate(0, 2), 6.2 * k, _pedraSombra)
+          ..drawCircle(p, 6 * k, _pedraFeita)
+          ..drawCircle(p, 3.2 * k, _pedraMiolo)
           ..drawCircle(p.translate(-1.8, -2), 1.6, _brilho);
       } else {
         canvas
@@ -289,7 +305,9 @@ class TrechoTrilhaPainter extends CustomPainter {
       old.liberada != liberada ||
       old.tamNo != tamNo ||
       old.decorar != decorar ||
-      old.total != total;
+      old.total != total ||
+      old.ligacaoAcesa != ligacaoAcesa ||
+      old.acende != acende;
 }
 
 /// Plaquinha de madeira que marca o começo de cada trecho de 10 fases.
@@ -351,6 +369,7 @@ class NoFase extends StatefulWidget {
     required this.rotulo,
     required this.aoTocar,
     this.selo,
+    this.cadeado = true,
   });
 
   final int numero, estrelas;
@@ -360,6 +379,10 @@ class NoFase extends StatefulWidget {
 
   /// Iconezinho do tipo da fase (filhote, lodo, fruta), no canto do nó.
   final Widget? selo;
+
+  /// Mostra o cadeadinho no canto do nó bloqueado. A comemoração de avanço
+  /// desliga para desenhar o cadeado que balança, abre e cai.
+  final bool cadeado;
 
   static double tamanho(EstadoNo e) => switch (e) {
     EstadoNo.atual => 84,
@@ -446,11 +469,12 @@ class _NoFaseState extends State<NoFase> with TickerProviderStateMixin {
       ),
     };
     final conteudo = _bloqueada
-        ? Icon(
-            Icons.lock_rounded,
-            size: s * 0.44,
-            color: Colors.white,
-            shadows: [Shadow(color: contorno, offset: const Offset(0, 2))],
+        ? TextoContorno(
+            '${widget.numero}',
+            tamanho: 22,
+            cor: const Color(0xFFDCE6F2),
+            contorno: contorno.withValues(alpha: 0.75),
+            maxLinhas: 1,
           )
         : TextoContorno(
             '${widget.numero}',
@@ -536,6 +560,8 @@ class _NoFaseState extends State<NoFase> with TickerProviderStateMixin {
           ),
           if (widget.selo != null)
             Positioned(right: -6, top: -6, child: widget.selo!),
+          if (_bloqueada && widget.cadeado)
+            const Positioned(right: -5, bottom: -3, child: SeloCadeado()),
         ],
       ),
     );
@@ -634,11 +660,75 @@ class ArcoEstrelas extends StatelessWidget {
               top: i == 1 ? t * 0.3 : 0,
               child: Transform.rotate(
                 angle: (i - 1) * 0.3,
-                child: EstrelaCapi(tamanho: t, acesa: i < estrelas),
+                child: i < estrelas
+                    ? EstrelaCapi(tamanho: t)
+                    : EstrelaVazia(tamanho: t),
               ),
             ),
         ],
       ),
     );
   }
+}
+
+/// Vaga de estrela ainda não ganha: miolo claro com contorno escuro, bem
+/// visível como convite a rejogar.
+class EstrelaVazia extends StatelessWidget {
+  const EstrelaVazia({super.key, required this.tamanho});
+  final double tamanho;
+
+  static const _borda = ColorFilter.mode(Color(0xB30B2A5C), BlendMode.srcIn);
+  static const _miolo = ColorFilter.mode(Color(0xD9E8F2FC), BlendMode.srcIn);
+
+  @override
+  Widget build(BuildContext context) {
+    Widget img(double t) => Image.asset(
+      'assets/ui/estrela.webp',
+      width: t,
+      height: t,
+      gaplessPlayback: true,
+      excludeFromSemantics: true,
+    );
+    return SizedBox(
+      width: tamanho,
+      height: tamanho,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ColorFiltered(colorFilter: _borda, child: img(tamanho)),
+          ColorFiltered(colorFilter: _miolo, child: img(tamanho * 0.7)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cadeadinho redondo no canto do nó bloqueado.
+class SeloCadeado extends StatelessWidget {
+  const SeloCadeado({super.key, this.aberto = false});
+  final bool aberto;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 24,
+    height: 24,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF7D8EA6), Color(0xFF465870)],
+      ),
+      border: Border.all(color: Colors.white, width: 1.8),
+      boxShadow: const [
+        BoxShadow(color: Color(0x660B2A5C), offset: Offset(0, 2)),
+      ],
+    ),
+    child: Icon(
+      aberto ? Icons.lock_open_rounded : Icons.lock_rounded,
+      size: 14,
+      color: Colors.white,
+    ),
+  );
 }

@@ -675,27 +675,59 @@ class Faixa {
 }
 
 /// Feixe de luz/jato d'água que atravessa uma linha ou coluna inteira:
-/// estica rápido e afina até sumir.
+/// duas cabeças brilhantes partem do especial para as bordas, o corpo
+/// cresce atrás delas e depois afina até sumir.
+///
+/// [origem] é a coordenada do especial ao longo do feixe; [fixo] é a outra
+/// (o y da linha ou o x da coluna); [ini] e [fim] são as bordas.
 class Feixe {
-  Feixe(this.horizontal, this.x, this.y, this.comprimento, this.grossura);
+  Feixe(
+    this.horizontal,
+    this.origem,
+    this.fixo,
+    this.ini,
+    this.fim,
+    this.grossura,
+  ) : _maior = max(origem - ini, fim - origem);
   final bool horizontal;
-  final double x, y, comprimento, grossura;
+  final double origem, fixo, ini, fim, grossura;
+  final double _maior;
   double t = 0;
-  static const dur = 0.46;
+
+  /// Tempo até a cabeça chegar à borda mais longe, e o de sumir depois.
+  static const viagem = 0.2, some = 0.3;
+  static const dur = viagem + some;
 
   bool get morto => t >= dur;
 
-  void desenha(Canvas c, AtlasEfeitos atlas, Paint pCor, Paint pBranco) {
-    final k = (t / dur).clamp(0.0, 1.0);
-    final abre = Curves.easeOutCubic.transform((k / 0.2).clamp(0.0, 1.0));
-    final fino = 1 - Curves.easeInCubic.transform(k);
-    final len = comprimento * (0.2 + 1.05 * abre);
-    final g = grossura * (0.15 + 1.1 * fino);
+  /// Segundos até a cabeça passar a [dist] pixels da origem.
+  double chegada(double dist) =>
+      _maior <= 0 ? 0 : (dist / _maior).clamp(0.0, 1.0) * viagem;
+
+  void desenha(
+    Canvas c,
+    AtlasEfeitos atlas,
+    Paint pCor,
+    Paint pBranco,
+    Lote lote,
+  ) {
+    final tv = min(t, viagem);
+    final d = _maior * Curves.easeOutSine.transform(tv / viagem);
+    final a = max(ini, origem - d), b = min(fim, origem + d);
+    final q = t > viagem ? ((t - viagem) / some).clamp(0.0, 1.0) : 0.0;
+    final fino = 1 - Curves.easeInCubic.transform(q);
+    final len = (b - a) + grossura * 0.8;
+    final g = grossura * (0.3 + 0.9 * fino);
+    final meio = (a + b) / 2;
     final fonte = AtlasEfeitos.fontes[Spr.halo.index];
-    c
-      ..save()
-      ..translate(x, y);
-    if (!horizontal) c.rotate(pi / 2);
+    c.save();
+    if (horizontal) {
+      c.translate(meio, fixo);
+    } else {
+      c
+        ..translate(fixo, meio)
+        ..rotate(pi / 2);
+    }
     pCor.color = _alfa(fino);
     c
       ..save()
@@ -707,13 +739,33 @@ class Feixe {
       ..scale(len * 0.92, g * 0.55)
       ..drawImageRect(atlas.imagem, fonte, unitario, pBranco)
       ..restore();
+    // As cabeças: bola de luz com estrela girando, brilham enquanto viajam.
+    final ac = t < viagem ? 1.0 : fino * fino;
+    _cabeca(lote, a, ac);
+    _cabeca(lote, b, ac);
+  }
+
+  void _cabeca(Lote lote, double p, double ac) {
+    final x = horizontal ? p : fixo, y = horizontal ? fixo : p;
+    lote
+      ..add(Spr.halo, x, y, grossura * 2.4, 0x8FF0FF, 0.9 * ac, luz: true)
+      ..add(
+        Spr.estrela,
+        x,
+        y,
+        grossura * 1.5,
+        0xFFFFFF,
+        ac,
+        rot: t * 9,
+        luz: true,
+      );
   }
 }
 
-/// Redemoinho disparado: espiral girando no centro e raios curvos até cada
-/// fruta atingida, com uma faísca correndo por cada raio.
+/// Redemoinho disparado: espiral girando no centro e raios curvos soltos
+/// um a um, em sequência, com uma faísca correndo por cada raio até a fruta.
 class Giro {
-  Giro(this.x, this.y, List<Offset> alvos, this.tam)
+  Giro(this.x, this.y, List<Offset> alvos, this.tam, {this.passo = 0.035})
     : _alvos = alvos,
       _ctrl = [
         for (final a in alvos)
@@ -722,21 +774,37 @@ class Giro {
             (y + a.dy) / 2 + (a.dx - x) * 0.35,
           ),
       ],
-      caminho = Path() {
+      _raios = [] {
     for (var i = 0; i < alvos.length; i++) {
-      caminho
-        ..moveTo(x, y)
-        ..quadraticBezierTo(_ctrl[i].dx, _ctrl[i].dy, alvos[i].dx, alvos[i].dy);
+      _raios.add(
+        Path()
+          ..moveTo(x, y)
+          ..quadraticBezierTo(
+            _ctrl[i].dx,
+            _ctrl[i].dy,
+            alvos[i].dx,
+            alvos[i].dy,
+          ),
+      );
     }
+    dur = _alvos.isEmpty ? 0.72 : chegada(_alvos.length - 1) + 0.38;
   }
 
-  final double x, y, tam;
+  final double x, y, tam, passo;
   final List<Offset> _alvos, _ctrl;
-  final Path caminho;
+  final List<Path> _raios;
   double t = 0;
-  static const dur = 0.72;
+  late final double dur;
+
+  /// A espiral cresce antes do primeiro raio; cada faísca leva [corre].
+  static const _abre = 0.08, corre = 0.12;
 
   bool get morto => t >= dur;
+
+  double inicio(int i) => _abre + i * passo;
+
+  /// Segundos até a faísca do raio [i] chegar ao alvo.
+  double chegada(int i) => inicio(i) + corre;
 
   void desenha(
     Canvas c,
@@ -745,9 +813,10 @@ class Giro {
     Paint pRaio,
     Lote lote,
   ) {
-    final k = (t / dur).clamp(0.0, 1.0);
-    final a = k < 0.65 ? 1.0 : 1 - (k - 0.65) / 0.35;
-    final cresce = k < 0.22 ? Curves.easeOutBack.transform(k / 0.22) : 1.0;
+    final some = dur - 0.35;
+    final a = t < some ? 1.0 : (1 - (t - some) / 0.35).clamp(0.0, 1.0);
+    final k = (t / 0.16).clamp(0.0, 1.0);
+    final cresce = k < 1 ? Curves.easeOutBack.transform(k) : 1.0;
     pImg.color = _alfa(a);
     c
       ..save()
@@ -761,24 +830,77 @@ class Giro {
         pImg,
       )
       ..restore();
-    pRaio.color = Color.fromRGBO(236, 214, 255, 0.85 * a);
-    c.drawPath(caminho, pRaio);
-    final u = (k * 2.2).clamp(0.0, 1.0);
-    final v = 1 - u;
     for (var i = 0; i < _alvos.length; i++) {
+      final t0 = inicio(i);
+      if (t < t0) break;
+      final entra = ((t - t0) / 0.05).clamp(0.0, 1.0);
+      pRaio.color = Color.fromRGBO(236, 214, 255, 0.85 * a * entra);
+      c.drawPath(_raios[i], pRaio);
       final al = _alvos[i], ct = _ctrl[i];
-      final px = v * v * x + 2 * v * u * ct.dx + u * u * al.dx;
-      final py = v * v * y + 2 * v * u * ct.dy + u * u * al.dy;
-      lote.add(
-        Spr.estrela,
-        px,
-        py,
-        tam * 0.16,
-        0xFFF4C8,
-        a,
-        rot: t * 7,
-        luz: true,
-      );
+      final u = ((t - t0) / corre).clamp(0.0, 1.0);
+      if (u < 1) {
+        final v = 1 - u;
+        final px = v * v * x + 2 * v * u * ct.dx + u * u * al.dx;
+        final py = v * v * y + 2 * v * u * ct.dy + u * u * al.dy;
+        lote.add(
+          Spr.estrela,
+          px,
+          py,
+          tam * 0.16,
+          0xFFF4C8,
+          a,
+          rot: t * 7,
+          luz: true,
+        );
+      } else {
+        // Chegou: o alvo acende.
+        final q = (t - t0 - corre) / 0.25;
+        if (q < 1) {
+          lote.add(
+            Spr.halo,
+            al.dx,
+            al.dy,
+            tam * 0.42,
+            0xE9C8FF,
+            0.9 * (1 - q) * a,
+            luz: true,
+          );
+        }
+      }
+    }
+  }
+}
+
+/// Estrela-cadente dourada da festa de bônus: cai acelerando de [x0], [y0]
+/// até [x1], [y1], com rastro de brilhos.
+class Cadente {
+  Cadente(this.x0, this.y0, this.x1, this.y1, this.tam, {this.dur = 0.22});
+  final double x0, y0, x1, y1, tam, dur;
+  double t = 0;
+
+  bool get morto => t >= dur;
+
+  void desenha(Lote lote) {
+    for (var i = 5; i >= 0; i--) {
+      final ti = t - i * 0.02;
+      if (ti < 0) continue;
+      final k = Curves.easeInQuad.transform((ti / dur).clamp(0.0, 1.0));
+      final x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
+      if (i == 0) {
+        lote
+          ..add(Spr.halo, x, y, tam * 1.8, 0xFFC93C, 0.95, luz: true)
+          ..add(Spr.estrela, x, y, tam, 0xFFFFFF, 1, rot: t * 10, luz: true);
+      } else {
+        lote.add(
+          Spr.halo,
+          x,
+          y,
+          tam * (1 - i * 0.13),
+          0xFFE08A,
+          0.6 * (1 - i / 6),
+          luz: true,
+        );
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../l10n/idioma.dart';
+import '../ui/ambiente.dart';
 import '../ui/kit.dart';
 import '../ui/logo_capimatch.dart';
 import '../ui/palette.dart';
@@ -13,7 +14,9 @@ import 'rotas.dart';
 
 /// Depois da tela nativa: a lagoa, o logo entrando com mola, o Capi
 /// flutuando, frutas subindo em bolhas e uma barra de carregamento,
-/// enquanto progresso e sons carregam. Um toque pula.
+/// enquanto progresso e sons carregam. A barra enche em [_barraCheia] do
+/// tempo e o Capi dá um pulinho no resto, sem alongar a abertura. Um
+/// toque pula.
 class AberturaScreen extends StatefulWidget {
   const AberturaScreen({super.key, this.carregar = DadosApp.carrega});
   final Future<DadosApp> Function() carregar;
@@ -29,6 +32,9 @@ class AberturaScreen extends StatefulWidget {
 class _AberturaScreenState extends State<AberturaScreen>
     with SingleTickerProviderStateMixin {
   static const _frutas = ['acerola', 'caju', 'jabuticaba', 'limao', 'coco'];
+
+  /// Fração do tempo em que a barra fica cheia; depois vem o pulinho.
+  static const _barraCheia = 0.86;
 
   late final AnimationController _tempo = AnimationController(
     vsync: this,
@@ -124,10 +130,12 @@ class _AberturaScreenState extends State<AberturaScreen>
         color: Cores.fundoMeio,
         child: FundoCena(
           cena: Cena.lagoa,
-          child: LayoutBuilder(
-            builder: (_, box) => AnimatedBuilder(
-              animation: _tempo,
-              builder: (_, _) => _cena(box.biggest),
+          child: AmbienteLagoa(
+            child: LayoutBuilder(
+              builder: (_, box) => AnimatedBuilder(
+                animation: _tempo,
+                builder: (_, _) => _cena(box.biggest),
+              ),
             ),
           ),
         ),
@@ -140,6 +148,14 @@ class _AberturaScreenState extends State<AberturaScreen>
     final logoAlt = min(tela.height * 0.16, tela.width * 0.28);
     final entrada = _trecho(0.08, 0.5, Curves.easeOutBack);
     final barraLarg = min(tela.width * 0.62, 280.0);
+    // Pulinho de "pronto!" quando a barra completa: sobe, cai e achata.
+    final pulo = _reduzido
+        ? 0.0
+        : _trecho(_barraCheia + 0.01, 1, Curves.linear);
+    final altoPulo = pulo > 0 && pulo < 1
+        ? sin(pulo * pi) * capiAlt * 0.16
+        : 0.0;
+    final achata = pulo > 0.85 && pulo < 1 ? 0.92 : 1.0;
     return Stack(
       children: [
         if (!_reduzido)
@@ -164,11 +180,19 @@ class _AberturaScreenState extends State<AberturaScreen>
           right: 0,
           bottom: tela.height * 0.16 - (1 - entrada) * tela.height * 0.6,
           child: Center(
-            child: Flutuar(
-              child: Image.asset(
-                assetCapiFeliz,
-                height: capiAlt,
-                fit: BoxFit.contain,
+            child: Transform.translate(
+              offset: Offset(0, -altoPulo),
+              child: Transform.scale(
+                scaleY: achata,
+                scaleX: 2 - achata,
+                alignment: Alignment.bottomCenter,
+                child: Flutuar(
+                  child: Image.asset(
+                    assetCapiFeliz,
+                    height: capiAlt,
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
           ),
@@ -179,7 +203,7 @@ class _AberturaScreenState extends State<AberturaScreen>
           bottom: tela.height * 0.07,
           child: Opacity(
             opacity: _trecho(0.1, 0.3),
-            child: _BarraCarga(valor: _tempo.value),
+            child: _BarraCarga(valor: _tempo.value / _barraCheia),
           ),
         ),
       ],

@@ -35,6 +35,11 @@ class PinturaTabuleiro {
   final _pBrilho = Paint()..strokeCap = StrokeCap.round;
   final _pBolhaLodo = Paint()..style = PaintingStyle.stroke;
 
+  /// Reflexo diagonal que varre o tabuleiro parado: faixa em degradê feita
+  /// uma vez por tamanho, só transladada no quadro.
+  final _pReflexo = Paint()..blendMode = BlendMode.plus;
+  Rect _faixaReflexo = Rect.zero;
+
   double get largura => cs * Lagoa.w;
 
   /// Recalcula a geometria: o tabuleiro fica centrado na área.
@@ -55,6 +60,34 @@ class PinturaTabuleiro {
     _frente = _gravaFrente();
     _vinheta?.dispose();
     _vinheta = _criaVinheta();
+    final lf = cs * 1.5, alto = lh + cs * 4;
+    _faixaReflexo = Rect.fromLTWH(-lf / 2, -alto / 2, lf, alto);
+    _pReflexo.shader = ui.Gradient.linear(
+      Offset(-lf / 2, 0),
+      Offset(lf / 2, 0),
+      const [
+        Color(0x00FFFFFF),
+        Color(0x1AFFFFFF),
+        Color(0x52FFFFFF),
+        Color(0x1AFFFFFF),
+        Color(0x00FFFFFF),
+      ],
+      const [0, 0.3, 0.5, 0.7, 1],
+    );
+  }
+
+  /// Reflexo de luz atravessando o vidro na diagonal; [k] vai de 0 a 1.
+  /// Chamar já recortado no interior.
+  void desenhaReflexo(Canvas c, double k) {
+    // Inclinada, a faixa avança meio-alto·sen(giro) além do centro.
+    final m = _faixaReflexo.width + interior.height * 0.5 * sin(0.42);
+    final x = interior.left - m + k * (interior.width + m * 2);
+    c
+      ..save()
+      ..translate(x, interior.center.dy)
+      ..rotate(0.42)
+      ..drawRect(_faixaReflexo, _pReflexo)
+      ..restore();
   }
 
   /// Regrava o fundo (moldura, ladrilhos e manchas de lodo).

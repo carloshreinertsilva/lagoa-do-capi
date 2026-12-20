@@ -9,13 +9,18 @@ import 'package:capimatch/game/lagoa_game.dart';
 import 'package:capimatch/l10n/idioma.dart';
 import 'package:capimatch/ui/kit.dart';
 
-Fase _fase({int jogadas = 8, int meta = 999999}) => Fase(
+Fase _fase({
+  int jogadas = 8,
+  int meta = 999999,
+  int? coletar,
+  List<Pos> filhotes = const [Pos(4, 2), Pos(6, 5)],
+}) => Fase(
   numero: 1,
-  config: const ConfigLagoa(
+  config: ConfigLagoa(
     seed: 4242,
-    filhotes: [Pos(4, 2), Pos(6, 5)],
-    lodo: [Pos(7, 1), Pos(6, 3), Pos(5, 0)],
-    presentes: [
+    filhotes: filhotes,
+    lodo: const [Pos(7, 1), Pos(6, 3), Pos(5, 0)],
+    presentes: const [
       Presente(Pos(7, 2), Especial.linhaH),
       Presente(Pos(7, 4), Especial.pa),
       Presente(Pos(6, 6), Especial.redemoinho),
@@ -25,20 +30,26 @@ Fase _fase({int jogadas = 8, int meta = 999999}) => Fase(
   jogadas: jogadas,
   dificuldade: Dificuldade.normal,
   metaPontos: meta,
+  coletarTipo: coletar,
+  coletarQtd: coletar == null ? null : 9999,
 );
 
 const _quadro = Duration(milliseconds: 16);
 
-/// Monta a cena num GameWidget e espera ela carregar (imagens são I/O real).
+/// Monta a cena num GameWidget e espera ela carregar (imagens são I/O real)
+/// e a entrada das frutas terminar (a menos que [entrada] seja falso).
 Future<LagoaGame> _monta(
   WidgetTester t,
   Fase f, {
   void Function(bool)? aoFim,
+  void Function()? aoMudar,
+  bool entrada = true,
 }) async {
   t.view.physicalSize = const Size(390, 600);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final g = LagoaGame(fase: f, aoMudar: () {}, aoFim: aoFim ?? (_) {});
+  late final LagoaGame g;
+  g = LagoaGame(fase: f, aoMudar: aoMudar ?? () {}, aoFim: aoFim ?? (_) {});
   await t.pumpWidget(
     MaterialApp(
       home: Scaffold(body: GameWidget(game: g)),
@@ -51,9 +62,11 @@ Future<LagoaGame> _monta(
     await t.pump(_quadro);
   }
   expect(g.isLoaded, isTrue, reason: 'a cena não carregou');
+  if (!entrada) return g;
   for (var i = 0; i < 5; i++) {
     await t.pump(_quadro);
   }
+  await _assenta(t, g);
   return g;
 }
 
@@ -141,6 +154,7 @@ void main() {
 
     g.continuar(2);
     expect(g.restantes, 2);
+    expect(g.restantesNaTela, 2);
     final outra = g.lagoa.trocasValidas().first;
     unawaited(g.trocaDeTeste(outra.a, outra.b));
     await t.pump(_quadro);
@@ -160,8 +174,8 @@ void main() {
     unawaited(g.trocaDeTeste(tr.a, tr.b));
     await _assenta(t, g);
     await _quadros(t, 20);
-    expect(fins, isEmpty, reason: 'a comemoração dura ~1 s');
-    await _quadros(t, 100);
+    expect(fins, isEmpty, reason: 'a comemoração dura mais de 1 s');
+    await _quadros(t, 180);
     expect(fins, [true]);
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
@@ -193,6 +207,122 @@ void main() {
     }
     expect(usadas, Ferramenta.values);
     expect(g.usadas, 0);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a entrada das frutas segura os toques e termina rápido', (
+    t,
+  ) async {
+    final g = await _monta(t, _fase(), entrada: false);
+    expect(g.ocupado, isTrue, reason: 'as frutas ainda estão subindo');
+    final tr = g.lagoa.trocasValidas().first;
+    await g.trocaDeTeste(tr.a, tr.b);
+    expect(g.usadas, 0, reason: 'toque durante a entrada é ignorado');
+    var quadros = 0;
+    while (g.ocupado && quadros < 200) {
+      await t.pump(_quadro);
+      quadros++;
+    }
+    expect(g.ocupado, isFalse);
+    // ≤ 0,9 s (com folga para o primeiro quadro e o carregamento).
+    expect(quadros * 16, lessThanOrEqualTo(1000));
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('frutas da meta de coleta voam para o placar', (t) async {
+    final voos = <Voo>[];
+    final g = await _monta(t, _fase(coletar: 1, jogadas: 30));
+    g.aoVoo = voos.add;
+    for (var i = 0; i < 6; i++) {
+      final tr = g.lagoa.trocasValidas().first;
+      unawaited(g.trocaDeTeste(tr.a, tr.b));
+      await t.pump(_quadro);
+      await _assenta(t, g);
+    }
+    unawaited(g.ferramentaDeTeste(Ferramenta.redemoinho, const Pos(3, 3)));
+    await t.pump(_quadro);
+    await _assenta(t, g);
+    await _quadros(t, 30);
+    final frutas = voos.where((v) => v.tipo == TipoVoo.fruta).toList();
+    expect(frutas.every((v) => v.fruta == 1), isTrue);
+    final total = frutas.fold(0, (n, v) => n + v.valor);
+    expect(total, g.lagoa.coletadas[1]);
+    expect(total, greaterThan(0));
+    expect(voos.where((v) => v.tipo == TipoVoo.pontos), isNotEmpty);
+    for (final v in voos) {
+      expect(v.local.dx, inInclusiveRange(0, 390));
+      expect(v.local.dy, inInclusiveRange(0, 600));
+    }
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('sem meta de coleta não voa fruta; resgate voa filhote', (
+    t,
+  ) async {
+    final voos = <Voo>[];
+    final g = await _monta(t, _fase(filhotes: const [Pos(0, 3)]));
+    g.aoVoo = voos.add;
+    final tr = g.lagoa.trocasValidas().first;
+    unawaited(g.trocaDeTeste(tr.a, tr.b));
+    await t.pump(_quadro);
+    await _assenta(t, g);
+    await _quadros(t, 10);
+    expect(g.lagoa.resgatados, greaterThan(0));
+    expect(voos.where((v) => v.tipo == TipoVoo.fruta), isEmpty);
+    expect(
+      voos.where((v) => v.tipo == TipoVoo.filhote).length,
+      g.lagoa.resgatados,
+    );
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('festa de bônus desce as jogadas sem mexer nos pontos', (
+    t,
+  ) async {
+    final fins = <bool>[];
+    final naTela = <int>[];
+    late LagoaGame g;
+    var pontosNoFim = -1, telaNoFim = -1;
+    g = await _monta(
+      t,
+      _fase(meta: 1, jogadas: 8),
+      aoMudar: () => naTela.add(g.restantesNaTela),
+      aoFim: (v) {
+        fins.add(v);
+        pontosNoFim = g.lagoa.pontos;
+        telaNoFim = g.restantesNaTela;
+      },
+    );
+    final impactos = <double>[];
+    g.aoImpacto = impactos.add;
+    final tr = g.lagoa.trocasValidas().first;
+    unawaited(g.trocaDeTeste(tr.a, tr.b));
+    await t.pump(_quadro);
+    await _assenta(t, g);
+    final pontos = g.lagoa.pontos;
+    expect(g.restantes, 7);
+    naTela.clear();
+    var quadros = 0;
+    while (fins.isEmpty && quadros < 400) {
+      await t.pump(_quadro);
+      quadros++;
+    }
+    expect(fins, [true]);
+    expect(quadros * 16, lessThanOrEqualTo(2700), reason: 'festa ≤ 2,6 s');
+    expect(telaNoFim, 0);
+    expect(pontosNoFim, pontos);
+    expect(g.lagoa.pontos, pontos);
+    expect(g.usadas, 1);
+    // Desce de uma em uma até zero.
+    expect(naTela.first, 6);
+    expect(naTela.last, 0);
+    for (var i = 1; i < naTela.length; i++) {
+      expect(naTela[i], lessThanOrEqualTo(naTela[i - 1]));
+    }
+    expect(impactos, isNotEmpty);
+    expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
   });
 

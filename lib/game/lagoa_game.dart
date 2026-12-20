@@ -66,6 +66,15 @@ class _Spr {
 
   /// Filhote resgatado: a bolha já estourou.
   bool semBolha = false;
+
+  /// Acende (flash) daqui a [flashEm] segundos: alvo de raio ou feixe.
+  double flashEm = 0;
+
+  /// Brilho dourado da festa de bônus (contador regressivo).
+  double ouro = 0;
+
+  /// Empurrão da onda da pá: direção em casas, espera e duração restante.
+  double empX = 0, empY = 0, empEspera = 0, emp = 0;
   final double fase;
   final Peca p;
 
@@ -73,7 +82,13 @@ class _Spr {
   double px = 0, py = 0, lado = 0, sx = 1, sy = 1, ang = 0;
 }
 
-enum _Curva { suave, volta, troca, sobe, estoura }
+/// Duração do empurrão elástico da onda da pá.
+const _durEmp = 0.42;
+
+/// Duração do "pop" da moldura na entrada da fase.
+const _durPop = 0.22;
+
+enum _Curva { suave, volta, troca, sobe, estoura, entra, pop }
 
 class _Tw {
   _Tw(
@@ -103,6 +118,24 @@ class _Espera {
   final fim = Completer<void>();
 }
 
+/// O que voa do tabuleiro até o placar quando conta para uma meta.
+enum TipoVoo { fruta, filhote, lodo, pontos }
+
+/// Algo que saiu do tabuleiro e conta para o placar. [local] é o ponto de
+/// partida em pixels dentro da área do jogo (o widget do jogo), para a tela
+/// animar o voo até a ficha da meta.
+class Voo {
+  const Voo(this.tipo, this.local, {this.fruta, this.valor = 1});
+  final TipoVoo tipo;
+  final Offset local;
+
+  /// Tipo da fruta (índice de 0 a 4) quando [tipo] é fruta.
+  final int? fruta;
+
+  /// Quantidade (frutas, casas de lodo) ou pontos.
+  final int valor;
+}
+
 /// A cena do jogo. O HUD e os cartões são widgets Flutter por cima.
 class LagoaGame extends FlameGame {
   LagoaGame({required this.fase, required this.aoMudar, required this.aoFim});
@@ -122,6 +155,19 @@ class LagoaGame extends FlameGame {
 
   /// Opcional: cada combo (nível ≥ 2), com o nível, no instante do elogio.
   void Function(int nivel)? aoCombo;
+
+  /// Opcional: algo saiu do tabuleiro e conta para uma meta (fruta coletada,
+  /// filhote salvo, lodo limpo) ou rendeu pontos de uma jogada.
+  void Function(Voo)? aoVoo;
+
+  /// Opcional: impacto forte na cena (0 a 1), para a tela reagir (clarão,
+  /// soco de zoom no cenário, vibração).
+  void Function(double forca)? aoImpacto;
+
+  /// Jogadas que o placar mostra. Igual a [restantes], menos durante a festa
+  /// de bônus da vitória, quando desce de uma em uma até zero.
+  int get restantesNaTela =>
+      isLoaded ? (_cena._naTela ?? restantes) : restantes;
 
   /// Ferramenta escolhida, à espera do toque numa fruta.
   Ferramenta? armada;
@@ -160,7 +206,9 @@ class LagoaGame extends FlameGame {
     Rotulo.densidade = (dpr ?? 2).clamp(1.5, 3.0);
     _cena = _Cena(m, AtlasEfeitos.cria(), lagoa.lodo);
     await add(_cena);
-    _cena.sincroniza();
+    _cena
+      ..sincroniza()
+      ..entrada();
   }
 
   /// Jogadas extras depois da derrota: a cena volta ao normal.
@@ -220,6 +268,23 @@ class _Cena extends PositionComponent
   bool _arrastou = false, _pronto = false;
   final _dicaSorteio = SorteioSeed(1);
   final _sonsQuadro = <String>{};
+  final _cadentes = <Cadente>[];
+
+  /// Disparo de ferramenta à espera da primeira limpeza da jogada.
+  (Pos, Especial)? _ferramenta;
+
+  /// Hit-stop (peças congeladas) e véu escuro por trás de um disparo forte.
+  double _congela = 0, _veu = 0;
+
+  /// Pop da moldura na entrada (-1 = parado) e reflexo do tabuleiro parado.
+  double _entradaT = -1, _reflexoT = -1, _reflexoEm = 5, _paradoAntes = 0;
+  double _ultImpacto = -10;
+
+  /// Festa de bônus: jogadas que o placar mostra (nulo fora dela), se ela
+  /// está rodando e o sinal de "pular" (toque na tela).
+  int? _naTela;
+  bool _festa = false;
+  Completer<void> _pulo = Completer<void>();
 
   // Tintas reaproveitadas: nada de `Paint()` dentro do render.
   final _pFruta = Paint()..filterQuality = FilterQuality.medium;
@@ -255,6 +320,10 @@ class _Cena extends PositionComponent
     ..strokeCap = StrokeCap.round
     ..strokeWidth = 0.05;
   final _pEscuro = Paint();
+  final _pVeu = Paint();
+  final _pOuro = Paint()
+    ..filterQuality = FilterQuality.medium
+    ..colorFilter = const ColorFilter.mode(Color(0xFFFFD34D), BlendMode.srcIn);
   final _pArmada = Paint()
     ..style = PaintingStyle.stroke
     ..color = Cores.ouro;
@@ -469,6 +538,13 @@ class _Cena extends PositionComponent
               ? tw.e0 + 0.25 * Curves.easeOut.transform(k / 0.4)
               : (tw.e0 + 0.25) * (1 - Curves.easeIn.transform((k - 0.4) / 0.6))
           ..alfa = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
+      case _Curva.entra:
+        e = Curves.easeInQuad.transform(k);
+      case _Curva.pop:
+        // De e0 passa 1/3 além do alvo e volta (0.4 → 1.2 → 1).
+        e = k < 0.45
+            ? 4 / 3 * Curves.easeOut.transform(k / 0.45)
+            : 4 / 3 - 1 / 3 * Curves.easeInOut.transform((k - 0.45) / 0.55);
     }
     if (tw.r != null) s.r = tw.r0 + (tw.r! - tw.r0) * e;
     if (tw.c != null) s.c = tw.c0 + (tw.c! - tw.c0) * e;
@@ -496,6 +572,24 @@ class _Cena extends PositionComponent
 
   void _treme(double forca) => _tremor = max(_tremor, forca);
 
+  /// Avisa a tela de um golpe forte; no máximo um a cada 120 ms.
+  void _impacto(double forca) {
+    if (_tempo - _ultImpacto < 0.12) return;
+    _ultImpacto = _tempo;
+    game.aoImpacto?.call(forca);
+  }
+
+  /// Entrega um voo à tela agora ou daqui a [atraso] segundos (no relógio
+  /// do jogo, para sair junto com o estouro).
+  void _voo(Voo v, double atraso) {
+    if (game.aoVoo == null) return;
+    if (atraso <= 0.01) {
+      game.aoVoo?.call(v);
+    } else {
+      _espera((atraso * 1000).round()).then((_) => game.aoVoo?.call(v));
+    }
+  }
+
   // ---------------------------------------------------------------------
   // Efeitos
   // ---------------------------------------------------------------------
@@ -503,25 +597,35 @@ class _Cena extends PositionComponent
   double _sorte(double a, double b) => a + _rnd.nextDouble() * (b - a);
 
   /// Fruta estourando: anel de choque, gotas de suco e estrelinhas.
-  void _estouro(double x, double y, int tipo, bool muitos) {
+  /// [nivel] (combo) deixa o estouro mais forte; [atraso] adia tudo (a
+  /// cabeça do feixe ou o raio ainda não chegou).
+  void _estouro(
+    double x,
+    double y,
+    int tipo,
+    bool muitos, {
+    int nivel = 1,
+    double atraso = 0,
+  }) {
     final cor = tipo >= 0 && tipo < _corFruta.length
         ? _corFruta[tipo]
         : const Color(0xFFBFF4FF);
     final rgb = _rgb(cor);
     final claro = _rgb(Color.lerp(cor, Colors.white, 0.55)!);
+    final forca = min(nivel, 6) - 1;
     _parts.emite(
       Spr.anel,
       x,
       y,
       tam: cs * 0.45,
-      tamFim: cs * 1.35,
+      tamFim: cs * (1.35 + 0.12 * forca),
       dur: 0.32,
-      atraso: 0.05,
+      atraso: 0.05 + atraso,
       cor: claro,
       alfa: 0.9,
       luz: true,
     );
-    final gotas = muitos ? 4 : 6 + _rnd.nextInt(4);
+    final gotas = (muitos ? 4 : 6 + _rnd.nextInt(4)) + forca;
     for (var i = 0; i < gotas; i++) {
       final ang = _rnd.nextDouble() * 2 * pi;
       final v = cs * _sorte(1.8, 4.2);
@@ -534,7 +638,7 @@ class _Cena extends PositionComponent
         ay: -cs * 1.5,
         arrasto: 3.2,
         dur: _sorte(0.5, 0.8),
-        atraso: 0.05,
+        atraso: 0.05 + atraso,
         tam: cs * _sorte(0.13, 0.24),
         tamFim: cs * 0.06,
         cor: rgb,
@@ -552,7 +656,7 @@ class _Cena extends PositionComponent
         vy: sin(ang) * v - cs * 0.3,
         arrasto: 2,
         dur: _sorte(0.45, 0.6),
-        atraso: 0.06,
+        atraso: 0.06 + atraso,
         tam: cs * _sorte(0.3, 0.42),
         tamFim: cs * 0.04,
         vrot: _sorte(-7, 7),
@@ -624,7 +728,7 @@ class _Cena extends PositionComponent
     }
   }
 
-  void _fogo(double x, double y, int rgb) {
+  void _fogo(double x, double y, int rgb, {String som = 'estrela.wav'}) {
     _parts
       ..emite(
         Spr.halo,
@@ -666,7 +770,7 @@ class _Cena extends PositionComponent
         luz: i.isEven,
       );
     }
-    _som('estrela.wav', 0.5);
+    _som(som, 0.5);
   }
 
   void _texto(double x, double y, String t, double tam, Color cor) {
@@ -730,23 +834,42 @@ class _Cena extends PositionComponent
       _treme(0.12 + min(nivel, 6) * 0.03);
     }
     _som(som, 0.8);
+    if (nivel >= 4) _impacto(0.5);
     game.aoCombo?.call(nivel);
     game.aoComemorar?.call();
   }
 
   /// Disparo de especial: feixe na linha/coluna, onda da pá ou redemoinho.
-  void _dispara(Pos pos, Especial e, List<CelaLimpa> celas) {
+  /// Anota em [atraso] (índice r·w+c) quando cada casa atingida deve
+  /// estourar: quando a cabeça do feixe ou a faísca do raio chega nela.
+  void _dispara(
+    Pos pos,
+    Especial e,
+    List<CelaLimpa> celas,
+    Map<int, double> atraso,
+  ) {
     final x = _x(pos.c.toDouble()), y = _y(pos.r.toDouble());
     final i = _pin.interior;
+    void marca(Pos q, double t) {
+      final k = q.r * _w + q.c;
+      final antes = atraso[k];
+      if (antes == null || t < antes) atraso[k] = t;
+    }
+
     switch (e) {
       case Especial.linhaH || Especial.linhaV:
         final h = e == Especial.linhaH;
         final campo = Rect.fromLTRB(i.left, oy + sb, i.right, i.bottom);
-        _feixes.add(
-          h
-              ? Feixe(true, campo.center.dx, y, campo.width, cs * 0.9)
-              : Feixe(false, x, campo.center.dy, campo.height, cs * 0.9),
-        );
+        final f = h
+            ? Feixe(true, x, y, campo.left, campo.right, cs * 0.9)
+            : Feixe(false, y, x, campo.top, campo.bottom, cs * 0.9);
+        _feixes.add(f);
+        for (final q in celas) {
+          if (h ? q.pos.r == pos.r : q.pos.c == pos.c) {
+            final d = h ? (q.pos.c - pos.c).abs() : (q.pos.r - pos.r).abs();
+            marca(q.pos, f.chegada(d * cs));
+          }
+        }
         for (var k = 0; k < 12; k++) {
           final u = _rnd.nextDouble();
           final px = h ? campo.left + u * campo.width : x;
@@ -761,6 +884,7 @@ class _Cena extends PositionComponent
             vy: h ? 0 : v,
             arrasto: 2.4,
             dur: _sorte(0.35, 0.55),
+            atraso: f.chegada(h ? (px - x).abs() : (py - y).abs()),
             tam: cs * _sorte(0.25, 0.4),
             tamFim: cs * 0.04,
             vrot: 8,
@@ -770,6 +894,7 @@ class _Cena extends PositionComponent
         }
         _som('raio.wav', 0.75);
         _treme(0.3);
+        _impacto(0.35);
       case Especial.pa:
         _parts
           ..emite(
@@ -808,16 +933,85 @@ class _Cena extends PositionComponent
         _respingo(x, y, 0xFFD27A, 10);
         _som('explosao.wav', 0.8);
         _treme(0.55);
+        _impacto(0.6);
       case Especial.redemoinho:
-        final alvos = <Offset>[
-          for (final c in celas.take(30))
-            if (c.pos != pos)
-              Offset(_x(c.pos.c.toDouble()), _y(c.pos.r.toDouble())),
+        final escolhidas = [
+          for (final c in celas)
+            if (c.pos != pos) c.pos,
         ];
-        _giros.add(Giro(x, y, alvos, cs * 3.2));
+        // Em volta, no sentido do relógio a partir do topo.
+        double ang(Pos q) {
+          final a = atan2(q.c - pos.c + 0.0, -(q.r - pos.r) + 0.0);
+          return a < 0 ? a + 2 * pi : a;
+        }
+
+        escolhidas.sort((a, b) => ang(a).compareTo(ang(b)));
+        if (escolhidas.length > 30) escolhidas.length = 30;
+        final passo = min(0.035, 0.5 / max(1, escolhidas.length));
+        final g = Giro(
+          x,
+          y,
+          [
+            for (final q in escolhidas)
+              Offset(_x(q.c.toDouble()), _y(q.r.toDouble())),
+          ],
+          cs * 3.2,
+          passo: passo,
+        );
+        _giros.add(g);
+        for (var k = 0; k < escolhidas.length; k++) {
+          marca(escolhidas[k], g.chegada(k));
+        }
         _som('redemoinho.wav', 0.75);
         _treme(0.38);
+        _impacto(0.8);
     }
+  }
+
+  /// A onda da pá empurra as frutas que sobraram em volta, que voltam
+  /// elásticas.
+  void _empurra(Pos pos) {
+    for (final s in _spr.values) {
+      final dr = s.r - pos.r, dc = s.c - pos.c;
+      final d = sqrt(dr * dr + dc * dc);
+      if (d < 0.5 || d > 3.4) continue;
+      final m = 0.09 * (1.2 - d / 4.2);
+      s
+        ..empX = dc / d * m
+        ..empY = dr / d * m
+        ..empEspera = d * 0.035
+        ..emp = _durEmp;
+    }
+  }
+
+  /// Casas removidas que formaram o especial criado em [n]: mesma cor,
+  /// ligadas à casa onde ele nasce (o motor não diz o grupo exato).
+  List<Pos> _grupoDe(
+    PecaCriada n,
+    Map<int, CelaLimpa> porCasa,
+    Set<int> usadas,
+  ) {
+    final tipo = n.peca.tipo;
+    final grupo = <Pos>[];
+    final fila = [n.pos];
+    while (fila.isNotEmpty && grupo.length < 7) {
+      final q = fila.removeLast();
+      final k = q.r * _w + q.c;
+      final x = porCasa[k];
+      if (x == null || x.tipo != tipo || usadas.contains(k)) continue;
+      // Especial que estava ali dispara em vez de convergir.
+      if (_spr[x.id]?.p.especial != null) continue;
+      usadas.add(k);
+      grupo.add(q);
+      for (final (dr, dc) in const [(0, 1), (0, -1), (1, 0), (-1, 0)]) {
+        // Só em linha com a casa de nascimento (o grupo é reto ou em L/T).
+        final v = Pos(q.r + dr, q.c + dc);
+        if (Lagoa.dentro(v.r, v.c) && (v.r == n.pos.r || v.c == n.pos.c)) {
+          fila.add(v);
+        }
+      }
+    }
+    return grupo;
   }
 
   // ---------------------------------------------------------------------
@@ -842,31 +1036,122 @@ class _Cena extends PositionComponent
   }
 
   Future<void> _limpeza(Limpeza p) async {
-    var sx = 0.0, sy = 0.0;
-    final conta = List<int>.filled(_corFruta.length, 0);
+    final anima = _animado;
+    final t0 = _tempo;
+    final nivel = p.nivel;
+    // A cascata acelera: cada nível de combo estoura um pouco mais rápido.
+    final ritmo = anima ? 1 - 0.07 * (min(nivel, 6) - 1) : 1.0;
     final muitos = p.celas.length > 14;
+
+    // Quem dispara: a ferramenta da jogada e os especiais atingidos.
     final disparos = <(Pos, Especial)>[];
+    final ferr = _ferramenta;
+    _ferramenta = null;
+    if (ferr != null) disparos.add(ferr);
+    final especiais = <_Spr>[];
+    for (final x in p.celas) {
+      final s = _spr[x.id];
+      final e = s?.p.especial;
+      if (s != null && e != null) {
+        disparos.add((x.pos, e));
+        especiais.add(s);
+      }
+    }
+
+    // Antecipação: o especial incha e brilha antes de soltar.
+    if (anima && especiais.isNotEmpty) {
+      for (final s in especiais) {
+        s.flash = 0.16;
+        _anima(s, esc: 1.32, dur: 0.09);
+      }
+      await _espera(90);
+    }
+
+    // Golpe forte: congela as peças um instante e escurece o vidro.
+    final forte =
+        disparos.length >= 2 ||
+        disparos.any((d) => d.$2 == Especial.pa || d.$2 == Especial.redemoinho);
+    if (anima && forte) {
+      _congela = 0.06;
+      _veu = 1;
+    }
+    final atraso = <int, double>{};
+    for (final (pos, e) in disparos) {
+      _dispara(pos, e, p.celas, atraso);
+    }
+
+    // Grupos que viram especial convergem para a casa onde ele nasce.
+    final destino = <int, Pos>{};
+    if (anima && p.criadas.isNotEmpty) {
+      final porCasa = {for (final x in p.celas) x.pos.r * _w + x.pos.c: x};
+      final usadas = <int>{};
+      for (final n in p.criadas) {
+        for (final q in _grupoDe(n, porCasa, usadas)) {
+          destino[q.r * _w + q.c] = n.pos;
+        }
+      }
+    }
+
+    final alvoColeta = game.fase.coletarTipo;
+    var sx = 0.0, sy = 0.0, maxAt = 0.0;
+    var nFruta = 0;
+    final conta = List<int>.filled(_corFruta.length, 0);
+    final frutas = <(Offset, double)>[];
     for (final x in p.celas) {
       final px = _x(x.pos.c.toDouble()), py = _y(x.pos.r.toDouble());
       sx += px;
       sy += py;
       if (x.tipo >= 0 && x.tipo < conta.length) conta[x.tipo]++;
+      final k = x.pos.r * _w + x.pos.c;
+      final at = anima ? (atraso[k] ?? 0.0) : 0.0;
+      maxAt = max(maxAt, at);
+      final para = destino[k];
       final s = _spr.remove(x.id);
       if (s != null) {
-        final e = s.p.especial;
-        if (e != null) disparos.add((x.pos, e));
         s.sel = 0;
         _soltos.add(s);
-        _anima(
-          s,
-          dur: 0.17,
-          curva: _Curva.estoura,
-        ).then((_) => _soltos.remove(s));
+        if (para != null) {
+          _anima(
+            s,
+            r: para.r.toDouble(),
+            c: para.c.toDouble(),
+            esc: 0.3,
+            alfa: 0.4,
+            dur: 0.14,
+            curva: _Curva.entra,
+          ).then((_) => _soltos.remove(s));
+          _rastro(px, py, _x(para.c.toDouble()), _y(para.r.toDouble()));
+        } else {
+          if (at > 0.03) s.flashEm = max(0.001, at - 0.07);
+          _anima(
+            s,
+            dur: 0.17 * ritmo,
+            atraso: at,
+            curva: _Curva.estoura,
+          ).then((_) => _soltos.remove(s));
+        }
       }
-      _estouro(px, py, x.tipo, muitos);
+      if (para == null) {
+        _estouro(px, py, x.tipo, muitos, nivel: anima ? nivel : 1, atraso: at);
+      }
+      if (alvoColeta != null && x.tipo == alvoColeta) {
+        frutas.add((Offset(px, py), para == null ? at : 0.0));
+      }
     }
+    // Voos para o placar: no máximo 8 frutas (a última leva o resto).
+    for (var i = 0; i < frutas.length && i < 8; i++) {
+      final ultimo = i == 7;
+      final valor = ultimo ? frutas.length - 7 : 1;
+      _voo(
+        Voo(TipoVoo.fruta, frutas[i].$1, fruta: alvoColeta, valor: valor),
+        frutas[i].$2,
+      );
+      nFruta += valor;
+    }
+    assert(nFruta == frutas.length);
     if (p.lodoLimpo.isNotEmpty) {
-      for (final q in p.lodoLimpo) {
+      for (var i = 0; i < p.lodoLimpo.length; i++) {
+        final q = p.lodoLimpo[i];
         _lodoVisto[q.r][q.c] = false;
         final px = _x(q.c.toDouble()), py = _y(q.r.toDouble());
         _respingo(px, py, 0x8CCB4A, 8);
@@ -880,37 +1165,76 @@ class _Cena extends PositionComponent
           cor: 0xB6F07A,
           luz: true,
         );
+        if (i < 3) {
+          final valor = i == 2 ? p.lodoLimpo.length - 2 : 1;
+          _voo(Voo(TipoVoo.lodo, Offset(px, py), valor: valor), 0);
+        }
       }
       _pin.refaz(_lodoVisto);
-    }
-    for (final n in p.criadas) {
-      final s = _Spr(n.pos.r.toDouble(), n.pos.c.toDouble(), n.peca)
-        ..esc = 0
-        ..flash = 0.4;
-      _spr[n.peca.id] = s;
-      _anima(s, esc: 1, dur: 0.34, atraso: 0.05, curva: _Curva.volta);
-      _nascimento(_x(s.c), _y(s.r));
-      _som('especial.wav', 0.7);
     }
     if (p.celas.isNotEmpty) {
       var tipo = 0;
       for (var i = 1; i < conta.length; i++) {
         if (conta[i] > conta[tipo]) tipo = i;
       }
+      final cx = sx / p.celas.length, cy = sy / p.celas.length;
       _texto(
-        sx / p.celas.length,
-        sy / p.celas.length,
+        cx,
+        cy,
         '+${p.ganho}',
         cs * (0.5 + min(0.38, p.ganho / 500)),
         _corFruta[tipo],
       );
+      _voo(Voo(TipoVoo.pontos, Offset(cx, cy), valor: p.ganho), maxAt);
     }
-    _som('clear${min(p.nivel, 5)}.wav', 0.7);
+    _som('clear${nivel.clamp(1, 5)}.wav', 0.7);
+    if (anima && nivel >= 2) _treme(min(0.3, 0.05 * nivel));
     for (final (pos, e) in disparos) {
-      _dispara(pos, e, p.celas);
+      if (e == Especial.pa) _empurra(pos);
     }
-    _elogio(p.nivel);
-    await _espera(disparos.isNotEmpty ? 300 : 190);
+    _elogio(nivel);
+
+    // O especial só nasce quando o grupo chega: flash, anel e "pop".
+    if (destino.isNotEmpty) await _espera(140);
+    for (final n in p.criadas) {
+      final convergiu = destino.isNotEmpty;
+      final s = _Spr(n.pos.r.toDouble(), n.pos.c.toDouble(), n.peca)
+        ..esc = convergiu ? 0.4 : 0
+        ..flash = 0.4;
+      _spr[n.peca.id] = s;
+      if (convergiu) {
+        _anima(s, esc: 1, dur: 0.3, curva: _Curva.pop);
+      } else {
+        _anima(s, esc: 1, dur: 0.34, atraso: 0.05, curva: _Curva.volta);
+      }
+      _nascimento(_x(s.c), _y(s.r));
+      _som('especial.wav', 0.7);
+    }
+
+    final base = (disparos.isNotEmpty ? 0.3 : 0.19) * ritmo;
+    final precisa = max(base, maxAt + 0.16 * ritmo);
+    final falta = t0 + precisa - _tempo;
+    if (falta > 0.001) await _espera((falta * 1000).round());
+  }
+
+  /// Rastro de brilhos de quem converge para o especial.
+  void _rastro(double x0, double y0, double x1, double y1) {
+    for (var j = 0; j < 4; j++) {
+      final u = (j + 1) / 5;
+      final e = u * u;
+      _parts.emite(
+        Spr.estrela,
+        x0 + (x1 - x0) * e,
+        y0 + (y1 - y0) * e,
+        dur: 0.28,
+        atraso: 0.14 * u,
+        tam: cs * 0.32,
+        tamFim: cs * 0.04,
+        vrot: 6,
+        cor: 0xFFF6C0,
+        luz: true,
+      );
+    }
   }
 
   /// Bolhas que ficam para trás de quem sobe.
@@ -1043,6 +1367,11 @@ class _Cena extends PositionComponent
         cs * 0.55,
         const Color(0xFF8FF0FF),
       );
+      _voo(Voo(TipoVoo.filhote, Offset(x, ySup)), 0);
+    }
+    if (p.ids.isNotEmpty && p.ganho > 0) {
+      final x = _x(p.colunas.reduce((a, b) => a + b) / p.colunas.length);
+      _voo(Voo(TipoVoo.pontos, Offset(x, ySup), valor: p.ganho), 0);
     }
     _som('salvo.wav', 0.8);
     game.aoComemorar?.call();
@@ -1193,14 +1522,17 @@ class _Cena extends PositionComponent
     game.aoUsarFerramenta?.call(f);
     game.aoJogar?.call(res);
     game.aoMudar();
-    final primeira = res.passos.whereType<Limpeza>().firstOrNull;
-    final celas = primeira?.celas ?? const <CelaLimpa>[];
-    _dispara(p, switch (f) {
-      Ferramenta.martelo => Especial.linhaH,
-      Ferramenta.pa => Especial.pa,
-      Ferramenta.redemoinho => Especial.redemoinho,
-    }, celas);
+    // O disparo sai junto com a primeira limpeza (que sabe as casas).
+    _ferramenta = (
+      p,
+      switch (f) {
+        Ferramenta.martelo => Especial.linhaH,
+        Ferramenta.pa => Especial.pa,
+        Ferramenta.redemoinho => Especial.redemoinho,
+      },
+    );
     await _toca(res.passos);
+    _ferramenta = null;
     await _fechaJogada();
   }
 
@@ -1219,7 +1551,9 @@ class _Cena extends PositionComponent
     }
   }
 
-  /// ~1,1 s: frutas pulam em onda, fogos coloridos e "Lagoa limpa!".
+  /// Vitória: frutas pulam em onda, "Lagoa limpa!" e fogos. Se sobraram
+  /// jogadas, vem a festa de bônus ([_festaBonus]). Só visual: o motor e os
+  /// pontos não mudam.
   Future<void> _comemoraVitoria() async {
     if (!_animado) {
       await _espera(250);
@@ -1241,12 +1575,125 @@ class _Cena extends PositionComponent
       (0.5, 0.14),
     ];
     const cores = [0xFF5A78, 0xFFC93C, 0x5BE36B, 0x3FD8FF, 0xC86BFF, 0xFF9A1F];
+    final sobra = game.restantes;
+    if (sobra > 0) {
+      await _festaBonus(sobra);
+      return;
+    }
     for (var k = 0; k < pontos.length; k++) {
       await _espera(140);
       final (u, v) = pontos[k];
       _fogo(i.left + i.width * u, i.top + i.height * v, cores[k]);
+      _impacto(0.3);
     }
     await _espera(260);
+  }
+
+  /// Espera da festa: acaba antes se o jogador tocar na tela.
+  Future<void> _passoFesta(int ms) => _pulo.isCompleted
+      ? Future.value()
+      : Future.any([_espera(ms), _pulo.future]);
+
+  /// ~2,2 s: para cada jogada que sobrou (até 10 passos) o placar desce, uma
+  /// estrela-cadente cai numa fruta, que doura e estoura em fogos. No fim,
+  /// estouro geral em onda. Toque pula para o fim.
+  Future<void> _festaBonus(int sobra) async {
+    _festa = true;
+    _naTela = sobra;
+    _pulo = Completer<void>();
+    final i = _pin.interior;
+    _fogo(i.left + i.width * 0.22, i.top + i.height * 0.3, 0xFF5A78);
+    _impacto(0.3);
+    await _passoFesta(170);
+    _fogo(i.left + i.width * 0.78, i.top + i.height * 0.26, 0x3FD8FF);
+    await _passoFesta(200);
+    final passos = min(10, sobra);
+    var falta = sobra;
+    var intervalo = 150.0;
+    for (var k = 0; k < passos && !_pulo.isCompleted; k++) {
+      falta -= (falta / (passos - k)).ceil();
+      _naTela = falta;
+      game.aoMudar();
+      _lancaEstrela(k);
+      await _passoFesta(intervalo.round());
+      intervalo = max(80, intervalo * 0.88);
+    }
+    if (!_pulo.isCompleted) await _passoFesta(300);
+    _naTela = 0;
+    game.aoMudar();
+    final onda = _estouroGeral();
+    if (!_pulo.isCompleted) await _passoFesta(((onda + 0.3) * 1000).round());
+    _festa = false;
+  }
+
+  /// Toque durante a festa: vai direto para o fim.
+  void _pulaFesta() {
+    if (_festa && !_pulo.isCompleted) _pulo.complete();
+  }
+
+  /// Uma estrela-cadente cai do alto do tabuleiro numa fruta sorteada (com o
+  /// sorteio da cena, nunca o do motor).
+  void _lancaEstrela(int k) {
+    final opcoes = [
+      for (final s in _spr.values)
+        if (!s.p.eFilhote && s.ouro <= 0 && s.alfa > 0.5) s,
+    ];
+    final i = _pin.interior;
+    final alvo = opcoes.isEmpty ? null : opcoes[_rnd.nextInt(opcoes.length)];
+    final x1 = alvo == null ? i.left + i.width * _sorte(0.2, 0.8) : _x(alvo.c);
+    final y1 = alvo == null ? i.top + i.height * _sorte(0.3, 0.7) : _y(alvo.r);
+    final x0 = (x1 + _sorte(-1.6, 1.6) * cs).clamp(i.left, i.right);
+    _cadentes.add(Cadente(x0, i.top - cs * 0.6, x1, y1, cs * 0.7));
+    alvo?.ouro = 0.6;
+    final som = k.isEven ? 'estrela.wav' : 'clear${min(5, 2 + k ~/ 2)}.wav';
+    _espera(220).then((_) {
+      if (!_festa) return;
+      if (alvo != null && _spr.remove(alvo.p.id) != null) {
+        alvo
+          ..flash = 0.25
+          ..frente = true;
+        _soltos.add(alvo);
+        _anima(
+          alvo,
+          dur: 0.22,
+          atraso: 0.08,
+          curva: _Curva.estoura,
+        ).then((_) => _soltos.remove(alvo));
+      }
+      _fogo(x1, y1, 0xFFC93C, som: som);
+      _impacto(0.3);
+    });
+  }
+
+  /// Estoura em onda, do centro para fora, as frutas que sobraram. Devolve
+  /// quanto dura a onda (segundos).
+  double _estouroGeral() {
+    final i = _pin.interior;
+    final cr = (_h - 1) / 2, cc = (_w - 1) / 2;
+    var maior = 0.0;
+    final lista = [
+      for (final s in _spr.values)
+        if (!s.p.eFilhote) s,
+    ];
+    for (final s in lista) {
+      _spr.remove(s.p.id);
+      final d = sqrt((s.r - cr) * (s.r - cr) + (s.c - cc) * (s.c - cc));
+      final at = d * 0.045;
+      maior = max(maior, at);
+      _soltos.add(s);
+      _anima(
+        s,
+        dur: 0.18,
+        atraso: at,
+        curva: _Curva.estoura,
+      ).then((_) => _soltos.remove(s));
+      _estouro(_x(s.c), _y(s.r), s.p.tipo, true, atraso: at);
+    }
+    _fogo(i.center.dx, i.center.dy, 0xFFC93C, som: 'clear5.wav');
+    _som('explosao.wav', 0.5);
+    _treme(0.35);
+    _impacto(0.3);
+    return maior;
   }
 
   /// ~0,7 s: "Sem jogadas!" e as frutas escurecem e afundam de leve.
@@ -1269,6 +1716,11 @@ class _Cena extends PositionComponent
   /// Desfaz o fim de partida (continuar com jogadas extras).
   void restaura() {
     terminou = false;
+    _festa = false;
+    _naTela = null;
+    if (!_pulo.isCompleted) _pulo.complete();
+    _congela = 0;
+    _veu = 0;
     _afunda = 0;
     _afundaAlvo = 0;
     _faixa?.dispose();
@@ -1276,10 +1728,40 @@ class _Cena extends PositionComponent
     for (final s in _spr.values) {
       s
         ..pulando = false
+        ..ouro = 0
+        ..emp = 0
         ..dy = 0
         ..ex = 1
         ..ey = 1;
     }
+  }
+
+  /// Abertura da fase: a moldura dá um "pop" e as frutas sobem de baixo do
+  /// tabuleiro até a casa, em cascata por coluna. ≤ 0,9 s; toques esperam.
+  void entrada() {
+    if (!_animado) return;
+    ocupado = true;
+    _entradaT = 0;
+    final fila = <Future<void>>[];
+    for (final s in _spr.values) {
+      final alvo = s.r;
+      s.r = _h + 0.4;
+      final dist = s.r - alvo;
+      fila.add(
+        _anima(
+          s,
+          r: alvo,
+          dur: 0.3 + 0.03 * dist,
+          atraso: 0.1 + s.c * 0.035 + alvo * 0.02,
+          curva: _Curva.sobe,
+        ),
+      );
+    }
+    _som('place.wav', 0.3);
+    Future.wait(fila).then((_) {
+      ocupado = false;
+      _parado = 0;
+    });
   }
 
   // ---------------------------------------------------------------------
@@ -1289,6 +1771,10 @@ class _Cena extends PositionComponent
   @override
   void onDragStart(DragStartEvent e) {
     super.onDragStart(e);
+    if (_festa) {
+      _pulaFesta();
+      return;
+    }
     final f = game.armada;
     if (f != null) {
       _inicio = null;
@@ -1320,6 +1806,10 @@ class _Cena extends PositionComponent
   @override
   void onTapUp(TapUpEvent e) {
     super.onTapUp(e);
+    if (_festa) {
+      _pulaFesta();
+      return;
+    }
     if (!_podeJogar) return;
     _parado = 0;
     _limpaDica();
@@ -1347,6 +1837,20 @@ class _Cena extends PositionComponent
     if (s.pouso > 0) s.pouso = max(0, s.pouso - dt);
     if (s.treme > 0) s.treme = max(0, s.treme - dt);
     if (s.flash > 0) s.flash = max(0, s.flash - dt);
+    if (s.flashEm > 0) {
+      s.flashEm -= dt;
+      if (s.flashEm <= 0) {
+        s
+          ..flashEm = 0
+          ..flash = 0.28;
+      }
+    }
+    if (s.ouro > 0) s.ouro = max(0, s.ouro - dt);
+    if (s.empEspera > 0) {
+      s.empEspera = max(0, s.empEspera - dt);
+    } else if (s.emp > 0) {
+      s.emp = max(0, s.emp - dt);
+    }
     final alvo = s.p.id == idSel ? 1.0 : 0.0;
     s.sel += (alvo - s.sel) * min(1.0, dt * 14);
     if (s.pulando) {
@@ -1377,12 +1881,17 @@ class _Cena extends PositionComponent
     _tempo += dt;
     _sonsQuadro.clear();
 
+    // Hit-stop: as peças param um instante; partículas e esperas seguem.
+    final congelado = _congela > 0;
+    if (congelado) _congela = max(0, _congela - dt);
     var j = 0;
-    for (var i = 0; i < _tweens.length; i++) {
-      final tw = _tweens[i];
-      if (!_avanca(tw, dt)) _tweens[j++] = tw;
+    if (!congelado) {
+      for (var i = 0; i < _tweens.length; i++) {
+        final tw = _tweens[i];
+        if (!_avanca(tw, dt)) _tweens[j++] = tw;
+      }
+      _tweens.length = j;
     }
-    _tweens.length = j;
 
     j = 0;
     for (var i = 0; i < _esperas.length; i++) {
@@ -1398,12 +1907,23 @@ class _Cena extends PositionComponent
     _parts.atualiza(dt);
     final sel = _sel;
     final idSel = sel == null ? -1 : (l.cel[sel.r][sel.c]?.id ?? -1);
-    for (final s in _spr.values) {
-      _passaSpr(s, dt, idSel);
+    if (!congelado) {
+      for (final s in _spr.values) {
+        _passaSpr(s, dt, idSel);
+      }
+      for (final s in _soltos) {
+        _passaSpr(s, dt, -1);
+      }
     }
-    for (final s in _soltos) {
-      _passaSpr(s, dt, -1);
+    if (_veu > 0) _veu = max(0, _veu - dt / 0.3);
+    if (_entradaT >= 0) {
+      _entradaT += dt;
+      if (_entradaT >= _durPop) _entradaT = -1;
     }
+    for (final cd in _cadentes) {
+      cd.t += dt;
+    }
+    _cadentes.removeWhere(_cadenteMorta);
 
     for (final t in _textos) {
       t.t += dt;
@@ -1453,8 +1973,19 @@ class _Cena extends PositionComponent
       );
     }
 
+    if (_reflexoT >= 0) {
+      _reflexoT += dt / 0.6;
+      if (_reflexoT >= 1) _reflexoT = -1;
+    }
     if (_podeJogar) {
       _parado += dt;
+      // Reflexo de luz a cada 4–6 s sem toque (recomeça a contar no toque).
+      if (_parado < _paradoAntes) _reflexoEm = _sorte(4, 6);
+      _paradoAntes = _parado;
+      if (_animado && _parado >= _reflexoEm) {
+        _reflexoT = 0;
+        _reflexoEm = _parado + _sorte(4, 6);
+      }
       if (_dica == null &&
           !_dicaTentada &&
           (game.dicaImediata || _parado > 7)) {
@@ -1470,6 +2001,7 @@ class _Cena extends PositionComponent
   }
 
   static bool _feixeMorto(Feixe f) => f.morto;
+  static bool _cadenteMorta(Cadente c) => c.morto;
   static bool _giroMorto(Giro g) => g.morto;
 
   Color _branco(double a) => a >= 1
@@ -1515,6 +2047,13 @@ class _Cena extends PositionComponent
       cy -= sq * cs * 0.3;
     }
     if (s.treme > 0) cx += sin(t * 75) * cs * 0.06 * (s.treme / 0.3);
+    if (s.emp > 0 && s.empEspera <= 0) {
+      // Sai rápido e volta elástico, balançando um pouco.
+      final p = 1 - s.emp / _durEmp;
+      final k = 2 * sin(p * pi * 2.5) * exp(-4 * p);
+      cx += s.empX * k * cs;
+      cy += s.empY * k * cs;
+    }
     if (s.sel > 0.001) {
       esc *= 1 + 0.12 * s.sel;
       rot += sin(t * 9) * 0.08 * s.sel;
@@ -1586,6 +2125,17 @@ class _Cena extends PositionComponent
         lado * 1.25,
         0xBFF4FF,
         0.22 + 0.12 * sin(t * 5),
+        luz: true,
+      );
+    }
+    if (s.ouro > 0) {
+      _atras.add(
+        Spr.halo,
+        cx,
+        cy,
+        lado * 1.7,
+        0xFFC93C,
+        min(1.0, s.ouro / 0.2) * a,
         luz: true,
       );
     }
@@ -1807,6 +2357,10 @@ class _Cena extends PositionComponent
         ..restore();
     }
     _img(c, fruta, s.px, s.py, lado * s.sx, lado * s.sy, s.ang, _pFruta);
+    if (s.ouro > 0) {
+      _pOuro.color = _branco(min(1.0, s.ouro / 0.2) * 0.75 * a);
+      _img(c, fruta, s.px, s.py, lado * s.sx, lado * s.sy, s.ang, _pOuro);
+    }
     if (s.flash > 0) {
       _pBranco.color = _branco(min(1.0, s.flash / 0.25) * a);
       _img(c, fruta, s.px, s.py, lado * s.sx, lado * s.sy, s.ang, _pBranco);
@@ -1932,6 +2486,16 @@ class _Cena extends PositionComponent
         cos(_tempo * 71) * _tremor * cs * 0.1,
       );
     }
+    if (_entradaT >= 0) {
+      // Pop da moldura: 0.95 → ~1.02 → 1.
+      final k = _entradaT / _durPop;
+      final e = 1 - 0.05 * (1 - k) * (1 - k) + 0.03 * sin(pi * k);
+      final m = _pin.interior.center;
+      c
+        ..translate(m.dx, m.dy)
+        ..scale(e)
+        ..translate(-m.dx, -m.dy);
+    }
     _pin.desenhaFundo(c);
     c
       ..save()
@@ -1952,9 +2516,17 @@ class _Cena extends PositionComponent
     for (final s in _soltos) {
       if (!s.frente) _desenhaPeca(c, s);
     }
+    if (_reflexoT >= 0) {
+      _pin.desenhaReflexo(c, Curves.easeInOut.transform(_reflexoT));
+    }
     if (_afunda > 0) {
       _pEscuro.color = Cores.contorno.withValues(alpha: 0.38 * _afunda);
       c.drawRect(_pin.interior, _pEscuro);
+    }
+    if (_veu > 0) {
+      // Véu azul-escuro: o clarão do disparo forte se destaca.
+      _pVeu.color = Color.fromRGBO(6, 22, 56, 0.35 * _veu);
+      c.drawRect(_pin.interior, _pVeu);
     }
     c.restore();
     _pin.desenhaFrente(c);
@@ -1971,7 +2543,7 @@ class _Cena extends PositionComponent
       if (s.frente) _desenhaPeca(c, s);
     }
     for (final f in _feixes) {
-      f.desenha(c, atlas, _pFeixeCor, _pFeixeBranco);
+      f.desenha(c, atlas, _pFeixeCor, _pFeixeBranco, _frente);
     }
     for (final g in _giros) {
       g.desenha(c, atlas, _pImg, _pRaio, _frente);
@@ -1979,6 +2551,9 @@ class _Cena extends PositionComponent
     final d = _dica;
     if (game.dicaImediata && d != null && _podeJogar) _maozinha(c, d);
     _parts.desenha(_frente);
+    for (final cd in _cadentes) {
+      cd.desenha(_frente);
+    }
     _frente.desenha(c);
     for (final t in _textos) {
       t.desenha(c, _pImg);

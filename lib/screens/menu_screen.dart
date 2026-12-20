@@ -10,6 +10,7 @@ import '../l10n/idioma.dart';
 import '../modos/duelo.dart';
 import '../services/colecao.dart';
 import '../services/sons.dart';
+import '../ui/ambiente.dart';
 import '../ui/kit.dart';
 import '../ui/logo_capimatch.dart';
 import '../ui/palette.dart';
@@ -18,10 +19,8 @@ import 'jogo_screen.dart';
 import 'missoes_sheet.dart';
 import 'rotas.dart';
 
-const _assetCapiComemora = 'assets/capi/comemora.webp';
-
-/// A tela inicial: a lagoa de dia, o Capi grande no centro (com o chapéu e
-/// a pilha de bichos), o Jogar e seis atalhos.
+/// A tela inicial: a lagoa de dia, o Capi na boia no centro (com o chapéu e
+/// os bichos da coleção ao redor), o Jogar e seis atalhos.
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key, required this.dados});
   final DadosApp dados;
@@ -99,18 +98,20 @@ class _MenuScreenState extends State<MenuScreen> {
     backgroundColor: Cores.fundoBase,
     body: FundoCena(
       cena: Cena.lagoa,
-      child: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: ListenableBuilder(
-              listenable: Listenable.merge([
-                _d.progresso,
-                _d.ajustes,
-                _d.colecao,
-              ]),
-              builder: (context, _) => LayoutBuilder(
-                builder: (context, tela) => _conteudo(tela.maxHeight),
+      child: AmbienteLagoa(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: ListenableBuilder(
+                listenable: Listenable.merge([
+                  _d.progresso,
+                  _d.ajustes,
+                  _d.colecao,
+                ]),
+                builder: (context, _) => LayoutBuilder(
+                  builder: (context, tela) => _conteudo(tela.maxHeight),
+                ),
               ),
             ),
           ),
@@ -212,13 +213,20 @@ class _MenuScreenState extends State<MenuScreen> {
 
   Widget _botaoJogar(double altura) {
     final fase = min(_d.progresso.liberada, Fases.total);
-    return BotaoCapi(
-      texto: '${tr('Jogar')} · ${tr('Fase {n}', {'n': fase})}',
-      icone: Icons.play_arrow_rounded,
-      altura: altura,
-      tamanhoTexto: altura * 0.42,
-      pulsar: true,
-      aoTocar: () => _joga(fase),
+    // Reflexo que varre o botão a cada ~3 s, por fora do kit.
+    return ReflexoVarre(
+      periodo: const Duration(milliseconds: 3200),
+      varredura: const Duration(milliseconds: 700),
+      forca: 0.5,
+      atraso: const Duration(milliseconds: 1200),
+      child: BotaoCapi(
+        texto: '${tr('Jogar')} · ${tr('Fase {n}', {'n': fase})}',
+        icone: Icons.play_arrow_rounded,
+        altura: altura,
+        tamanhoTexto: altura * 0.42,
+        pulsar: true,
+        aoTocar: () => _joga(fase),
+      ),
     );
   }
 
@@ -285,7 +293,7 @@ class _MenuScreenState extends State<MenuScreen> {
         for (var i = de; i < de + 3; i++) ...[
           if (i > de) SizedBox(width: vao),
           Expanded(
-            child: Entrada(atraso: ordem(4 + i), child: itens[i]),
+            child: EntradaQuique(atraso: ordem(4 + i), child: itens[i]),
           ),
         ],
       ],
@@ -313,7 +321,8 @@ class _Ficha extends StatelessWidget {
   );
 }
 
-/// O logo com um balanço suave (rotação de ±1,5° e respiro).
+/// O logo com um balanço suave (rotação de ±1,5° e respiro) e um brilho
+/// que o atravessa na diagonal a cada ~5 s.
 class _LogoBalanca extends StatefulWidget {
   const _LogoBalanca({required this.altura});
   final double altura;
@@ -357,13 +366,21 @@ class _LogoBalancaState extends State<_LogoBalanca>
         child: Transform.scale(scale: 1 + 0.018 * sin(a * 2), child: filho),
       );
     },
-    child: LogoCapiMatch(altura: widget.altura),
+    child: ReflexoVarre(
+      periodo: const Duration(milliseconds: 5200),
+      varredura: const Duration(milliseconds: 900),
+      forca: 0.65,
+      atraso: const Duration(milliseconds: 700),
+      child: LogoCapiMatch(altura: widget.altura),
+    ),
   );
 }
 
-/// O Capi grande do menu com o chapéu e a pilha de bichos (mesma geometria
-/// da [PilhaCapi]), uma sombra oval na água e a brincadeira de toque: ele
-/// comemora e dá um pulinho por ~1 s.
+/// O Capi do menu recostado na boia, com o chapéu e os bichos da coleção
+/// ao redor ([GeometriaBoia]). Boia na lagoa: flutua, balança devagar (±2°)
+/// e, a cada ~6 s, dá um balanço um pouco maior enquanto sobe uma bolha. No
+/// toque ele comemora com um quique na água (a pose da boia fica: o Capi em
+/// pé de "comemora" não combinaria com a poça e a boia).
 class _CapiDoMenu extends StatefulWidget {
   const _CapiDoMenu({required this.colecao});
   final Colecao colecao;
@@ -382,6 +399,13 @@ class _CapiDoMenuState extends State<_CapiDoMenu>
     vsync: this,
     duration: const Duration(milliseconds: 2600),
   );
+
+  /// Ciclo de 12 s: dois balanços lentos da boia, dois balanços maiores
+  /// (um para cada lado) e duas bolhas.
+  late final AnimationController _olhar = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 12),
+  );
   bool _preparou = false;
 
   @override
@@ -389,12 +413,17 @@ class _CapiDoMenuState extends State<_CapiDoMenu>
     super.didChangeDependencies();
     if (!_preparou) {
       _preparou = true;
-      unawaited(precacheImage(const AssetImage(_assetCapiComemora), context));
+      unawaited(precacheImage(const AssetImage(assetCapiBoia), context));
     }
     if (Kit.anima(context)) {
       if (!_balanco.isAnimating) _balanco.repeat();
+      if (!_olhar.isAnimating) _olhar.repeat();
     } else {
-      _balanco.stop();
+      for (final c in [_balanco, _olhar, _pulo]) {
+        c
+          ..stop()
+          ..value = 0;
+      }
     }
   }
 
@@ -402,16 +431,41 @@ class _CapiDoMenuState extends State<_CapiDoMenu>
   void dispose() {
     _pulo.dispose();
     _balanco.dispose();
+    _olhar.dispose();
     super.dispose();
+  }
+
+  /// Inclinação da boia (radianos): ±2° lentos e, duas vezes por ciclo, um
+  /// balanço extra de 2° que vai, segura e volta.
+  static double _inclina(double v) {
+    double olhada(double inicio, double lado) {
+      final k = (v - inicio) / 0.09;
+      if (k <= 0 || k >= 1) return 0;
+      final forma = k < 0.3
+          ? Curves.easeOut.transform(k / 0.3)
+          : (k < 0.65 ? 1.0 : Curves.easeInOut.transform((1 - k) / 0.35));
+      return lado * forma * 2 * pi / 180;
+    }
+
+    return sin(v * 4 * pi) * 2 * pi / 180 + olhada(0.03, 1) + olhada(0.53, -1);
+  }
+
+  /// Bolha que sobe ao lado da boia: (fração 0..1 da subida, lado) ou null.
+  static (double, double)? _bolha(double v) {
+    for (final (inicio, lado) in const [(0.27, 1.0), (0.79, -1.0)]) {
+      final k = (v - inicio) / 0.15;
+      if (k > 0 && k < 1) return (k, lado);
+    }
+    return null;
   }
 
   void _toca() {
     if (_pulo.isAnimating) return;
     Sons.toca('praise2.wav', volume: 0.6);
-    _pulo.forward(from: 0);
+    if (Kit.anima(context)) _pulo.forward(from: 0);
   }
 
-  /// Altura do pulo em px (um pulo grande e um quiquezinho).
+  /// Altura do quique em px (um pulinho e um quiquezinho na água).
   double _altura(double t, double escala) {
     if (t <= 0 || t >= 1) return 0;
     final grande = escala * 42, pequeno = escala * 12;
@@ -420,24 +474,34 @@ class _CapiDoMenuState extends State<_CapiDoMenu>
     return 0;
   }
 
+  /// Achatamento da boia ao bater na água (1 = normal).
+  static double _achata(double t) {
+    if (t <= 0 || t >= 1) return 1;
+    if (t < 0.08) return 1 - 0.06 * sin(t / 0.08 * pi);
+    if (t > 0.5 && t < 0.62) return 1 - 0.07 * sin((t - 0.5) / 0.12 * pi);
+    if (t > 0.82 && t < 0.92) return 1 - 0.03 * sin((t - 0.82) / 0.1 * pi);
+    return 1;
+  }
+
   @override
   Widget build(BuildContext context) {
     final col = widget.colecao;
-    final geo = GeometriaPilha(col.chapeuUsado, col.bichosGanhos);
+    final geo = GeometriaBoia(col.chapeuUsado, col.bichosGanhos);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _toca,
       child: LayoutBuilder(
         builder: (context, box) {
           final l = geo.limites;
-          const folgaSombra = 14.0;
+          // Embaixo, o reflexo da poça; em cima, folga para o Flutuar.
+          const folgaSombra = 8.0, folgaTopo = 6.0;
           final escala = max(
             0.1,
             min(
-              3.0,
+              4.6,
               min(
                 box.maxWidth / l.width,
-                (box.maxHeight - folgaSombra) / l.height,
+                (box.maxHeight - folgaSombra - folgaTopo) / l.height,
               ),
             ),
           );
@@ -451,40 +515,82 @@ class _CapiDoMenuState extends State<_CapiDoMenu>
             const Rect.fromLTWH(
               0,
               0,
-              GeometriaPilha.larguraCapi,
-              GeometriaPilha.alturaCapi,
+              GeometriaBoia.larguraCapi,
+              GeometriaBoia.alturaCapi,
             ),
           );
+          // A boia gira em torno do meio dela, na linha d'água.
+          final pivo = Offset(
+            capi.left + capi.width * 0.52,
+            capi.top + capi.height * 0.72,
+          );
           final w = l.width * escala, h = l.height * escala;
+          // O que não muda a cada quadro fica pronto aqui fora.
+          final corpo = Positioned.fill(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fromRect(
+                  rect: capi,
+                  child: Image.asset(assetCapiBoia, fit: BoxFit.contain),
+                ),
+                if (geo.retChapeu != null)
+                  Positioned.fromRect(
+                    rect: tela(geo.retChapeu!),
+                    child: Transform.rotate(
+                      angle: GeometriaBoia.inclinacao,
+                      alignment: Alignment.bottomCenter,
+                      child: Image.asset(
+                        geo.chapeu!.asset,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+          final bichos = [
+            for (final (i, r) in geo.retBichos.indexed)
+              (
+                tela(r),
+                ImagemBicho(id: Colecao.bichos[i], tam: r.width * escala),
+              ),
+          ];
+          final quadro = Listenable.merge([_pulo, _balanco, _olhar]);
           return Align(
             alignment: Alignment.bottomCenter,
             child: SizedBox(
               width: w,
               height: h + folgaSombra,
               child: AnimatedBuilder(
-                animation: Listenable.merge([_pulo, _balanco]),
+                animation: quadro,
                 builder: (_, _) {
                   final t = _pulo.value;
                   final festa = _pulo.isAnimating && t < 0.97;
-                  final sobe = _altura(t, escala / 2.4);
-                  final k = (1 - sobe / (escala * 30)).clamp(0.5, 1.0);
+                  final sobe = _altura(t, escala / 4);
+                  final k = (1 - sobe / (escala * 30)).clamp(0.6, 1.0);
                   final agita = festa ? 3.0 : 1.0;
+                  final balanca = festa
+                      ? sin(t * 4 * pi) * 4 * pi / 180 * (1 - t)
+                      : _inclina(_olhar.value);
+                  final achata = _achata(t);
+                  final bolha = festa ? null : _bolha(_olhar.value);
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      // Sombra oval na água, menor quando ele está no ar.
+                      // Reflexo escuro embaixo da poça, menor no ar.
                       Positioned(
-                        left: capi.center.dx - capi.width * 0.42 * k,
-                        width: capi.width * 0.84 * k,
-                        bottom: 0,
-                        height: folgaSombra * 2 * k,
+                        left: capi.left + capi.width * (0.5 - 0.4 * k),
+                        width: capi.width * 0.8 * k,
+                        top: capi.bottom - capi.height * 0.1,
+                        height: capi.height * 0.1 + folgaSombra,
                         child: const DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.all(
                               Radius.elliptical(200, 40),
                             ),
                             gradient: RadialGradient(
-                              colors: [Color(0x660B2A5C), Color(0x000B2A5C)],
+                              colors: [Color(0x440B2A5C), Color(0x000B2A5C)],
                             ),
                           ),
                         ),
@@ -495,57 +601,44 @@ class _CapiDoMenuState extends State<_CapiDoMenu>
                         width: w,
                         height: h,
                         child: Flutuar(
-                          amplitude: 5,
+                          amplitude: 4,
+                          periodo: const Duration(milliseconds: 3200),
                           child: Transform.translate(
                             offset: Offset(0, -sobe),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Positioned.fromRect(
-                                  rect: festa
-                                      ? Rect.fromCenter(
-                                          center: capi.center,
-                                          width: capi.width * 688 / 615,
-                                          height: capi.height,
-                                        )
-                                      : capi,
-                                  child: Image.asset(
-                                    festa ? _assetCapiComemora : assetCapiFeliz,
-                                    fit: BoxFit.contain,
-                                    gaplessPlayback: true,
-                                  ),
-                                ),
-                                if (geo.retChapeu != null)
-                                  Positioned.fromRect(
-                                    rect: tela(geo.retChapeu!),
-                                    child: Image.asset(
-                                      geo.chapeu!.asset,
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                for (var i = 0; i < geo.retBichos.length; i++)
-                                  Positioned.fromRect(
-                                    rect: tela(geo.retBichos[i]),
-                                    child: Transform.rotate(
-                                      angle:
-                                          sin(
-                                            _balanco.value * 2 * pi * agita +
-                                                i * 0.9,
-                                          ) *
-                                          (0.025 + i * 0.006) *
-                                          agita,
-                                      alignment: Alignment.bottomCenter,
-                                      child: ImagemBicho(
-                                        id: Colecao.bichos[i],
-                                        tam: geo.retBichos[i].width * escala,
+                            child: Transform(
+                              alignment: Alignment.topLeft,
+                              transform: Matrix4.identity()
+                                ..translateByDouble(pivo.dx, pivo.dy, 0, 1)
+                                ..rotateZ(balanca)
+                                ..scaleByDouble(2 - achata, achata, 1, 1)
+                                ..translateByDouble(-pivo.dx, -pivo.dy, 0, 1),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  corpo,
+                                  for (var i = 0; i < bichos.length; i++)
+                                    Positioned.fromRect(
+                                      rect: bichos[i].$1,
+                                      child: Transform.rotate(
+                                        angle:
+                                            sin(
+                                              _balanco.value * 2 * pi * agita +
+                                                  i * 0.9,
+                                            ) *
+                                            (0.03 + i * 0.004) *
+                                            agita,
+                                        alignment: Alignment.bottomCenter,
+                                        child: bichos[i].$2,
                                       ),
                                     ),
-                                  ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
+                      if (bolha != null)
+                        _bolhaCapi(capi, bolha.$1, bolha.$2, escala),
                     ],
                   );
                 },
@@ -556,6 +649,42 @@ class _CapiDoMenuState extends State<_CapiDoMenu>
       ),
     );
   }
+}
+
+/// Bolha de ar subindo da água ao lado da boia até a altura da cabeça,
+/// balançando e sumindo.
+Widget _bolhaCapi(Rect capi, double k, double lado, double escala) {
+  final tam = (7 + 7 * k) * (escala / 3).clamp(0.6, 1.6);
+  final x =
+      capi.center.dx + lado * capi.width * 0.4 + sin(k * pi * 3) * 4 - tam / 2;
+  final y = capi.top + capi.height * 0.6 - k * capi.height * 0.55;
+  return Positioned(
+    left: x,
+    top: y,
+    child: IgnorePointer(
+      child: Opacity(
+        opacity: (k < 0.15 ? k / 0.15 : (1 - k) / 0.85).clamp(0.0, 0.9),
+        child: Container(
+          width: tam,
+          height: tam,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0x33BFF3FF),
+            border: Border.all(color: const Color(0xCCFFFFFF), width: 1.4),
+          ),
+          alignment: const Alignment(-0.4, -0.4),
+          child: Container(
+            width: tam * 0.28,
+            height: tam * 0.28,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color(0xDDFFFFFF),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Atalho gordinho em 3D do menu: quadrado arredondado com degradê, lábio
@@ -761,7 +890,7 @@ class _LadrilhoMenuState extends State<LadrilhoMenu>
                     Positioned(
                       right: -5,
                       top: desce - 6,
-                      child: const _SeloVermelho(),
+                      child: const Pulsando(child: _SeloVermelho()),
                     ),
                 ],
               );

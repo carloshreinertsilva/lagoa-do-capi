@@ -501,6 +501,8 @@ class _CartaoFimState extends State<CartaoFim>
           }),
           aoTocar: w.aoPacote,
           estilo: EstiloBotao.ouro,
+          // Sem vídeo, o pacote é o convite para continuar: pulsa.
+          pulsar: w.aoVideo == null,
         ),
       if (w.aoTentar != null)
         BotaoJogo(

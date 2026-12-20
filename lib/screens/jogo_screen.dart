@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -15,11 +16,19 @@ import '../services/progresso.dart';
 import '../services/sons.dart';
 import '../ui/kit.dart';
 import '../ui/palette.dart';
+import 'jogo/efeitos_tela.dart';
 import 'jogo/hud_jogo.dart';
 
 const _nomesFruta = nomesFruta;
 const _imgCapiTriste = 'assets/capi/triste.webp';
 const _imgCapiFeliz = 'assets/capi/feliz.webp';
+const _imgFilhote = 'assets/capi/filhote.webp';
+
+/// Pílula escura atrás de textos pequenos sobre o cenário (contraste).
+const _pilula = BoxDecoration(
+  color: Color(0xA60B2A5C),
+  borderRadius: BorderRadius.all(Radius.circular(12)),
+);
 
 /// Nomes no singular, para "Faltou 1 limão".
 const _frutaSingular = ['acerola', 'caju', 'jabuticaba', 'limão', 'coco'];
@@ -134,7 +143,7 @@ class JogoScreen extends StatefulWidget {
   State<JogoScreen> createState() => _JogoScreenState();
 }
 
-class _JogoScreenState extends State<JogoScreen> {
+class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   late LagoaGame _jogo;
   late Fase _fase;
   bool _carregado = false, _continuou = false, _capiFeliz = false;
@@ -147,7 +156,44 @@ class _JogoScreenState extends State<JogoScreen> {
   String? _banner;
   int? _passoTutorial;
   bool _tutorialPulavel = false;
-  Timer? _timer, _timerBanner, _timerIncentivo;
+  Timer? _timer, _timerBanner, _timerIncentivo, _timerCartao;
+
+  // Voos até o placar: a caixa do jogo (origem dos voos), a camada que
+  // desenha os voos e uma chave por destino no placar.
+  final _chaveJogo = GlobalKey();
+  final _chaveCamada = GlobalKey<CamadaVooState>();
+  final _alvos = {for (final t in TipoVoo.values) t: GlobalKey()};
+
+  /// Chegadas de voo por destino (quique e brilho na ficha).
+  final _toques = <TipoVoo, int>{};
+
+  /// O que o placar já mostra de cada meta (fica atrás enquanto há voos).
+  PlacarVivo _vivo = PlacarVivo();
+
+  /// Revisão do placar: muda a cada chegada, sem reconstruir a tela toda.
+  final _placar = ValueNotifier<int>(0);
+
+  /// Golpe forte na cena: clarão e soco de zoom (um controle só).
+  late final AnimationController _soco = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+  double _forca = 0;
+
+  /// Vinheta colorida dos combos grandes.
+  late final AnimationController _vinheta = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  );
+  int _corVinheta = 0;
+
+  /// Pulos do Capi nos combos grandes.
+  int _pulosCapi = 0;
+
+  /// Fim de fase: o cartão espera as fichas reagirem (derrota: tremem
+  /// vermelhas; vitória: os selos estalam em sequência).
+  bool _cartaoVisivel = false, _alerta = false;
+  int? _celebra;
 
   /// Cartão "Fase N" de abertura visível (ignora toques no tabuleiro).
   bool _abertura = false;
@@ -260,16 +306,28 @@ class _JogoScreenState extends State<JogoScreen> {
     _premio = null;
     _ultimasJogadas = null;
     _incentivo = null;
+    _timerCartao?.cancel();
+    _cartaoVisivel = false;
+    _alerta = false;
+    _celebra = null;
+    _vivo = PlacarVivo();
+    _toques.clear();
     _fase = _monta();
     _jogo = LagoaGame(fase: _fase, aoMudar: _mudou, aoFim: _fim)
       ..aoComemorar = _comemora
+      ..aoCombo = _combo
+      ..aoVoo = _voo
+      ..aoImpacto = _impacto
       ..aoUsarFerramenta = _p.usaFerramenta
       ..dicaImediata = _dicaDoTutorial
       ..aoJogar = _emModo
           ? (_) => widget.aoPontos?.call(_jogo.lagoa.pontos)
           : _jogou;
-    _jogo.loaded.then((_) {
-      if (mounted) setState(() => _carregado = true);
+    final jogo = _jogo;
+    jogo.loaded.then((_) {
+      if (!mounted || jogo != _jogo) return;
+      _vivo.alcanca(_fase, jogo.lagoa);
+      setState(() => _carregado = true);
     });
     if (_especiaisDeInicio > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -308,15 +366,151 @@ class _JogoScreenState extends State<JogoScreen> {
       );
     }
     _ultimasJogadas = r;
+    if (_carregado) {
+      _vivo.acerta(
+        _fase,
+        _jogo.lagoa,
+        anima: Kit.anima(context),
+        segura: _segura,
+      );
+    }
     setState(() {});
   }
 
-  void _mostraIncentivo(String texto) {
+  /// A jogada (ou a festa de bônus) ainda está acontecendo: mais voos podem
+  /// chegar, então o placar segura os números.
+  bool get _segura => _jogo.ocupado || _festa;
+
+  /// Festa de bônus da vitória: as jogadas que sobraram descem na tela.
+  bool get _festa => _carregado && _jogo.restantesNaTela < _jogo.restantes;
+
+  void _mostraIncentivo(String texto, {int ms = 2400}) {
     _timerIncentivo?.cancel();
     _incentivo = texto;
-    _timerIncentivo = Timer(const Duration(milliseconds: 2400), () {
+    _timerIncentivo = Timer(Duration(milliseconds: ms), () {
       if (mounted) setState(() => _incentivo = null);
     });
+  }
+
+  // -------------------------------------------------------------------------
+  // Efeitos de tela
+  // -------------------------------------------------------------------------
+
+  Widget _iconeVoo(Voo v) => switch (v.tipo) {
+    TipoVoo.fruta => Image.asset(
+      imagemFruta(v.fruta ?? _fase.coletarTipo ?? 0),
+      excludeFromSemantics: true,
+    ),
+    TipoVoo.filhote => Image.asset(_imgFilhote, excludeFromSemantics: true),
+    TipoVoo.lodo => const IconeLodo(tamanho: 30),
+    TipoVoo.pontos => const EstrelaCapi(tamanho: 26),
+  };
+
+  static Color _brilhoVoo(TipoVoo t) => switch (t) {
+    TipoVoo.lodo => const Color(0xFFB6F07A),
+    TipoVoo.filhote => const Color(0xFF9BE7FF),
+    _ => Cores.ouro,
+  };
+
+  /// Centro do destino de [t] no placar, na tela.
+  Offset? _destino(TipoVoo t) {
+    final caixa = _alvos[t]?.currentContext?.findRenderObject();
+    if (caixa is! RenderBox || !caixa.attached || !caixa.hasSize) return null;
+    return caixa.localToGlobal(caixa.size.center(Offset.zero));
+  }
+
+  /// Algo saiu do tabuleiro e conta para o placar: voa até a ficha e só
+  /// então o número avança. Sem voo possível, o placar segue o valor real.
+  void _voo(Voo v) {
+    if (!mounted || !_carregado || !Kit.anima(context)) return;
+    final camada = _chaveCamada.currentState;
+    final jogo = _chaveJogo.currentContext?.findRenderObject();
+    final para = _destino(v.tipo);
+    if (camada == null || jogo is! RenderBox || para == null) return;
+    final vivo = _vivo, lagoa = _jogo.lagoa;
+    vivo.decolou(v.tipo);
+    camada.lanca(
+      icone: _iconeVoo(v),
+      de: jogo.localToGlobal(v.local),
+      para: para,
+      tamanho: v.tipo == TipoVoo.pontos ? 30 : 40,
+      brilho: _brilhoVoo(v.tipo),
+      aoChegar: () {
+        if (!mounted || vivo != _vivo) return;
+        vivo.pousou(
+          v.tipo,
+          v.valor,
+          _fase,
+          lagoa,
+          anima: Kit.anima(context),
+          segura: _segura,
+        );
+        _toques[v.tipo] = (_toques[v.tipo] ?? 0) + 1;
+        _placar.value++;
+      },
+    );
+  }
+
+  /// Os ícones do cartão de abertura voam para as fichas do placar.
+  void _voosAbertura(List<VooAbertura> voos) {
+    final camada = _chaveCamada.currentState;
+    if (!mounted || camada == null) return;
+    for (final v in voos) {
+      final para = _destino(v.tipo);
+      if (para == null) continue;
+      camada.lanca(
+        icone: v.icone,
+        de: v.de,
+        para: para,
+        tamanho: 42,
+        brilho: _brilhoVoo(v.tipo),
+        aoChegar: () {
+          if (!mounted) return;
+          _toques[v.tipo] = (_toques[v.tipo] ?? 0) + 1;
+          _placar.value++;
+        },
+      );
+    }
+  }
+
+  /// Golpe forte (0 a 1): clarão, soco de zoom e vibração proporcionais.
+  void _impacto(double forca) {
+    if (!mounted) return;
+    final f = forca.clamp(0.0, 1.0);
+    if (f < 0.4) {
+      HapticFeedback.selectionClick();
+    } else if (f < 0.7) {
+      HapticFeedback.lightImpact();
+    } else {
+      HapticFeedback.mediumImpact();
+    }
+    if (!Kit.anima(context)) return;
+    _forca = f;
+    _soco.forward(from: 0);
+  }
+
+  /// Escala do soco: sobe rápido e assenta com um rebote elástico.
+  double get _escalaSoco {
+    final t = _soco.value;
+    if (t <= 0 || t >= 1) return 1;
+    return 1 + 0.018 * _forca * exp(-5 * t) * sin(3 * pi * t) / 0.45;
+  }
+
+  /// Combo grande: o Capi pula e elogia, e a borda da tela pulsa.
+  void _combo(int nivel) {
+    if (!mounted || nivel < 3 || _resultado != null) return;
+    final elogio = switch (nivel) {
+      3 => tr('Muito bem!'),
+      4 => tr('Incrível!'),
+      5 => tr('Espetacular!'),
+      _ => tr('Capivástico!'),
+    };
+    setState(() {
+      _pulosCapi++;
+      _corVinheta = min(nivel, 5) - 3;
+      _mostraIncentivo(elogio, ms: 1400);
+    });
+    if (Kit.anima(context)) _vinheta.forward(from: 0);
   }
 
   void _comemora() {
@@ -380,6 +574,9 @@ class _JogoScreenState extends State<JogoScreen> {
 
   void _fim(bool venceu) {
     if (!mounted) return;
+    // O placar nunca fica para trás no fim.
+    _vivo.alcanca(_fase, _jogo.lagoa);
+    _placar.value++;
     Sons.toca(venceu || _fase.livre ? 'win.wav' : 'lose.wav');
     if (venceu) HapticFeedback.mediumImpact();
     if (venceu) {
@@ -397,6 +594,7 @@ class _JogoScreenState extends State<JogoScreen> {
     setState(() {
       _resultado = venceu;
       _confirmaSair = false;
+      _preparaCartao(venceu);
     });
     if (_emModo) {
       widget.aoTerminar?.call(
@@ -405,6 +603,31 @@ class _JogoScreenState extends State<JogoScreen> {
         _jogo.lagoa.resgatados,
       );
     }
+  }
+
+  /// Antes do cartão de fim, as fichas reagem: na derrota as metas que
+  /// faltaram tremem vermelhas (~500 ms); na vitória os selos ✓ estalam em
+  /// sequência (≤ 400 ms).
+  void _preparaCartao(bool venceu) {
+    _timerCartao?.cancel();
+    if (!Kit.anima(context)) {
+      _cartaoVisivel = true;
+      return;
+    }
+    _cartaoVisivel = false;
+    final int espera;
+    if (venceu) {
+      final fichas =
+          metasDaFase(_fase, null).length + (_fase.metaPontos != null ? 1 : 0);
+      _celebra = (_celebra ?? 0) + 1;
+      espera = min(400, 160 + 80 * fichas);
+    } else {
+      _alerta = true;
+      espera = 520;
+    }
+    _timerCartao = Timer(Duration(milliseconds: espera), () {
+      if (mounted) setState(() => _cartaoVisivel = true);
+    });
   }
 
   /// A derrota só vale quando o jogador desiste de continuar.
@@ -425,9 +648,12 @@ class _JogoScreenState extends State<JogoScreen> {
   }
 
   void _continua(int jogadas) {
+    _timerCartao?.cancel();
     setState(() {
       _continuou = true;
       _resultado = null;
+      _cartaoVisivel = false;
+      _alerta = false;
     });
     _jogo.continuar(jogadas);
   }
@@ -518,6 +744,10 @@ class _JogoScreenState extends State<JogoScreen> {
     _timer?.cancel();
     _timerBanner?.cancel();
     _timerIncentivo?.cancel();
+    _timerCartao?.cancel();
+    _soco.dispose();
+    _vinheta.dispose();
+    _placar.dispose();
     super.dispose();
   }
 
@@ -554,12 +784,24 @@ class _JogoScreenState extends State<JogoScreen> {
               ),
             ),
             if (!_objetivoNoBalao)
-              Text(
-                objetivo(_fase),
-                style: corpo(12.5, Cores.suave),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: DecoratedBox(
+                  decoration: _pilula,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      objetivo(_fase),
+                      style: corpo(12.5).copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
@@ -589,15 +831,18 @@ class _JogoScreenState extends State<JogoScreen> {
         Positioned.fill(
           child: Flutuar(
             amplitude: 4,
-            child: Quique(
-              valor: _comemoracoes,
-              escala: 0.14,
-              child: Image.asset(
-                'assets/capi/$_arquivoCapi.webp',
-                fit: BoxFit.contain,
-                alignment: Alignment.bottomCenter,
-                gaplessPlayback: true,
-                excludeFromSemantics: true,
+            child: Pulo(
+              valor: _pulosCapi,
+              child: Quique(
+                valor: _comemoracoes,
+                escala: 0.14,
+                child: Image.asset(
+                  'assets/capi/$_arquivoCapi.webp',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.bottomCenter,
+                  gaplessPlayback: true,
+                  excludeFromSemantics: true,
+                ),
               ),
             ),
           ),
@@ -760,88 +1005,168 @@ class _JogoScreenState extends State<JogoScreen> {
       },
       child: Scaffold(
         backgroundColor: Cores.fundoMeio,
-        body: FundoCena(
-          cena: Cena.submersa,
-          child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, c) {
-                // Telas baixas: Capi e placar menores, tabuleiro grande.
-                final baixo = c.maxHeight < 620;
-                final alturaCapi = baixo
-                    ? (c.maxHeight * 0.13).clamp(62.0, 84.0)
-                    : (c.maxHeight * 0.14).clamp(96.0, 120.0);
-                return Stack(
-                  children: [
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 620),
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            10,
-                            baixo ? 4 : 8,
-                            10,
-                            baixo ? 2 : 6,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _topo(baixo),
-                              SizedBox(height: baixo ? 4 : 8),
-                              Semantics(
-                                label: objetivo(_fase),
-                                child: PlacarJogo(
-                                  fase: _fase,
-                                  lagoa: _carregado ? _jogo.lagoa : null,
-                                  restantes: _carregado
-                                      ? _jogo.restantes
-                                      : _fase.jogadas,
-                                  compacto: baixo,
-                                ),
-                              ),
-                              SizedBox(height: baixo ? 4 : 6),
-                              Expanded(
-                                child: Semantics(
-                                  label: tr(
-                                    'Lagoa: arraste uma fruta para trocar com a vizinha',
-                                  ),
-                                  child: IgnorePointer(
-                                    ignoring: _abertura,
-                                    child: GameWidget(
-                                      key: ObjectKey(_jogo),
-                                      game: _jogo,
-                                    ),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            // O cenário leva o soco de zoom dos golpes fortes.
+            AnimatedBuilder(
+              animation: _soco,
+              builder: (_, filho) =>
+                  Transform.scale(scale: _escalaSoco, child: filho),
+              child: const FundoCena(
+                cena: Cena.submersa,
+                child: SizedBox.shrink(),
+              ),
+            ),
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  // Telas baixas: Capi e placar menores, tabuleiro grande.
+                  final baixo = c.maxHeight < 620;
+                  final alturaCapi = baixo
+                      ? (c.maxHeight * 0.13).clamp(62.0, 84.0)
+                      : (c.maxHeight * 0.14).clamp(96.0, 120.0);
+                  return Stack(
+                    children: [
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 620),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              10,
+                              baixo ? 4 : 8,
+                              10,
+                              baixo ? 2 : 6,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                RepaintBoundary(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _topo(baixo),
+                                      SizedBox(height: baixo ? 4 : 8),
+                                      _placarVivo(baixo),
+                                    ],
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              _rodape(alturaCapi),
-                            ],
+                                SizedBox(height: baixo ? 4 : 6),
+                                Expanded(child: _tabuleiro()),
+                                const SizedBox(height: 2),
+                                _rodape(alturaCapi),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    if (_banner != null) _bannerMissao(baixo),
-                    if (_abertura && _aviso == null && _resultado == null)
-                      CartaoAbertura(
-                        titulo: _tituloFase,
-                        fase: _fase,
-                        objetivo: objetivo(_fase),
-                        aoFechar: () {
-                          if (mounted) setState(() => _abertura = false);
-                        },
-                      ),
-                    if (_aviso != null) _cartaoAviso(),
-                    if (_resultado != null && widget.aoTerminar == null)
-                      _cartaoFim(),
-                    if (_confirmaSair) _cartaoSair(),
-                  ],
-                );
-              },
+                      if (_banner != null) _bannerMissao(baixo),
+                      if (_abertura && _aviso == null && _resultado == null)
+                        CartaoAbertura(
+                          titulo: _tituloFase,
+                          fase: _fase,
+                          objetivo: objetivo(_fase),
+                          aoVoar: _voosAbertura,
+                          aoFechar: () {
+                            if (mounted) setState(() => _abertura = false);
+                          },
+                        ),
+                      if (_aviso != null) _cartaoAviso(),
+                      if (_resultado != null &&
+                          _cartaoVisivel &&
+                          widget.aoTerminar == null)
+                        _cartaoFim(),
+                      if (_confirmaSair) _cartaoSair(),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
+            ..._camadasDeEfeito(),
+          ],
         ),
       ),
     );
+  }
+
+  /// O placar, reconstruído sozinho a cada voo que chega.
+  Widget _placarVivo(bool baixo) => ValueListenableBuilder<int>(
+    valueListenable: _placar,
+    builder: (_, _, _) {
+      final rn = _carregado ? _jogo.restantesNaTela : _fase.jogadas;
+      return Semantics(
+        label: objetivo(_fase),
+        child: PlacarJogo(
+          fase: _fase,
+          lagoa: _carregado ? _jogo.lagoa : null,
+          restantes: rn,
+          compacto: baixo,
+          festa: _festa,
+          alerta: _alerta,
+          celebra: _celebra,
+          alvos: _alvos,
+          toques: Map.of(_toques),
+          atras: _carregado ? _vivo.atrasos(_fase, _jogo.lagoa) : const {},
+        ),
+      );
+    },
+  );
+
+  /// O tabuleiro, com o soco de zoom dos golpes fortes.
+  Widget _tabuleiro() => AnimatedBuilder(
+    animation: _soco,
+    builder: (_, filho) => Transform.scale(scale: _escalaSoco, child: filho),
+    child: Semantics(
+      label: tr('Lagoa: arraste uma fruta para trocar com a vizinha'),
+      child: IgnorePointer(
+        ignoring: _abertura,
+        child: KeyedSubtree(
+          key: _chaveJogo,
+          child: GameWidget(key: ObjectKey(_jogo), game: _jogo),
+        ),
+      ),
+    ),
+  );
+
+  /// Por cima de tudo e sem receber toques: batimento das últimas jogadas,
+  /// vinheta dos combos, voos até o placar e o clarão dos golpes.
+  List<Widget> _camadasDeEfeito() {
+    final rn = _carregado ? _jogo.restantesNaTela : _fase.jogadas;
+    return [
+      BatimentoBorda(
+        ligado:
+            _carregado && _resultado == null && !_festa && rn > 0 && rn <= 3,
+      ),
+      RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _vinheta,
+          builder: (_, _) {
+            if (!_vinheta.isAnimating) return const SizedBox.shrink();
+            return IgnorePointer(
+              child: Opacity(
+                opacity: sin(_vinheta.value * pi),
+                child: DecoratedBox(decoration: vinhetasCombo[_corVinheta]),
+              ),
+            );
+          },
+        ),
+      ),
+      CamadaVoo(key: _chaveCamada),
+      RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _soco,
+          builder: (_, _) {
+            final t = _soco.value / 0.846;
+            if (!_soco.isAnimating || t >= 1) return const SizedBox.shrink();
+            final a = (0.10 + 0.25 * _forca) * (1 - t);
+            return IgnorePointer(
+              child: ColoredBox(color: Colors.white.withValues(alpha: a)),
+            );
+          },
+        ),
+      ),
+    ];
   }
 
   bool get _pedeConfirmacao => widget.avisoAoSair != null && _resultado == null;
