@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone adaptativo, gerado por tool/gerar_icone.py. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/capi_fundo" />
+    <foreground android:drawable="@mipmap/ic_launcher_frente" />
+</adaptive-icon>

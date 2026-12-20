@@ -1,4 +1,4 @@
-# Lagoa do Capi
+# CapiMatch!
 
 Jogo de juntar frutas do universo do Capi (Flutter + Flame). As frutas boiam e
 sobem, e os filhotes presos nas bolhas precisam chegar à superfície.
@@ -15,7 +15,7 @@ flutter test
 
 | Pasta | O que tem |
 |---|---|
-| `lib/core/` | Regras puras: lagoa, gerador de 32 bits, 30 fases e robô |
+| `lib/core/` | Regras puras: lagoa, gerador de 32 bits, 100 fases e robô |
 | `lib/game/` | Cena Flame: desenho, animação e toque |
 | `lib/screens/` | Mapa de fases e tela de jogo |
 | `lib/services/` | Progresso no aparelho e sons |
@@ -33,22 +33,47 @@ regras quebra as partidas gravadas.
 Mudou as fases? Confira a curva:
 
 ```sh
-dart run tool/simulate.dart 1 30 40
+dart run tool/simulate.dart 1 100 40
 ```
 
-Referência atual do robô: fases normais 77%, difíceis 51% e de alívio 92%.
+Referência atual do robô nas 100 fases (40 partidas por fase):
 
-## Refazer as frutas
+| Medida | Vitória do robô |
+|---|---|
+| Fases normais | 76% (de 55% a 100%) |
+| Fases difíceis | 51% (de 40% a 70%) |
+| Fases de alívio | 91% (de 80% a 100%) |
+| Banco de sementes, ajuda 1 (2 derrotas seguidas) | 81% |
+| Banco de sementes, ajuda 2 (4 derrotas seguidas) | 88% |
+
+Estrelas nas vitórias: 16% com 1, 27% com 2 e 56% com 3. Jogadas e sementes
+ficam em `lib/core/fases_calibradas.dart`, gerado por
+`dart run tool/simulate.dart calibra 120`.
+
+## Refazer a arte
+
+As frutas são pintadas no Gemini, em vinil 3D, com fundo liso verde `#00FF00`
+(magenta `#FF00FF` no limão). Os originais ficam em `art/frutas/fontes/`. Para
+recortar uma fruta nova, gere o PNG em `art/frutas/` a partir do recorte:
 
 ```sh
-node tool/arte/servir.js
-```
-
-Abra http://127.0.0.1:18791/, rode `gerar()` no console e depois:
-
-```sh
+python tool/arte/recortar_fundo.py art/frutas/fontes/caju.jpg art/frutas/fontes/caju.webp
+python -c "from PIL import Image; Image.open('art/frutas/fontes/caju.webp').save('art/frutas/caju.png')"
 python tool/arte/montar.py
 ```
+
+A bolha e as medalhas dos especiais são renderizadas em 3D: rode
+`node tool/arte/servir.js`, abra http://127.0.0.1:18791/, execute
+`gerar(['bolha', 'esp_linhah', 'esp_linhav', 'esp_pa', 'esp_redemoinho'])` no
+console e depois `montar.py`.
+
+## Missões e sequência de dias
+
+A partir da fase 4, o jogador recebe 3 missões por dia, iguais para todos com o
+mesmo progresso (`lib/core/missoes.dart`). Concluir as 3 soma um dia à sequência
+e dá 2 estrelas, com prêmios fixos aos 3, 7, 14 e a cada 30 dias. Um dia perdido
+é perdoado uma vez, e o perdão volta a cada 7 dias seguidos. A recompensa vem
+das missões, nunca do tempo no app, e o dia termina quando as 3 ficam prontas.
 
 ## Ainda não tem
 

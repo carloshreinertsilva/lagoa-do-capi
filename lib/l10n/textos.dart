@@ -1,6 +1,18 @@
+import 'textos_jogo.dart';
+import 'textos_loja.dart';
+import 'textos_modos.dart';
+import 'textos_telas.dart';
+
 abstract final class Textos {
-  static const mapa = <String, Map<String, String>>{
-    'Lagoa do Capi': {'en': "Capi's Lagoon", 'es': 'La Laguna de Capi'},
+  static final mapa = <String, Map<String, String>>{
+    ..._base,
+    ...textosJogo,
+    ...textosTelas,
+    ...textosLoja,
+    ...textosModos,
+  };
+
+  static const _base = <String, Map<String, String>>{
     'Jogar': {'en': 'Play', 'es': 'Jugar'},
     'Fase {n}': {'en': 'Level {n}', 'es': 'Nivel {n}'},
     'Fase {n}, bloqueada': {
@@ -77,6 +89,57 @@ abstract final class Textos {
           'en': 'Match 4 for a Hammer, an L or T for a Shovel, and 5 in a row for a Whirlpool. Swap them to fire!',
           'es': 'Junta 4 para el Martillo, en L o T para la Pala y 5 en línea para el Remolino. ¡Cámbialos para dispararlos!',
         },
+    'A partir de agora você tem 3 missões por dia. Complete todas para manter sua sequência de dias!':
+        {
+          'en': 'From now on you have 3 missions a day. Complete them all to keep your daily streak!',
+          'es': 'A partir de ahora tienes 3 misiones al día. ¡Complétalas todas para mantener tu racha de días!',
+        },
+    'Missões de hoje': {'en': "Today's missions", 'es': 'Misiones de hoy'},
+    'Missões de hoje: {a} de 3. Sequência: {n}': {
+      'en': "Today's missions: {a} of 3. Streak: {n}",
+      'es': 'Misiones de hoy: {a} de 3. Racha: {n}',
+    },
+    'Missões de hoje completas! Sequência: {n}. +{e} estrelas': {
+      'en': "Today's missions complete! Streak: {n}. +{e} stars",
+      'es': '¡Misiones de hoy completas! Racha: {n}. +{e} estrellas',
+    },
+    'Missão concluída!': {
+      'en': 'Mission complete!',
+      'es': '¡Misión completada!',
+    },
+    'Vença {n} fases': {'en': 'Win {n} levels', 'es': 'Gana {n} niveles'},
+    'Limpe {n} frutas': {'en': 'Clear {n} fruits', 'es': 'Limpia {n} frutas'},
+    'Crie {n} especiais': {
+      'en': 'Create {n} specials',
+      'es': 'Crea {n} especiales',
+    },
+    'Faça um combo x{n}': {
+      'en': 'Make a x{n} combo',
+      'es': 'Haz un combo x{n}',
+    },
+    'Salve {n} filhotes': {'en': 'Save {n} pups', 'es': 'Salva {n} crías'},
+    '{n} dia': {'en': '{n} day', 'es': '{n} día'},
+    '{n} dias': {'en': '{n} days', 'es': '{n} días'},
+    'Tudo feito por hoje. Volte amanhã!': {
+      'en': 'All done for today. Come back tomorrow!',
+      'es': 'Todo listo por hoy. ¡Vuelve mañana!',
+    },
+    'Complete as 3 para somar um dia e ganhar {e} estrelas.': {
+      'en': 'Complete all 3 to add a day and earn {e} stars.',
+      'es': 'Completa las 3 para sumar un día y ganar {e} estrellas.',
+    },
+    'Prêmios da sequência': {
+      'en': 'Streak rewards',
+      'es': 'Premios de la racha',
+    },
+    'Faltou um dia? O Capi guarda sua sequência uma vez.': {
+      'en': 'Missed a day? Capi saves your streak once.',
+      'es': '¿Faltaste un día? Capi guarda tu racha una vez.',
+    },
+    'Perdão usado. Ele volta a cada 7 dias seguidos.': {
+      'en': 'Save used. It comes back every 7 days in a row.',
+      'es': 'Perdón usado. Vuelve cada 7 días seguidos.',
+    },
     'Boa!': {'en': 'Nice!', 'es': '¡Bien!'},
     'Muito bem!': {'en': 'Great!', 'es': '¡Muy bien!'},
     'Incrível!': {'en': 'Amazing!', 'es': '¡Increíble!'},

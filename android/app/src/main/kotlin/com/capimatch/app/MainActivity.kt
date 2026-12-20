@@ -1,4 +1,4 @@
-package com.capiblocks.lagoa
+package com.capimatch.app
 
 import io.flutter.embedding.android.FlutterActivity
 

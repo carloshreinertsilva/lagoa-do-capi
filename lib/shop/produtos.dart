@@ -1,0 +1,197 @@
+import '../core/passe.dart';
+import '../l10n/textos_loja.dart';
+import 'carteira.dart';
+
+/// O que a loja vende. Os IDs são os cadastrados na Play Console e no App
+/// Store Connect; o preço da loja manda, e [precoBase] só aparece enquanto
+/// ela não responde. Veja `docs/loja.md`.
+enum Produto {
+  removerAnuncios(
+    'remover_anuncios',
+    'Remover anúncios',
+    'Sem anúncios entre fases, para sempre.',
+    'R\$ 19,90',
+  ),
+  pacoteInicial(
+    'pacote_inicial',
+    'Pacote Inicial',
+    'Sem anúncios entre fases + 300 estrelas + o Capacete Dourado.',
+    'R\$ 24,90',
+  ),
+  continuacoes5(
+    'continuacoes_5',
+    '5 continuações',
+    '5 usos de +5 jogadas, para quando as jogadas acabarem.',
+    'R\$ 4,90',
+  ),
+  kitFerramentas(
+    'kit_ferramentas',
+    'Kit de ferramentas',
+    '3 martelos, 3 pás e 3 redemoinhos.',
+    'R\$ 4,90',
+  ),
+  estrelas150('estrelas_150', '150 estrelas', '', 'R\$ 4,90', estrelas: 150),
+  estrelas400('estrelas_400', '400 estrelas', '', 'R\$ 9,90', estrelas: 400),
+  estrelas1000(
+    'estrelas_1000',
+    '1.000 estrelas',
+    '',
+    'R\$ 19,90',
+    estrelas: 1000,
+  ),
+  passeCapi(
+    'passe_capi',
+    'Passe do Capi premium',
+    'Trilha premium da temporada: 3 chapéus, 141 estrelas e ferramentas.',
+    'R\$ 9,90',
+  );
+
+  const Produto(
+    this.id,
+    this._nome,
+    this._descricao,
+    this.precoBase, {
+    this.estrelas = 0,
+  });
+
+  final String id;
+  final String precoBase;
+
+  /// Em português, que é a chave da tradução.
+  final String _nome;
+  final String _descricao;
+  String get nomePt => _nome;
+  String get descricaoPt => _descricao;
+  String get nome => trLoja(_nome);
+  String get descricao => _descricao.isEmpty ? '' : trLoja(_descricao);
+
+  /// Estrelas de um pacote de estrelas.
+  final int estrelas;
+
+  /// Pode ser comprado de novo. O passe também: é um produto único por
+  /// temporada, nada de assinatura. Os outros são compra única e voltam com
+  /// "Restaurar compras".
+  bool get consumivel => this != removerAnuncios && this != pacoteInicial;
+
+  static Produto? porId(String id) {
+    for (final p in values) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// O ID cadastrado na loja. A App Store não aceita o mesmo ID em dois apps
+  /// da mesma equipe, e o CapiBlocks já usa os nomes simples; lá os produtos
+  /// levam [prefixoAppStore].
+  String idNaLoja({required bool appStore}) =>
+      appStore ? '$prefixoAppStore$id' : id;
+
+  /// O [id] do jogo a partir do ID que a loja devolve.
+  static String idDoJogo(String idNaLoja) =>
+      idNaLoja.startsWith(prefixoAppStore)
+      ? idNaLoja.substring(prefixoAppStore.length)
+      : idNaLoja;
+}
+
+const prefixoAppStore = 'capimatch_';
+
+/// Até quando o Pacote Inicial é oferecido, desde a primeira abertura.
+const ofertaPacoteInicial = Duration(days: 3);
+
+/// A partir de quando os pacotes de estrelas aparecem (`docs/loja.md`).
+const inicioPacotesDeEstrelas = Duration(days: 7);
+
+const chapeuDoPacoteInicial = 'fundador';
+
+abstract final class Entrega {
+  static const estrelasDoPacoteInicial = 300;
+
+  /// Dá o que [produto] promete. Uma compra única entrega o conteúdo só na
+  /// primeira vez; um consumível, uma vez por compra da loja ([compraId]),
+  /// mesmo que a loja a reenvie.
+  static Future<void> aplicar(
+    Carteira c,
+    Produto produto, {
+    String? compraId,
+    DateTime? agora,
+  }) async {
+    if (produto.consumivel) {
+      if (compraId != null && c.compraEntregue(compraId)) return;
+      if (produto.estrelas > 0) {
+        await c.somaEstrelas(produto.estrelas);
+      } else {
+        switch (produto) {
+          case Produto.continuacoes5:
+            await c.somaContinuacoes(5);
+          case Produto.kitFerramentas:
+            for (final f in FerramentaLoja.values) {
+              await c.somaFerramenta(f, 3);
+            }
+          case Produto.passeCapi:
+            await c.ativaPassePremium(
+              PasseDoCapi.temporada(agora ?? DateTime.now()),
+            );
+          default:
+            break;
+        }
+      }
+      if (compraId != null) await c.marcaCompraEntregue(compraId);
+      return;
+    }
+    final primeiraVez = !c.possui(produto.id);
+    await c.removeAnuncios();
+    if (produto == Produto.pacoteInicial) {
+      await c.ganhaChapeu(chapeuDoPacoteInicial, vestir: true);
+      if (primeiraVez) await c.somaEstrelas(estrelasDoPacoteInicial);
+    }
+    await c.marcaPossui(produto.id);
+  }
+
+  /// O Pacote Inicial só aparece nos primeiros dias e para quem ainda vê
+  /// anúncios.
+  static bool mostraPacoteInicial(Carteira c, DateTime agora) {
+    final inicio = c.primeiraAbertura;
+    return inicio != null &&
+        !c.semAnuncios &&
+        !c.possui(Produto.pacoteInicial.id) &&
+        agora.difference(inicio) < ofertaPacoteInicial;
+  }
+
+  /// Nada de vender estrelas na primeira semana de jogo.
+  static bool mostraPacotesDeEstrelas(Carteira c, DateTime agora) {
+    final inicio = c.primeiraAbertura;
+    return inicio != null &&
+        agora.difference(inicio) >= inicioPacotesDeEstrelas;
+  }
+}
+
+/// O que as estrelas compram, com preço fixo. Nada é sorteado.
+abstract final class Economia {
+  static const precoFerramenta = <FerramentaLoja, int>{
+    FerramentaLoja.martelo: 20,
+    FerramentaLoja.pa: 20,
+    FerramentaLoja.redemoinho: 30,
+  };
+
+  /// Chapéus à venda. Os do passe e o do Pacote Inicial não entram aqui.
+  static const precoChapeu = <String, int>{
+    'touca': 60,
+    'party': 80,
+    'junino': 120,
+    'chef': 150,
+  };
+
+  static Future<bool> compraFerramenta(Carteira c, FerramentaLoja f) async {
+    if (!await c.gastaEstrelas(precoFerramenta[f]!)) return false;
+    await c.somaFerramenta(f, 1);
+    return true;
+  }
+
+  static Future<bool> compraChapeu(Carteira c, String id) async {
+    final preco = precoChapeu[id];
+    if (preco == null || c.temChapeu(id)) return false;
+    if (!await c.gastaEstrelas(preco)) return false;
+    await c.ganhaChapeu(id, vestir: true);
+    return true;
+  }
+}

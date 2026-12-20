@@ -1,0 +1,131 @@
+# Envia o app Android à Google Play. Dois jeitos:
+# - envio para a branch envio/play: compila e manda para o teste interno
+#   (workflow_dispatch só existe depois de o arquivo estar na branch padrão);
+# - Actions → "Android: Play Store" → Run workflow, escolhendo a faixa.
+#
+# Usa a conta de serviço (secret PLAY_SERVICE_ACCOUNT_JSON) e a chave de envio
+# do .aab (secrets CAPI_KEYSTORE_*). As notas da versão vêm de
+# android/whatsnew/. Produção só com a confirmação do Carlos. "verificar" só
+# confere a chave, sem enviar nada. "promover-para-producao" leva para produção
+# a versão que já está no teste interno, sem compilar de novo. Veja
+# docs/lojas.md, inclusive sobre o primeiro envio.
+name: 'Android: Play Store'
+
+on:
+  push:
+    branches: ['envio/play']
+  workflow_dispatch:
+    inputs:
+      faixa:
+        description: 'Faixa da Play Store'
+        type: choice
+        options: [verificar, internal, alpha, beta, production, promover-para-producao]
+        default: verificar
+      situacao:
+        description: 'completed = publica; draft = rascunho na Play Console'
+        type: choice
+        options: [completed, draft]
+        default: completed
+      porcentagem:
+        description: 'Produção: parte dos jogadores que recebe (0.1 = 10%; 1 = todos)'
+        type: string
+        default: '1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-store
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.7
+
+jobs:
+  verificar:
+    name: Verifica a chave da Play Store
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.faixa == 'verificar' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet google-auth requests
+      - env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 tool/play_verificar.py
+
+  promover:
+    name: Promove o teste interno para produção
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.faixa == 'promover-para-producao' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet google-auth requests
+      - env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 tool/play_promover.py internal production "${{ inputs.porcentagem }}"
+
+  enviar:
+    name: Compila e envia à Play Store
+    if: ${{ github.event_name == 'push' || (inputs.faixa != 'verificar' && inputs.faixa != 'promover-para-producao') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      KEYSTORE_BASE64: ${{ secrets.CAPI_KEYSTORE_BASE64 }}
+      # No push não há inputs: vai para o teste interno. A variável do
+      # repositório PLAY_SITUACAO_PUSH=draft serve enquanto o app for rascunho
+      # na Play Console (a API só aceita rascunho nesse período).
+      FAIXA: ${{ github.event_name == 'push' && 'internal' || inputs.faixa }}
+      SITUACAO: ${{ github.event_name == 'push' && (vars.PLAY_SITUACAO_PUSH || 'completed') || inputs.situacao }}
+      PORCENTAGEM: ${{ github.event_name == 'push' && '1' || inputs.porcentagem }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: Memória do Gradle
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'PROPS'
+          org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError
+          kotlin.daemon.jvmargs=-Xmx1g
+          PROPS
+      - name: Chave de envio
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Falta o secret CAPI_KEYSTORE_BASE64"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "CAPI_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      # A versão e o número do build vêm do pubspec.yaml.
+      - name: Pacote da Play Store
+        env:
+          CAPI_KEYSTORE_PASSWORD: ${{ secrets.CAPI_KEYSTORE_PASSWORD }}
+          CAPI_KEY_ALIAS: ${{ secrets.CAPI_KEY_ALIAS }}
+          CAPI_KEY_PASSWORD: ${{ secrets.CAPI_KEY_PASSWORD }}
+        run: flutter build appbundle --release
+      # Guardado antes do envio: se a Play recusar, o .aab fica disponível.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capimatch-aab-play
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+      - name: Envia à Play Store
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.capimatch.app
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: ${{ env.FAIXA }}
+          status: ${{ (env.SITUACAO == 'completed' && env.PORCENTAGEM != '1') && 'inProgress' || env.SITUACAO }}
+          userFraction: ${{ (env.SITUACAO == 'completed' && env.PORCENTAGEM != '1') && env.PORCENTAGEM || '' }}
+          whatsNewDirectory: android/whatsnew
+      - name: Apaga a chave de envio
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"

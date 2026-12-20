@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+
+import '../core/fases.dart';
+import '../core/missoes.dart' show indiceDia;
+import '../core/rng.dart';
+import '../game/cartao_fim.dart';
+import '../l10n/idioma.dart';
+import '../screens/jogo_screen.dart';
+import '../screens/rotas.dart';
+import '../services/progresso.dart';
+import '../ui/palette.dart';
+import 'comum.dart';
+import 'imagem_resultado.dart';
+
+/// O Desafio do dia: a mesma semente para todo mundo na mesma data.
+abstract final class Desafio {
+  /// Depende só da data local. Usa [Rng32] para dar o mesmo número no celular
+  /// e na web.
+  static int semente(DateTime agora) {
+    final chave = agora.year * 10000 + agora.month * 100 + agora.day;
+    return Rng32.proximo(chave).$2 & 0x7FFFFFFF;
+  }
+
+  static Fase fase(DateTime agora) => faseDePontos(semente(agora));
+
+  /// Dia e mês na ordem de quem lê.
+  static String dataCurta(DateTime d) {
+    String dois(int v) => v.toString().padLeft(2, '0');
+    final (a, b) = idiomaAtual == 'en' ? (d.month, d.day) : (d.day, d.month);
+    return '${dois(a)}/${dois(b)}/${d.year}';
+  }
+}
+
+/// Uma tentativa por dia, sem ferramentas, sem continuar e sem anúncio.
+class DesafioScreen extends StatefulWidget {
+  const DesafioScreen({
+    super.key,
+    required this.dados,
+    this.relogio = DateTime.now,
+  });
+  final DadosApp dados;
+  final DateTime Function() relogio;
+
+  @override
+  State<DesafioScreen> createState() => _DesafioScreenState();
+}
+
+class _DesafioScreenState extends State<DesafioScreen> {
+  final _chaveBotao = GlobalKey();
+  bool _gerando = false;
+
+  Progresso get _p => widget.dados.progresso;
+
+  /// A tentativa é gasta antes de a partida abrir: fechar o jogo no meio não
+  /// dá outra chance.
+  Future<void> _joga() async {
+    final agora = widget.relogio();
+    final dia = indiceDia(agora);
+    if (_p.pontosDesafio(dia) != null) return;
+    await _p.registraDesafio(dia, 0);
+    if (!mounted) return;
+    final nav = Navigator.of(context);
+    await nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => JogoScreen(
+          numero: 0,
+          progresso: _p,
+          faseDeModo: Desafio.fase(agora),
+          titulo: tr('Desafio do dia'),
+          permiteFerramentas: false,
+          avisoAoSair: tr(
+            'Se sair agora, sua tentativa de hoje termina com os pontos que você já fez.',
+          ),
+          aoPontos: (p) => _p.registraDesafio(dia, p),
+          aoTerminar: (_, p, _) {
+            _p.registraDesafio(dia, p);
+            nav.pop();
+          },
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _compartilha(int pontos, DateTime agora) async {
+    if (_gerando) return;
+    setState(() => _gerando = true);
+    final data = Desafio.dataCurta(agora);
+    final texto = tr(
+      'Desafio do dia no CapiMatch! ({data}): fiz {n} pontos. Jogue o mesmo tabuleiro: {link}',
+      {'data': data, 'n': milhar(pontos), 'link': urlDoJogo},
+    );
+    try {
+      final png = await geraImagemDoDesafio(pontos: pontos, data: data);
+      if (mounted) {
+        await compartilhar(
+          context,
+          texto: texto,
+          imagem: png,
+          nomeImagem: 'desafio-capimatch.png',
+          origem: _chaveBotao,
+        );
+      }
+    } catch (e) {
+      debugPrint('Imagem do desafio: $e');
+      if (mounted) {
+        await compartilhar(context, texto: texto, origem: _chaveBotao);
+      }
+    } finally {
+      if (mounted) setState(() => _gerando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final agora = widget.relogio();
+    final pontos = _p.pontosDesafio(indiceDia(agora));
+    final recorde = _p.recordeDesafio;
+    return TelaDeModo(
+      nome: tr('Desafio do dia'),
+      filhos: [
+        Image.asset(
+          'assets/capi/${pontos == null ? 'feliz' : 'comemora'}.webp',
+          height: 130,
+        ),
+        const SizedBox(height: 10),
+        Text(
+          Desafio.dataCurta(agora),
+          textAlign: TextAlign.center,
+          style: corpo(16, Cores.suave),
+        ),
+        const SizedBox(height: 8),
+        if (pontos == null) ..._convite() else ..._resultado(pontos, agora),
+        if (recorde > 0) ...[
+          const SizedBox(height: 14),
+          Text(
+            tr('Seu recorde: {n}', {'n': milhar(recorde)}),
+            textAlign: TextAlign.center,
+            style: corpo(16, Cores.suave),
+          ),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _convite() => [
+    Text(
+      tr('O mesmo tabuleiro para todo mundo, todos os dias.'),
+      textAlign: TextAlign.center,
+      style: titulo(22),
+    ),
+    const SizedBox(height: 10),
+    Text(
+      tr(
+        'Você tem {n} jogadas e uma única tentativa. Sem ferramentas e sem continuar.',
+        {'n': jogadasDeModo},
+      ),
+      textAlign: TextAlign.center,
+      style: corpo(17),
+    ),
+    const SizedBox(height: 10),
+    BotaoJogo(texto: tr('Começar desafio'), aoTocar: _joga, principal: true),
+  ];
+
+  List<Widget> _resultado(int pontos, DateTime agora) => [
+    Text(
+      tr('Resultado de hoje'),
+      textAlign: TextAlign.center,
+      style: corpo(18, Cores.suave),
+    ),
+    Semantics(
+      liveRegion: true,
+      label: tr('{n} pontos', {'n': milhar(pontos)}),
+      excludeSemantics: true,
+      child: Text(
+        milhar(pontos),
+        textAlign: TextAlign.center,
+        style: titulo(56, Cores.ouro),
+      ),
+    ),
+    const SizedBox(height: 6),
+    Text(
+      tr('Volte amanhã para um novo desafio!'),
+      textAlign: TextAlign.center,
+      style: titulo(22),
+    ),
+    const SizedBox(height: 10),
+    KeyedSubtree(
+      key: _chaveBotao,
+      child: BotaoJogo(
+        texto: tr('Compartilhar resultado'),
+        aoTocar: _gerando ? null : () => _compartilha(pontos, agora),
+        principal: true,
+      ),
+    ),
+  ];
+}
