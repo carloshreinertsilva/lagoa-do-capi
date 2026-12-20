@@ -6,11 +6,13 @@ import '../modos/desafio.dart';
 import '../modos/duelo.dart';
 import '../services/ajustes.dart';
 import '../services/colecao.dart';
+import '../services/musica.dart';
 import '../services/progresso.dart';
 import '../services/sons.dart';
 import '../shop/colecao_loja.dart';
 import '../shop/dinheiro.dart';
 import '../shop/loja_service.dart';
+import '../ui/kit.dart';
 import 'ajustes_screen.dart';
 import 'colecao_screen.dart';
 import 'loja_screen.dart';
@@ -44,6 +46,7 @@ class DadosApp {
     final ajustes = Ajustes(prefs);
     final progresso = Progresso(prefs);
     if (ajustes.som) unawaited(Sons.carrega());
+    unawaited(Musica.inicia());
     final dinheiro = Dinheiro.monta(progresso, prefs)..inicia();
     if (dinheiro.loja is! SemLoja) {
       Rotas.restaurarCompras = dinheiro.loja.restaurar;
@@ -83,11 +86,10 @@ abstract final class Rotas {
   /// Restaurar compras. Null até a loja existir.
   static Future<void> Function()? restaurarCompras;
 
-  static Route<void> rota(String nome, DadosApp dados) =>
-      MaterialPageRoute<void>(
-        settings: RouteSettings(name: nome),
-        builder: (c) => construtores[nome]!(c, dados),
-      );
+  static Route<void> rota(String nome, DadosApp dados) => rotaCapi<void>(
+    (c) => construtores[nome]!(c, dados),
+    settings: RouteSettings(name: nome),
+  );
 
   static Future<void> abre(BuildContext context, String nome, DadosApp dados) =>
       Navigator.of(context).push(rota(nome, dados));

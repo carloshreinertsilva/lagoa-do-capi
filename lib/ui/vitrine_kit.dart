@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/lagoa.dart' show Ferramenta;
+import '../game/cartao_fim.dart';
 import 'kit.dart';
 import 'palette.dart';
 
@@ -15,6 +17,9 @@ class VitrineKit extends StatefulWidget {
 
 class _VitrineKitState extends State<VitrineKit> {
   int _festa = 0;
+
+  /// Cartão de fim à mostra: 0 nenhum, 1 vitória, 2 derrota.
+  int _fim = 0;
 
   Widget _secao(String nome) => Padding(
     padding: const EdgeInsets.only(top: 22, bottom: 10),
@@ -177,6 +182,25 @@ class _VitrineKitState extends State<VitrineKit> {
                     child: Image.asset('assets/capi/feliz.webp', height: 140),
                   ),
                 ),
+                _secao('Fim de fase'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: BotaoCapi(
+                        texto: 'Vitória',
+                        aoTocar: () => setState(() => _fim = 1),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: BotaoCapi(
+                        texto: 'Derrota',
+                        estilo: EstiloBotao.azul,
+                        aoTocar: () => setState(() => _fim = 2),
+                      ),
+                    ),
+                  ],
+                ),
                 _secao('Celebração'),
                 BotaoCapi(
                   texto: 'Soltar confete',
@@ -199,6 +223,23 @@ class _VitrineKitState extends State<VitrineKit> {
             ),
           ),
           if (_festa > 0) Confete(key: ValueKey(_festa)),
+          if (_fim != 0)
+            CartaoFim(
+              key: ValueKey(_fim),
+              venceu: _fim == 1,
+              estrelas: _fim == 1 ? 3 : 0,
+              filhotes: 2,
+              restantes: _fim == 1 ? 4 : 0,
+              pontos: 5320,
+              premio: _fim == 1 ? Ferramenta.martelo : null,
+              faltas: _fim == 1
+                  ? const []
+                  : const [Falta('Faltaram 350 pontos')],
+              aoProxima: _fim == 1 ? () => setState(() => _fim = 0) : null,
+              aoTentar: () => setState(() => _fim = 0),
+              rotuloSair: 'Mapa',
+              aoSair: () => setState(() => _fim = 0),
+            ),
         ],
       ),
     ),

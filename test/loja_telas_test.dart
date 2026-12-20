@@ -106,6 +106,41 @@ void main() {
     });
   }
 
+  for (final idioma in ['pt', 'en', 'es']) {
+    testWidgets('loja inteira cabe em 320 x 568 ($idioma)', (t) async {
+      idiomaAtual = idioma;
+      _tamanho(t, 320, 568);
+      await _mostra(
+        t,
+        LojaScreen(dados: _dados(abertoHa: 8), relogio: () => _agora),
+      );
+      expect(t.takeException(), isNull);
+      // Rola até o fim: todos os cartões passam pela tela.
+      await t.scrollUntilVisible(
+        find.bySemanticsLabel(tr('Restaurar compras')),
+        250,
+      );
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('passe inteiro cabe em 320 x 568 ($idioma)', (t) async {
+      idiomaAtual = idioma;
+      _tamanho(t, 320, 568);
+      await _mostra(
+        t,
+        PasseScreen(dados: _dados(bonus: 25), relogio: () => _agora),
+      );
+      expect(t.takeException(), isNull);
+      await t.scrollUntilVisible(
+        find.bySemanticsLabel(
+          RegExp(' ${PasseDoCapi.niveis}, ${RegExp.escape(trLoja('grátis'))}'),
+        ),
+        250,
+      );
+      expect(t.takeException(), isNull);
+    });
+  }
+
   testWidgets('pacotes de estrelas ficam escondidos na primeira semana', (
     t,
   ) async {

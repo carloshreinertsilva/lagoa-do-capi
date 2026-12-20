@@ -193,7 +193,9 @@ void main() {
       jogo.aoTerminar!(false, 1500, 0);
       await _transicao(t);
       expect(find.text('Você venceu!'), findsOneWidget);
-      expect(find.text('Seu amigo: 1.000'), findsOneWidget);
+      // Placar lado a lado: os pontos do amigo e os seus.
+      expect(find.text('1.000'), findsOneWidget);
+      expect(find.text('1.500'), findsOneWidget);
       expect(find.text('Desafiar de volta'), findsOneWidget);
     });
 
@@ -204,7 +206,7 @@ void main() {
       await _transicao(t);
       _partida(t).aoTerminar!(false, 900, 0);
       await _transicao(t);
-      expect(find.text('Sua pontuação: 900'), findsOneWidget);
+      expect(find.text('900'), findsOneWidget);
       expect(find.text('Desafiar amigo'), findsOneWidget);
     });
 

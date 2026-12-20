@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:capimatch/core/lagoa.dart';
+import 'package:capimatch/core/fases.dart';
+import 'package:capimatch/core/lagoa.dart' hide Entrada;
+import 'package:capimatch/modos/desafio.dart';
+import 'package:capimatch/ui/kit.dart';
 import 'package:capimatch/game/cartao_fim.dart';
 import 'package:capimatch/game/ganchos.dart';
 import 'package:capimatch/l10n/idioma.dart';
+import 'package:capimatch/screens/jogo/hud_jogo.dart';
 import 'package:capimatch/screens/jogo_screen.dart';
+import 'package:capimatch/ui/palette.dart';
 import 'package:capimatch/services/progresso.dart';
 
 Future<Progresso> _progresso([Map<String, Object> v = const {}]) async {
@@ -35,11 +40,16 @@ Future<void> _fecha(WidgetTester t) async {
   await t.pump();
 }
 
+Finder _estrelas({required bool acesa}) =>
+    find.byWidgetPredicate((w) => w is EstrelaCapi && w.acesa == acesa);
+
 Widget _cartao({
   bool venceu = false,
   VoidCallback? video,
   VoidCallback? pacote,
   VoidCallback? proxima,
+  int? pontos,
+  List<Falta> faltas = const [],
 }) => MaterialApp(
   home: Scaffold(
     body: Stack(
@@ -55,6 +65,8 @@ Widget _cartao({
           aoProxima: proxima,
           aoVideo: video,
           aoPacote: pacote,
+          pontos: pontos,
+          faltas: faltas,
         ),
       ],
     ),
@@ -69,7 +81,12 @@ void main() {
       await t.pumpWidget(_cartao(venceu: true, proxima: () {}));
       await t.pumpAndSettle();
       expect(find.text('Filhotes resgatados: 3'), findsOneWidget);
-      expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
+      expect(find.text('Jogadas restantes: 4'), findsOneWidget);
+      // Duas estrelas acesas e uma apagada, já no estado final.
+      expect(_estrelas(acesa: true), findsNWidgets(2));
+      expect(_estrelas(acesa: false), findsOneWidget);
+      expect(_rotulo('2 de 3 estrelas'), findsOneWidget);
+      expect(find.text('Fase vencida!'), findsOneWidget);
       expect(_rotulo('Próxima fase'), findsOneWidget);
     });
 
@@ -87,6 +104,54 @@ void main() {
       await t.pumpAndSettle();
       expect(_rotulo('Assistir vídeo: +3 jogadas'), findsOneWidget);
       expect(_rotulo('Usar pacote: +5 jogadas'), findsOneWidget);
+    });
+
+    testWidgets('a pontuação aparece no total e a derrota diz o que faltou', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        _cartao(pontos: 1250, faltas: const [Falta('Faltaram 2 filhotes')]),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('1.250'), findsOneWidget);
+      expect(find.text('Faltaram 2 filhotes'), findsOneWidget);
+      expect(find.text('Quase!'), findsOneWidget);
+      expect(_estrelas(acesa: true), findsNothing);
+    });
+
+    testWidgets('com animações as estrelas entram uma a uma', (t) async {
+      Kit.animacoesLigadas = true;
+      addTearDown(() => Kit.animacoesLigadas = false);
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Stack(
+              children: [
+                CartaoFim(
+                  venceu: true,
+                  estrelas: 3,
+                  filhotes: 0,
+                  restantes: 2,
+                  pontos: 900,
+                  premio: Ferramenta.pa,
+                  rotuloSair: 'Mapa',
+                  aoSair: () {},
+                  aoProxima: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 100));
+      expect(_estrelas(acesa: true), findsNothing);
+      await t.pump(const Duration(milliseconds: 700));
+      expect(_estrelas(acesa: true), findsWidgets);
+      await t.pump(const Duration(seconds: 4));
+      expect(_estrelas(acesa: true), findsNWidgets(3));
+      expect(find.text('900'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
     });
 
     for (final largura in [320.0, 375.0]) {
@@ -132,6 +197,145 @@ void main() {
       expect(p.jaViu('tutorial_3'), isTrue);
       await _fecha(t);
     });
+  });
+
+  group('o que faltou', () {
+    test('cada tipo de meta diz quanto faltou', () {
+      String falta(int n) {
+        final f = Fases.numero(n);
+        return faltasDaFase(f, Lagoa.nova(f.config)).map((x) => x.texto).join();
+      }
+
+      expect(falta(1), matches(RegExp(r'^Faltaram [\d.]+ pontos$')));
+      expect(falta(3), contains('filhote'));
+      expect(falta(5), startsWith('Falta'));
+      expect(falta(8), contains('de lodo'));
+    });
+
+    test('meta cumprida não aparece', () {
+      final f = Fases.numero(1);
+      final l = Lagoa.nova(f.config)..pontos = f.metaPontos!;
+      expect(faltasDaFase(f, l), isEmpty);
+    });
+  });
+
+  group('placar', () {
+    testWidgets('fase de pontos tem a barra com a meta', (t) async {
+      final p = await _progresso({
+        'viu_tutorial_1': true,
+        'viu_tutorial_2': true,
+      });
+      await _abre(t, JogoScreen(numero: 1, progresso: p));
+      final meta = milhar(Fases.numero(1).metaPontos!);
+      expect(_rotulo('Pontos: 0 de $meta'), findsOneWidget);
+      expect(find.text('0 / $meta'), findsOneWidget);
+      expect(_rotulo(RegExp('^Filhotes: ')), findsNothing);
+      expect(
+        _rotulo('Jogadas restantes: ${Fases.numero(1).jogadas}'),
+        findsOneWidget,
+      );
+      await _fecha(t);
+    });
+
+    testWidgets('fase de filhotes mostra a ficha dos filhotes', (t) async {
+      final p = await _progresso({'viu_tutorial_3': true});
+      await _abre(t, JogoScreen(numero: 3, progresso: p));
+      final m = Fases.numero(3).metaFilhotes!;
+      expect(_rotulo('Filhotes: 0 de $m'), findsOneWidget);
+      expect(find.text('0 / $m'), findsOneWidget);
+      expect(_rotulo(RegExp(r'^Pontos: \d+$')), findsOneWidget);
+      await _fecha(t);
+    });
+
+    testWidgets('fase de coleta mostra quantas frutas faltam', (t) async {
+      final p = await _progresso({'viu_coleta': true});
+      await _abre(t, JogoScreen(numero: 5, progresso: p));
+      final f = Fases.numero(5);
+      expect(
+        _rotulo(RegExp('^Coletar .*: faltam ${f.coletarQtd}\$')),
+        findsOneWidget,
+      );
+      await _fecha(t);
+    });
+
+    testWidgets('fase de lodo mostra as casas restantes', (t) async {
+      final p = await _progresso({'viu_lodo': true});
+      await _abre(t, JogoScreen(numero: 8, progresso: p));
+      final n = Fases.numero(8).config.lodo.length;
+      expect(_rotulo('Lodo restante: $n'), findsOneWidget);
+      await _fecha(t);
+    });
+
+    testWidgets('fase livre mostra só os pontos e o objetivo no balão', (
+      t,
+    ) async {
+      final p = await _progresso();
+      await _abre(
+        t,
+        JogoScreen(
+          numero: 1,
+          progresso: p,
+          faseDeModo: Desafio.fase(DateTime(2026, 11, 9)),
+          permiteFerramentas: false,
+        ),
+      );
+      expect(_rotulo('Pontos: 0'), findsOneWidget);
+      expect(_rotulo(RegExp('^Pontos: .* de ')), findsNothing);
+      expect(find.text('Faça o máximo de pontos'), findsOneWidget);
+      expect(find.byType(BalaoFala), findsOneWidget);
+      await _fecha(t);
+    });
+
+    testWidgets('com animações desligadas não há cartão de abertura', (
+      t,
+    ) async {
+      final p = await _progresso({'viu_tutorial_3': true});
+      await _abre(t, JogoScreen(numero: 3, progresso: p));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.byType(CartaoAbertura), findsNothing);
+      expect(Kit.animacoesLigadas, isFalse);
+      await _fecha(t);
+    });
+  });
+
+  testWidgets('com animações o cartão de abertura entra e sai sozinho', (
+    t,
+  ) async {
+    Kit.animacoesLigadas = true;
+    addTearDown(() => Kit.animacoesLigadas = false);
+    final p = await _progresso({'viu_tutorial_3': true});
+    await _abre(t, JogoScreen(numero: 3, progresso: p));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.byType(CartaoAbertura), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 2200));
+    await t.pump();
+    expect(find.byType(CartaoAbertura), findsNothing);
+    expect(t.takeException(), isNull);
+    await _fecha(t);
+  });
+
+  group('telas pequenas', () {
+    for (final (n, extra) in [
+      (1, <String, Object>{}),
+      (12, <String, Object>{'viu_ferramentas': true, 'viu_barra': true}),
+      (13, <String, Object>{'viu_lodo2': true}),
+    ]) {
+      testWidgets('fase $n cabe em 320x568', (t) async {
+        final p = await _progresso(extra);
+        t.view.physicalSize = const Size(320, 568);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(
+          MaterialApp(
+            home: JogoScreen(numero: n, progresso: p),
+          ),
+        );
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 50));
+        expect(t.takeException(), isNull);
+        await _fecha(t);
+      });
+    }
   });
 
   group('modos e ferramentas', () {

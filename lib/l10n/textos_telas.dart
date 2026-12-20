@@ -113,4 +113,6 @@ const textosTelas = <String, Map<String, String>>{
   'Cancelar': {'en': 'Cancel', 'es': 'Cancelar'},
   'Apagar tudo': {'en': 'Delete everything', 'es': 'Borrar todo'},
   'Versão {v}': {'en': 'Version {v}', 'es': 'Versión {v}'},
+  'Fases {a}–{b}': {'en': 'Levels {a}–{b}', 'es': 'Niveles {a}–{b}'},
+  'Tem novidade': {'en': 'Something new', 'es': 'Hay novedades'},
 };

@@ -198,4 +198,6 @@ const textosLoja = <String, Map<String, String>>{
     'es': 'Ningún video disponible ahora. Inténtalo de nuevo en un momento.',
   },
   'Carregando vídeo': {'en': 'Loading video', 'es': 'Cargando video'},
+  // Ajustes.
+  'Tem certeza?': {'en': 'Are you sure?', 'es': '¿Estás seguro?'},
 };

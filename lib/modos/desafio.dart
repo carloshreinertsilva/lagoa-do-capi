@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../core/fases.dart';
 import '../core/missoes.dart' show indiceDia;
 import '../core/rng.dart';
-import '../game/cartao_fim.dart';
 import '../l10n/idioma.dart';
 import '../screens/jogo_screen.dart';
 import '../screens/rotas.dart';
 import '../services/progresso.dart';
+import '../ui/kit.dart';
 import '../ui/palette.dart';
 import 'comum.dart';
 import 'imagem_resultado.dart';
@@ -119,79 +119,142 @@ class _DesafioScreenState extends State<DesafioScreen> {
     return TelaDeModo(
       nome: tr('Desafio do dia'),
       filhos: [
-        Image.asset(
-          'assets/capi/${pontos == null ? 'feliz' : 'comemora'}.webp',
-          height: 130,
-        ),
-        const SizedBox(height: 10),
-        Text(
-          Desafio.dataCurta(agora),
-          textAlign: TextAlign.center,
-          style: corpo(16, Cores.suave),
-        ),
-        const SizedBox(height: 8),
-        if (pontos == null) ..._convite() else ..._resultado(pontos, agora),
+        CapiDoModo(asset: pontos == null ? _capiFeliz : _capiComemora),
+        const SizedBox(height: 6),
+        if (pontos == null) _convite(agora) else _resultado(pontos, agora),
         if (recorde > 0) ...[
           const SizedBox(height: 14),
-          Text(
-            tr('Seu recorde: {n}', {'n': milhar(recorde)}),
-            textAlign: TextAlign.center,
-            style: corpo(16, Cores.suave),
+          Center(
+            child: PainelCapi(
+              raio: 20,
+              padding: const EdgeInsets.fromLTRB(12, 6, 16, 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.emoji_events_rounded,
+                    color: Cores.ouro,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      tr('Seu recorde: {n}', {'n': milhar(recorde)}),
+                      style: corpo(16),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ],
     );
   }
 
-  List<Widget> _convite() => [
-    Text(
-      tr('O mesmo tabuleiro para todo mundo, todos os dias.'),
-      textAlign: TextAlign.center,
-      style: titulo(22),
+  Widget _convite(DateTime agora) => Center(
+    child: CartaoCapi(
+      titulo: Desafio.dataCurta(agora),
+      estiloTitulo: EstiloBotao.azul,
+      largura: 420,
+      filhos: [
+        Text(
+          tr('O mesmo tabuleiro para todo mundo, todos os dias.'),
+          textAlign: TextAlign.center,
+          style: titulo(22),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final f in const ['acerola', 'caju', 'jabuticaba', 'coco'])
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Image.asset(
+                  'assets/frutas/$f.webp',
+                  width: 34,
+                  height: 34,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => const SizedBox(width: 34),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          tr(
+            'Você tem {n} jogadas e uma única tentativa. Sem ferramentas e sem continuar.',
+            {'n': jogadasDeModo},
+          ),
+          textAlign: TextAlign.center,
+          style: corpo(16),
+        ),
+        const SizedBox(height: 6),
+        BotaoDeModo(
+          texto: tr('Começar desafio'),
+          aoTocar: _joga,
+          principal: true,
+          pulsar: true,
+        ),
+      ],
     ),
-    const SizedBox(height: 10),
-    Text(
-      tr(
-        'Você tem {n} jogadas e uma única tentativa. Sem ferramentas e sem continuar.',
-        {'n': jogadasDeModo},
-      ),
-      textAlign: TextAlign.center,
-      style: corpo(17),
-    ),
-    const SizedBox(height: 10),
-    BotaoJogo(texto: tr('Começar desafio'), aoTocar: _joga, principal: true),
-  ];
+  );
 
-  List<Widget> _resultado(int pontos, DateTime agora) => [
-    Text(
-      tr('Resultado de hoje'),
-      textAlign: TextAlign.center,
-      style: corpo(18, Cores.suave),
+  Widget _resultado(int pontos, DateTime agora) => Center(
+    child: CartaoCapi(
+      titulo: tr('Resultado de hoje'),
+      estiloTitulo: EstiloBotao.ouro,
+      largura: 420,
+      filhos: [
+        Text(
+          Desafio.dataCurta(agora),
+          textAlign: TextAlign.center,
+          style: corpo(15, Cores.suave),
+        ),
+        const SizedBox(height: 4),
+        Semantics(
+          container: true,
+          liveRegion: true,
+          label: tr('{n} pontos', {'n': milhar(pontos)}),
+          excludeSemantics: true,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const EstrelaCapi(tamanho: 34),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: TextoContorno(
+                    milhar(pontos),
+                    tamanho: 56,
+                    cor: Cores.ouro,
+                    maxLinhas: 1,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const EstrelaCapi(tamanho: 34),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          tr('Volte amanhã para um novo desafio!'),
+          textAlign: TextAlign.center,
+          style: titulo(20),
+        ),
+        KeyedSubtree(
+          key: _chaveBotao,
+          child: BotaoCompartilhar(
+            texto: tr('Compartilhar resultado'),
+            aoTocar: _gerando ? null : () => _compartilha(pontos, agora),
+          ),
+        ),
+      ],
     ),
-    Semantics(
-      liveRegion: true,
-      label: tr('{n} pontos', {'n': milhar(pontos)}),
-      excludeSemantics: true,
-      child: Text(
-        milhar(pontos),
-        textAlign: TextAlign.center,
-        style: titulo(56, Cores.ouro),
-      ),
-    ),
-    const SizedBox(height: 6),
-    Text(
-      tr('Volte amanhã para um novo desafio!'),
-      textAlign: TextAlign.center,
-      style: titulo(22),
-    ),
-    const SizedBox(height: 10),
-    KeyedSubtree(
-      key: _chaveBotao,
-      child: BotaoJogo(
-        texto: tr('Compartilhar resultado'),
-        aoTocar: _gerando ? null : () => _compartilha(pontos, agora),
-        principal: true,
-      ),
-    ),
-  ];
+  );
 }
+
+const _capiFeliz = 'assets/capi/feliz.webp';
+const _capiComemora = 'assets/capi/comemora.webp';

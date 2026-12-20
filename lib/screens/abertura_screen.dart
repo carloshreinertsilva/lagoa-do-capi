@@ -4,12 +4,15 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../l10n/idioma.dart';
+import '../ui/kit.dart';
 import '../ui/logo_capimatch.dart';
+import '../ui/palette.dart';
 import '../ui/pilha_capi.dart';
 import 'menu_screen.dart';
 import 'rotas.dart';
 
-/// Depois da tela nativa: logo, Capi entrando e frutas subindo em bolhas,
+/// Depois da tela nativa: a lagoa, o logo entrando com mola, o Capi
+/// flutuando, frutas subindo em bolhas e uma barra de carregamento,
 /// enquanto progresso e sons carregam. Um toque pula.
 class AberturaScreen extends StatefulWidget {
   const AberturaScreen({super.key, this.carregar = DadosApp.carrega});
@@ -26,7 +29,6 @@ class AberturaScreen extends StatefulWidget {
 class _AberturaScreenState extends State<AberturaScreen>
     with SingleTickerProviderStateMixin {
   static const _frutas = ['acerola', 'caju', 'jabuticaba', 'limao', 'coco'];
-  static const _fundoNativo = Color(0xFF1A1C52);
 
   late final AnimationController _tempo = AnimationController(
     vsync: this,
@@ -119,11 +121,14 @@ class _AberturaScreenState extends State<AberturaScreen>
       behavior: HitTestBehavior.opaque,
       onTap: _libera,
       child: Material(
-        color: _fundoNativo,
-        child: LayoutBuilder(
-          builder: (_, box) => AnimatedBuilder(
-            animation: _tempo,
-            builder: (_, _) => _cena(box.biggest),
+        color: Cores.fundoMeio,
+        child: FundoCena(
+          cena: Cena.lagoa,
+          child: LayoutBuilder(
+            builder: (_, box) => AnimatedBuilder(
+              animation: _tempo,
+              builder: (_, _) => _cena(box.biggest),
+            ),
           ),
         ),
       ),
@@ -131,9 +136,10 @@ class _AberturaScreenState extends State<AberturaScreen>
   );
 
   Widget _cena(Size tela) {
-    final capiAlt = min(tela.height * 0.42, tela.width * 0.8);
-    final logoAlt = min(tela.height * 0.16, tela.width * 0.26);
+    final capiAlt = min(tela.height * 0.38, tela.width * 0.72);
+    final logoAlt = min(tela.height * 0.16, tela.width * 0.28);
     final entrada = _trecho(0.08, 0.5, Curves.easeOutBack);
+    final barraLarg = min(tela.width * 0.62, 280.0);
     return Stack(
       children: [
         if (!_reduzido)
@@ -141,11 +147,11 @@ class _AberturaScreenState extends State<AberturaScreen>
         Positioned(
           left: 0,
           right: 0,
-          top: tela.height * 0.13,
+          top: tela.height * 0.1,
           child: Opacity(
-            opacity: _trecho(0, 0.25),
+            opacity: _trecho(0, 0.18),
             child: Transform.scale(
-              scale: 0.82 + 0.18 * _trecho(0, 0.35, Curves.easeOutBack),
+              scale: 0.3 + 0.7 * _trecho(0, 0.42, Curves.elasticOut),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Center(child: LogoCapiMatch(altura: logoAlt)),
@@ -156,13 +162,24 @@ class _AberturaScreenState extends State<AberturaScreen>
         Positioned(
           left: 0,
           right: 0,
-          bottom: tela.height * 0.1 - (1 - entrada) * tela.height * 0.55,
+          bottom: tela.height * 0.16 - (1 - entrada) * tela.height * 0.6,
           child: Center(
-            child: Image.asset(
-              assetCapiFeliz,
-              height: capiAlt,
-              fit: BoxFit.contain,
+            child: Flutuar(
+              child: Image.asset(
+                assetCapiFeliz,
+                height: capiAlt,
+                fit: BoxFit.contain,
+              ),
             ),
+          ),
+        ),
+        Positioned(
+          left: (tela.width - barraLarg) / 2,
+          width: barraLarg,
+          bottom: tela.height * 0.07,
+          child: Opacity(
+            opacity: _trecho(0.1, 0.3),
+            child: _BarraCarga(valor: _tempo.value),
           ),
         ),
       ],
@@ -199,4 +216,63 @@ class _AberturaScreenState extends State<AberturaScreen>
       ),
     );
   }
+}
+
+/// Barra de carregamento gordinha: trilho azul-escuro e enchimento ouro com
+/// brilho em cima.
+class _BarraCarga extends StatelessWidget {
+  const _BarraCarga({required this.valor});
+  final double valor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 22,
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: Cores.contorno.withValues(alpha: 0.85),
+      borderRadius: BorderRadius.circular(11),
+      border: Border.all(color: Colors.white, width: 2),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x660B2A5C),
+          blurRadius: 6,
+          offset: Offset(0, 3),
+        ),
+      ],
+    ),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: max(0.08, valor.clamp(0.0, 1.0)),
+        heightFactor: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFFFE58A), Cores.ouro, Cores.ouroEscuro],
+              stops: [0, 0.6, 1],
+            ),
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: FractionallySizedBox(
+              heightFactor: 0.4,
+              widthFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 1, 4, 0),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
