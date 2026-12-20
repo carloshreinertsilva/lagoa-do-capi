@@ -8,6 +8,8 @@ import '../core/fases.dart';
 import '../core/missoes.dart';
 import '../l10n/idioma.dart';
 import '../modos/duelo.dart';
+import '../promo/mais_jogos.dart';
+import '../recursos.dart';
 import '../services/colecao.dart';
 import '../services/sons.dart';
 import '../ui/ambiente.dart';
@@ -133,7 +135,10 @@ class _MenuScreenState extends State<MenuScreen> {
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
       child: Column(
         children: [
-          Entrada(de: const Offset(0, -16), child: _fichas()),
+          Entrada(
+            de: const Offset(0, -16),
+            child: Recursos.menuCompleto ? _fichas() : _topo(),
+          ),
           Entrada(
             atraso: ordem(1),
             child: _LogoBalanca(altura: logoAlt),
@@ -156,11 +161,63 @@ class _MenuScreenState extends State<MenuScreen> {
           const SizedBox(height: 4),
           Entrada(atraso: ordem(3), child: _botaoJogar(jogarAlt)),
           SizedBox(height: muitoBaixa ? 8 : 12),
-          _gradeAtalhos(ladrilhoAlt, muitoBaixa ? 8 : 10, ordem),
+          if (Recursos.menuCompleto)
+            _gradeAtalhos(ladrilhoAlt, muitoBaixa ? 8 : 10, ordem)
+          else ...[
+            EntradaQuique(
+              atraso: ordem(4),
+              child: BotaoCapi(
+                texto: tr('Ajustes'),
+                icone: Icons.settings_rounded,
+                estilo: EstiloBotao.azul,
+                altura: muitoBaixa ? 44 : 50,
+                tamanhoTexto: 20,
+                aoTocar: () => _abre(Rotas.ajustes),
+              ),
+            ),
+            if (!muitoBaixa) ...[
+              SizedBox(height: baixa ? 8 : 12),
+              Entrada(
+                atraso: ordem(5),
+                child: CartaoMaisJogos(
+                  analise: _d.analise,
+                  onde: 'menu',
+                  compacto: true,
+                ),
+              ),
+            ],
+          ],
         ],
       ),
     );
   }
+
+  /// Topo do menu simples: a lojinha, discreta, no canto (com "Restaurar
+  /// compras" lá dentro, como a Apple pede).
+  Widget _topo() => Align(
+    alignment: Alignment.centerRight,
+    child: Semantics(
+      button: true,
+      label: tr('Loja'),
+      excludeSemantics: true,
+      onTap: () => _abre(Rotas.loja),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _abre(Rotas.loja),
+        child: _Ficha(
+          children: [
+            const Icon(
+              Icons.storefront_rounded,
+              size: 24,
+              color: Color(0xFFFFE58A),
+            ),
+            const SizedBox(width: 5),
+            TextoContorno(tr('Loja'), tamanho: 18, maxLinhas: 1),
+          ],
+        ),
+      ),
+    ),
+  );
 
   /// Fichas do topo: sequência de dias (se as missões já chegaram) e o
   /// total de estrelas.

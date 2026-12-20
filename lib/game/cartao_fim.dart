@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/lagoa.dart' hide Entrada;
 import '../l10n/idioma.dart';
 import '../services/sons.dart';
+import '../ui/ambiente.dart' show Pulsando;
 import '../ui/kit.dart';
 import '../ui/palette.dart';
 import 'ganchos.dart';
@@ -171,6 +172,9 @@ class CartaoFim extends StatefulWidget {
     this.aoPacote,
     this.pontos,
     this.faltas = const [],
+    this.chamada,
+    this.oferta,
+    this.aoDesafiar,
   });
 
   final bool venceu;
@@ -186,6 +190,16 @@ class CartaoFim extends StatefulWidget {
 
   /// Na derrota, o que faltou para cada meta.
   final List<Falta> faltas;
+
+  /// Na derrota com oferta: a frase grande de cima (`Faltou só 2!`).
+  final String? chamada;
+
+  /// Na derrota: o bloco de oferta. Enquanto ele está na tela, os botões de
+  /// tentar de novo e de sair esperam o "Não, obrigado".
+  final Widget? oferta;
+
+  /// Na vitória: "Desafiar um amigo".
+  final VoidCallback? aoDesafiar;
 
   @override
   State<CartaoFim> createState() => _CartaoFimState();
@@ -413,7 +427,8 @@ class _CartaoFimState extends State<CartaoFim>
   Widget build(BuildContext context) {
     final w = widget;
     final venceu = w.venceu;
-    final oferta = w.aoVideo != null || w.aoPacote != null;
+    final comOferta = w.oferta != null;
+    final oferta = comOferta || w.aoVideo != null || w.aoPacote != null;
     final baixo = (MediaQuery.maybeOf(context)?.size.height ?? 800) < 680;
     final capiAlt = baixo ? 84.0 : 108.0;
     final filhos = <Widget>[
@@ -436,13 +451,25 @@ class _CartaoFimState extends State<CartaoFim>
             ),
           ),
         )
+      else if (w.chamada != null)
+        Entrada(
+          de: const Offset(0, -10),
+          child: Pulsando(
+            child: TextoContorno(
+              w.chamada!,
+              tamanho: 30,
+              cor: Cores.ouro,
+              alinhamento: TextAlign.center,
+            ),
+          ),
+        )
       else
         Text(
           tr('As jogadas acabaram antes da meta.'),
           style: corpo(15, Cores.suave),
           textAlign: TextAlign.center,
         ),
-      if (w.pontos != null) ...[
+      if (w.pontos != null && !comOferta) ...[
         const SizedBox(height: 4),
         _pontuacao(w.pontos!),
       ],
@@ -478,43 +505,60 @@ class _CartaoFimState extends State<CartaoFim>
         ),
       ],
       const SizedBox(height: 6),
-      if (venceu && w.aoProxima != null)
+      if (comOferta) ...[
+        const SizedBox(height: 6),
+        w.oferta!,
+      ] else ...[
+        if (venceu && w.aoProxima != null)
+          BotaoJogo(
+            texto: tr('Próxima fase'),
+            aoTocar: w.aoProxima,
+            principal: true,
+            pulsar: true,
+          ),
+        if (w.aoVideo != null)
+          BotaoJogo(
+            texto: tr('Assistir vídeo: +{n} jogadas', {
+              'n': Ganchos.jogadasPorVideo,
+            }),
+            aoTocar: w.aoVideo,
+            principal: true,
+            pulsar: true,
+          ),
+        if (w.aoPacote != null)
+          BotaoJogo(
+            texto: tr('Usar pacote: +{n} jogadas', {
+              'n': Ganchos.jogadasPorPacote,
+            }),
+            aoTocar: w.aoPacote,
+            estilo: EstiloBotao.ouro,
+            // Sem vídeo, o pacote é o convite para continuar: pulsa.
+            pulsar: w.aoVideo == null,
+          ),
+        if (w.aoTentar != null)
+          BotaoJogo(
+            texto: tr('Tentar de novo'),
+            aoTocar: w.aoTentar,
+            principal: !venceu && !oferta,
+          ),
+        if (venceu && w.aoDesafiar != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: BotaoCapi(
+              texto: tr('Desafiar um amigo'),
+              icone: Icons.sports_kabaddi_rounded,
+              estilo: EstiloBotao.azul,
+              altura: 50,
+              tamanhoTexto: 20,
+              aoTocar: w.aoDesafiar,
+            ),
+          ),
         BotaoJogo(
-          texto: tr('Próxima fase'),
-          aoTocar: w.aoProxima,
-          principal: true,
-          pulsar: true,
+          texto: w.rotuloSair,
+          aoTocar: w.aoSair,
+          estilo: EstiloBotao.neutro,
         ),
-      if (w.aoVideo != null)
-        BotaoJogo(
-          texto: tr('Assistir vídeo: +{n} jogadas', {
-            'n': Ganchos.jogadasPorVideo,
-          }),
-          aoTocar: w.aoVideo,
-          principal: true,
-          pulsar: true,
-        ),
-      if (w.aoPacote != null)
-        BotaoJogo(
-          texto: tr('Usar pacote: +{n} jogadas', {
-            'n': Ganchos.jogadasPorPacote,
-          }),
-          aoTocar: w.aoPacote,
-          estilo: EstiloBotao.ouro,
-          // Sem vídeo, o pacote é o convite para continuar: pulsa.
-          pulsar: w.aoVideo == null,
-        ),
-      if (w.aoTentar != null)
-        BotaoJogo(
-          texto: tr('Tentar de novo'),
-          aoTocar: w.aoTentar,
-          principal: !venceu && !oferta,
-        ),
-      BotaoJogo(
-        texto: w.rotuloSair,
-        aoTocar: w.aoSair,
-        estilo: EstiloBotao.neutro,
-      ),
+      ],
     ];
     final capi = Image.asset(
       'assets/capi/${venceu ? 'comemora' : 'triste'}.webp',

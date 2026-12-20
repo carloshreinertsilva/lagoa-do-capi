@@ -13,6 +13,10 @@ abstract class LojaService extends ChangeNotifier {
 
   final Carteira carteira;
 
+  /// Avisado a cada compra nova entregue (não as restauradas), inclusive um
+  /// Pix aprovado depois, com o jogo fechado. Serve ao registro.
+  void Function(Produto produto)? aoComprar;
+
   bool get disponivel;
 
   /// Começa a ouvir as compras, inclusive as que terminaram com o jogo
@@ -69,6 +73,7 @@ class LojaSimulada extends LojaService {
     final id = 'simulada-${_compras++}';
     await Entrega.aplicar(carteira, produto, compraId: id);
     if (!produto.consumivel) _unicas[produto] = id;
+    aoComprar?.call(produto);
     notifyListeners();
     return ResultadoCompra.ok;
   }

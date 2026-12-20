@@ -6,6 +6,8 @@ import 'package:flutter/scheduler.dart';
 import '../services/sons.dart';
 import 'palette.dart';
 
+export 'kit_compra.dart';
+
 /// Kit visual do CapiMatch!: botões 3D, painéis "vidro oceano", fitas de
 /// título, cenários animados e celebrações. Todas as telas usam estes
 /// componentes para falar a mesma língua visual.
@@ -14,6 +16,10 @@ abstract final class Kit {
   /// confete, entradas). Os testes de widget desligam para o
   /// `pumpAndSettle` não esperar para sempre.
   static bool animacoesLigadas = true;
+
+  /// Sombras desfocadas dos painéis e botões. A qualidade gráfica automática
+  /// desliga em aparelho que engasga.
+  static bool sombrasLigadas = true;
 
   /// Animações valem só se o kit e o sistema (acessibilidade) permitirem.
   static bool anima(BuildContext context) =>
@@ -122,15 +128,17 @@ Widget _corpo3D({
                 color: Cores.contorno.withValues(alpha: 0.55),
                 width: 1.5,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Cores.contorno.withValues(
-                    alpha: 0.35 * (1 - apertado),
-                  ),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              boxShadow: Kit.sombrasLigadas
+                  ? [
+                      BoxShadow(
+                        color: Cores.contorno.withValues(
+                          alpha: 0.35 * (1 - apertado),
+                        ),
+                        blurRadius: 6,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : null,
             ),
           ),
         ),
@@ -606,7 +614,7 @@ class PainelCapi extends StatelessWidget {
               colors: [Color(0xFFFFFBEE), Cores.creme],
             ),
             border: Border.all(color: Cores.ouroEscuro, width: 2.5),
-            boxShadow: _sombraPainel,
+            boxShadow: Kit.sombrasLigadas ? _sombraPainel : null,
           )
         : BoxDecoration(
             borderRadius: r,
@@ -622,7 +630,7 @@ class PainelCapi extends StatelessWidget {
               color: Cores.borda.withValues(alpha: 0.7),
               width: 2.5,
             ),
-            boxShadow: _sombraPainel,
+            boxShadow: Kit.sombrasLigadas ? _sombraPainel : null,
           );
     return DecoratedBox(
       decoration: decoracao,

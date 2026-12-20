@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/idioma.dart';
+import '../ofertas/motor_ofertas.dart';
+import 'kit.dart';
+import 'palette.dart';
+
+/// Medalha "+5" das jogadas extras.
+class MedalhaJogadas extends StatelessWidget {
+  const MedalhaJogadas({super.key, this.tamanho = 48});
+  final double tamanho;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: tamanho,
+    height: tamanho,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: const RadialGradient(
+        center: Alignment(-0.3, -0.4),
+        colors: [Color(0xFFBFF3FF), Cores.azulBotao, Cores.azulBotaoEscuro],
+        stops: [0, 0.55, 1],
+      ),
+      border: Border.all(color: Colors.white, width: tamanho * 0.06),
+    ),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Padding(
+        padding: EdgeInsets.all(tamanho * 0.12),
+        child: TextoContorno('+5', tamanho: tamanho * 0.42, maxLinhas: 1),
+      ),
+    ),
+  );
+}
+
+/// Medalha do martelo (a mesma do especial do tabuleiro).
+Widget medalhaMartelo(double t) => Image.asset(
+  'assets/frutas/esp_linhah.webp',
+  width: t,
+  height: t,
+  excludeFromSemantics: true,
+);
+
+/// Bloco de oferta: chamada opcional, o botão de compra grande (ou o vídeo,
+/// quando é ele o destaque), a segunda opção e "Não, obrigado" pequeno.
+/// Usado na derrota e na pré-fase.
+class PainelOferta extends StatelessWidget {
+  const PainelOferta({
+    super.key,
+    required this.oferta,
+    required this.preco,
+    required this.aoEscolher,
+    required this.aoRecusar,
+    this.guardadas = 0,
+    this.aguardando = false,
+  });
+
+  final Oferta oferta;
+  final String? Function(Opcao) preco;
+  final void Function(Opcao) aoEscolher;
+  final VoidCallback aoRecusar;
+  final int guardadas;
+
+  /// Enquanto a loja ou o vídeo respondem, os botões ficam parados.
+  final bool aguardando;
+
+  bool _video(Opcao o) => o == Opcao.videoJogadas || o == Opcao.videoMartelo;
+
+  String _texto(Opcao o) => switch (o) {
+    Opcao.comprarJogadas => tr('+5 jogadas'),
+    Opcao.usarGuardada => tr('Usar +5 jogadas'),
+    Opcao.videoJogadas => tr('+5 jogadas'),
+    Opcao.comprarMartelos => tr('3 martelos'),
+    Opcao.videoMartelo => tr('1 martelo'),
+  };
+
+  String _detalhe(Opcao o) => switch (o) {
+    Opcao.comprarJogadas => tr('Continue de onde parou'),
+    Opcao.usarGuardada => tr('Você tem {n} guardadas', {'n': guardadas}),
+    Opcao.videoJogadas || Opcao.videoMartelo => tr('Assista a um vídeo'),
+    Opcao.comprarMartelos => tr('Cada um limpa uma linha inteira'),
+  };
+
+  /// Texto do botão menor da segunda opção.
+  String _textoSecundario(Opcao o) {
+    final p = preco(o);
+    return switch (o) {
+      Opcao.videoJogadas => tr('+5 jogadas com vídeo'),
+      Opcao.videoMartelo => tr('1 martelo com vídeo'),
+      _ => p == null ? _texto(o) : '${_texto(o)} · $p',
+    };
+  }
+
+  Widget _icone(Opcao o, double t) => switch (o) {
+    Opcao.comprarMartelos || Opcao.videoMartelo => medalhaMartelo(t),
+    _ => MedalhaJogadas(tamanho: t),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final p = oferta.principal;
+    final s = oferta.secundaria;
+    final toca = aguardando ? null : aoEscolher;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Entrada(
+          atraso: const Duration(milliseconds: 250),
+          de: const Offset(0, 18),
+          child: BotaoCompra(
+            texto: _texto(p),
+            detalhe: _detalhe(p),
+            preco: preco(p),
+            icone: _icone(p, 52),
+            estilo: _video(p) ? EstiloCompra.video : EstiloCompra.compra,
+            rotulo: [_texto(p), _detalhe(p), ?preco(p)].join(', '),
+            aoTocar: toca == null ? null : () => toca(p),
+          ),
+        ),
+        if (s != null) ...[
+          const SizedBox(height: 10),
+          Entrada(
+            atraso: const Duration(milliseconds: 380),
+            child: BotaoCapi(
+              texto: _textoSecundario(s),
+              icone: _video(s) ? Icons.play_circle_fill_rounded : null,
+              prefixo: _video(s) ? null : _icone(s, 26),
+              estilo: _video(s) ? EstiloBotao.azul : EstiloBotao.ouro,
+              altura: 48,
+              tamanhoTexto: 19,
+              aoTocar: toca == null ? null : () => toca(s),
+            ),
+          ),
+        ],
+        const SizedBox(height: 4),
+        BotaoNaoObrigado(
+          texto: tr('Não, obrigado'),
+          aoTocar: aguardando ? null : aoRecusar,
+        ),
+      ],
+    );
+  }
+}

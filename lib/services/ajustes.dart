@@ -68,6 +68,22 @@ class Ajustes extends ChangeNotifier {
     await _p.setBool('musica', ligada);
   }
 
+  /// Lembrete diário (ligado por padrão).
+  bool get lembrete => _p.getBool('lembrete') ?? true;
+
+  Future<void> defineLembrete(bool ligado) async {
+    await _p.setBool('lembrete', ligado);
+    notifyListeners();
+  }
+
+  /// Estatísticas de uso (ligadas por padrão; o jogador pode desligar).
+  bool get estatisticas => _p.getBool('estatisticas') ?? true;
+
+  Future<void> defineEstatisticas(bool ligadas) async {
+    await _p.setBool('estatisticas', ligadas);
+    notifyListeners();
+  }
+
   Future<void> defineIdioma(String novo) async {
     if (!idiomas.contains(novo)) return;
     idiomaAtual = novo;

@@ -8,12 +8,14 @@ import '../core/passe.dart';
 import '../game/cartao_fim.dart' show imagemFerramenta;
 import '../l10n/idioma.dart';
 import '../l10n/textos_loja.dart';
+import '../recursos.dart';
 import '../services/colecao.dart';
 import '../shop/carteira.dart';
 import '../shop/dinheiro.dart';
 import '../shop/loja_service.dart';
 import '../shop/produtos.dart';
 import '../ui/kit.dart';
+import '../ui/painel_oferta.dart' show MedalhaJogadas;
 import '../ui/palette.dart';
 import '../ui/tela_capi.dart';
 import 'rotas.dart';
@@ -88,6 +90,10 @@ class _LojaScreenState extends State<LojaScreen> {
   Carteira get _c => _d.carteira;
   LojaService get _loja => _d.loja;
   DateTime get _agora => (widget.relogio ?? DateTime.now)();
+
+  bool get _mostraBoasVindas =>
+      (widget.dados.vendas?.perfil.boasVindasOferecida ?? false) &&
+      !_c.possui(Produto.pacoteBoasVindas.id);
 
   Future<void> _comprar(Produto p) async {
     if (_comprando != null) return;
@@ -181,7 +187,9 @@ class _LojaScreenState extends State<LojaScreen> {
     builder: (context, _) => TelaCapi(
       titulo: trLoja('Loja do Capi'),
       escurecer: 0.32,
-      direita: SaldoEstrelas(saldo: _c.saldo),
+      direita: Recursos.compraComEstrelas
+          ? SaldoEstrelas(saldo: _c.saldo)
+          : null,
       corpo: _lista(),
     ),
   );
@@ -217,6 +225,20 @@ class _LojaScreenState extends State<LojaScreen> {
               destaque: true,
             ),
           ),
+        // O pacote de boas-vindas fica na loja depois de oferecido, até ser
+        // comprado. Sem prazo.
+        if (_mostraBoasVindas)
+          entra(
+            _item(
+              Produto.pacoteBoasVindas,
+              medalhao: Medalhao(
+                cor: Cores.ouroEscuro,
+                tamanho: 64,
+                imagem: _trioFerramentas(),
+              ),
+              destaque: true,
+            ),
+          ),
         if (_c.semAnuncios)
           entra(
             FichaOpcao(
@@ -238,19 +260,35 @@ class _LojaScreenState extends State<LojaScreen> {
               ),
             ),
           ),
-        entra(_linhaPasse(agora)),
+        if (Recursos.passe) entra(_linhaPasse(agora)),
         entra(TituloSecao(trLoja('Para levar à partida'))),
         entra(
           _item(
-            Produto.continuacoes5,
+            Produto.jogadas5,
             medalhao: const Medalhao(
-              icone: Icons.more_time_rounded,
               cor: Cores.azulBotao,
               tamanho: 56,
+              imagem: MedalhaJogadas(tamanho: 44),
             ),
-            etiqueta: trLoja('Você tem {n} usos guardados', {
-              'n': _c.continuacoes,
-            }),
+            etiqueta: _c.continuacoes > 0
+                ? trLoja('Você tem {n} usos guardados', {'n': _c.continuacoes})
+                : null,
+          ),
+        ),
+        entra(
+          _item(
+            Produto.martelos3,
+            medalhao: Medalhao(
+              cor: Cores.painel2,
+              tamanho: 56,
+              imagem: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Image.asset(
+                  imagemFerramentaLoja(FerramentaLoja.martelo),
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
           ),
         ),
         entra(
@@ -263,12 +301,14 @@ class _LojaScreenState extends State<LojaScreen> {
             ),
           ),
         ),
-        entra(TituloSecao(trLoja('Gaste suas estrelas'))),
-        for (final f in FerramentaLoja.values) entra(_ferramenta(f)),
-        for (final c in Colecao.chapeus)
-          if (Economia.precoChapeu.containsKey(c.id) &&
-              !widget.dados.colecao.liberado(c))
-            entra(_chapeuAVenda(c)),
+        if (Recursos.compraComEstrelas) ...[
+          entra(TituloSecao(trLoja('Gaste suas estrelas'))),
+          for (final f in FerramentaLoja.values) entra(_ferramenta(f)),
+          for (final c in Colecao.chapeus)
+            if (Economia.precoChapeu.containsKey(c.id) &&
+                !widget.dados.colecao.liberado(c))
+              entra(_chapeuAVenda(c)),
+        ],
         if (Entrega.mostraPacotesDeEstrelas(_c, agora)) ...[
           entra(TituloSecao(trLoja('Estrelas'))),
           for (final (k, p) in [

@@ -10,6 +10,8 @@ import 'package:capimatch/game/ganchos.dart';
 import 'package:capimatch/l10n/idioma.dart';
 import 'package:capimatch/screens/jogo/hud_jogo.dart';
 import 'package:capimatch/screens/jogo_screen.dart';
+import 'package:capimatch/ofertas/motor_ofertas.dart';
+import 'package:capimatch/ui/painel_oferta.dart';
 import 'package:capimatch/ui/palette.dart';
 import 'package:capimatch/services/progresso.dart';
 
@@ -102,8 +104,84 @@ void main() {
     testWidgets('derrota com ganchos oferece vídeo e pacote', (t) async {
       await t.pumpWidget(_cartao(video: () {}, pacote: () {}));
       await t.pumpAndSettle();
-      expect(_rotulo('Assistir vídeo: +3 jogadas'), findsOneWidget);
+      expect(_rotulo('Assistir vídeo: +5 jogadas'), findsOneWidget);
       expect(_rotulo('Usar pacote: +5 jogadas'), findsOneWidget);
+    });
+
+    testWidgets(
+      'com oferta, a compra é grande e "Não, obrigado" fica à vista',
+      (t) async {
+        var recusou = false;
+        await t.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Stack(
+                children: [
+                  CartaoFim(
+                    venceu: false,
+                    estrelas: 0,
+                    filhotes: 0,
+                    restantes: 0,
+                    rotuloSair: 'Mapa',
+                    aoSair: () {},
+                    aoTentar: () {},
+                    chamada: 'Faltou só 1 filhote!',
+                    oferta: PainelOferta(
+                      oferta: const Oferta(
+                        'derrota',
+                        Opcao.comprarJogadas,
+                        Opcao.videoJogadas,
+                      ),
+                      preco: (o) =>
+                          o == Opcao.comprarJogadas ? r'R$ 1,90' : null,
+                      aoEscolher: (_) {},
+                      aoRecusar: () => recusou = true,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(find.text('Faltou só 1 filhote!'), findsOneWidget);
+        expect(find.byType(BotaoCompra), findsOneWidget);
+        expect(find.text(r'R$ 1,90'), findsOneWidget);
+        expect(find.text('+5 jogadas com vídeo'), findsOneWidget);
+        // Enquanto a oferta está na tela, tentar de novo e sair esperam.
+        expect(_rotulo('Tentar de novo'), findsNothing);
+        final compra = t.getSize(find.byType(BotaoCompra));
+        final nao = t.getSize(find.byType(BotaoNaoObrigado));
+        expect(compra.height, greaterThan(nao.height));
+        await t.tap(find.text('Não, obrigado'));
+        expect(recusou, isTrue);
+      },
+    );
+
+    testWidgets('vitória com duelo mostra "Desafiar um amigo"', (t) async {
+      var desafiou = false;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Stack(
+              children: [
+                CartaoFim(
+                  venceu: true,
+                  estrelas: 3,
+                  filhotes: 0,
+                  restantes: 2,
+                  rotuloSair: 'Mapa',
+                  aoSair: () {},
+                  aoDesafiar: () => desafiou = true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Desafiar um amigo'));
+      expect(desafiou, isTrue);
     });
 
     testWidgets('a pontuação aparece no total e a derrota diz o que faltou', (

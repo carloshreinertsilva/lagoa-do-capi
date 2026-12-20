@@ -7,6 +7,8 @@ import '../core/fases.dart';
 import '../core/lagoa.dart' show Ferramenta;
 import '../core/missoes.dart';
 import '../l10n/idioma.dart';
+import '../ofertas/motor_ofertas.dart';
+import '../recursos.dart';
 import '../services/progresso.dart';
 import '../services/sons.dart';
 import '../ui/ambiente.dart';
@@ -16,6 +18,7 @@ import '../ui/pilha_capi.dart';
 import '../ui/trilha_mapa.dart';
 import 'jogo_screen.dart';
 import 'missoes_sheet.dart';
+import 'ofertas_telas.dart';
 import 'rotas.dart';
 
 const _frutas = ['acerola', 'caju', 'jabuticaba', 'limao', 'coco'];
@@ -256,10 +259,25 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
   void _mostraPreFase(int n) {
     if (n > _p.liberada || n > Fases.total) return;
     _pulaFesta();
-    setState(() => _preFase = n);
+    final v = widget.dados.vendas;
+    final oferta = _p.estrelas(n) > 0 ? null : v?.ofertaPreFase(n);
+    if (oferta != null) v!.exibiu(oferta, n);
+    setState(() {
+      _preFase = n;
+      _ofertaPre = oferta;
+    });
   }
 
-  void _fechaPreFase() => setState(() => _preFase = null);
+  /// Oferta de reforço da pré-fase aberta (só fase difícil ainda não vencida).
+  Oferta? _ofertaPre;
+
+  void _fechaPreFase() => setState(() {
+    final o = _ofertaPre, n = _preFase;
+    // Fechar o cartão sem escolher conta como recusa.
+    if (o != null && n != null) widget.dados.vendas?.recusou(o, n);
+    _preFase = null;
+    _ofertaPre = null;
+  });
 
   void _abreMissoes() =>
       mostraMissoes(context, _p).then((_) => mounted ? setState(() {}) : null);
@@ -292,7 +310,8 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
                         builder: (context, _) => Column(
                           children: [
                             _cabecalho(),
-                            if (_p.missoesLiberadas) _fichaMissoes(),
+                            if (Recursos.missoes && _p.missoesLiberadas)
+                              _fichaMissoes(),
                             Expanded(child: _trilha()),
                             Padding(
                               padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
@@ -348,27 +367,22 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        Semantics(
-          label: tr('{n} estrelas', {'n': _p.totalEstrelas}),
-          excludeSemantics: true,
-          child: PainelCapi(
-            raio: 22,
-            padding: const EdgeInsets.fromLTRB(8, 4, 14, 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const EstrelaCapi(tamanho: 26),
-                const SizedBox(width: 5),
-                TextoContorno(
-                  milhar(_p.totalEstrelas),
-                  tamanho: 20,
-                  maxLinhas: 1,
-                ),
-              ],
+        // As estrelas são só a nota de cada fase: não há saldo no topo.
+        if (_p.liberada >= Recursos.faseDesafio) ...[
+          const SizedBox(width: 8),
+          Pulsando(
+            child: BotaoRedondo(
+              icone: Icons.event_available_rounded,
+              rotulo: tr('Desafio do dia'),
+              estilo: EstiloBotao.ouro,
+              tamanho: 50,
+              aoTocar: () =>
+                  Rotas.abre(context, Rotas.desafio, widget.dados).then((_) {
+                    if (mounted) setState(() {});
+                  }),
             ),
           ),
-        ),
+        ],
       ],
     ),
   );
@@ -585,6 +599,15 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
                 ),
               ),
             Positioned(left: x - tam / 2, top: c - tam / 2, child: no),
+            if (estado != EstadoNo.vencida && _dificil(n))
+              Positioned(
+                left: x - 40,
+                width: 80,
+                top: c + tam / 2 - 8,
+                child: const Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: SeloDificil()),
+                ),
+              ),
             if (estado == EstadoNo.vencida)
               Positioned(
                 left: x - 19 * 3.1 / 2,
@@ -598,6 +621,9 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
       ),
     );
   }
+
+  static bool _dificil(int n) =>
+      Fases.numero(n).dificuldade == Dificuldade.dificil;
 
   /// Iconezinho do objetivo da fase: filhote, lodo ou a fruta a colher.
   Widget? _seloTipo(int n) {
@@ -927,13 +953,22 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
             ],
           ),
         ),
+        if (_ofertaPre != null && widget.dados.vendas != null) ...[
+          const SizedBox(height: 12),
+          OfertaPreFase(
+            vendas: widget.dados.vendas!,
+            oferta: _ofertaPre!,
+            fase: n,
+            aoTerminar: () => setState(() => _ofertaPre = null),
+          ),
+        ],
         const SizedBox(height: 16),
         BotaoCapi(
           texto: tr('Jogar'),
           icone: Icons.play_arrow_rounded,
           altura: 60,
           tamanhoTexto: 26,
-          pulsar: true,
+          pulsar: _ofertaPre == null,
           aoTocar: () {
             _fechaPreFase();
             _abre(n);
@@ -1018,6 +1053,49 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Selo "Difícil" sob o nó das fases difíceis: pílula vermelha com chama.
+class SeloDificil extends StatelessWidget {
+  const SeloDificil({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: tr('Fase difícil'),
+    excludeSemantics: true,
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(5, 2, 8, 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFF8A5C), Cores.vermelho],
+        ),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: const [
+          BoxShadow(color: Color(0x660B2A5C), offset: Offset(0, 2)),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.local_fire_department_rounded,
+            size: 15,
+            color: Color(0xFFFFE58A),
+          ),
+          const SizedBox(width: 2),
+          TextoContorno(
+            tr('Difícil'),
+            tamanho: 13,
+            contorno: const Color(0xFF6E1219),
+            maxLinhas: 1,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Anéis da comemoração: pop do nó vencido, carimbo das estrelas, brilho

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'screens/abertura_screen.dart';
+import 'screens/demonstracao.dart';
+import 'shop/dinheiro.dart' show demonstracao;
 import 'ui/palette.dart';
 import 'ui/vitrine_kit.dart';
 
@@ -21,8 +23,10 @@ class CapiMatchApp extends StatelessWidget {
 
   /// Rota inicial `/vitrine` (web: `#/vitrine`) abre a vitrine do kit
   /// visual, só para conferência. Nenhum botão do jogo leva até ela.
-  static bool get _vitrine =>
-      WidgetsBinding.instance.platformDispatcher.defaultRouteName == '/vitrine';
+  static bool get _vitrine => _rota == '/vitrine';
+
+  static String get _rota =>
+      WidgetsBinding.instance.platformDispatcher.defaultRouteName;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -49,6 +53,10 @@ class CapiMatchApp extends StatelessWidget {
         },
       ),
     ),
-    home: _vitrine ? const VitrineKit() : const AberturaScreen(),
+    home: _vitrine
+        ? const VitrineKit()
+        : (demonstracao && _rota.startsWith('/demo/'))
+        ? TelaDemonstracao(cena: _rota.substring(6))
+        : const AberturaScreen(),
   );
 }

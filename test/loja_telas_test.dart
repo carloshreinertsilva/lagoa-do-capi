@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:capimatch/ads/ad_service.dart';
 import 'package:capimatch/core/passe.dart';
 import 'package:capimatch/l10n/idioma.dart';
+import 'package:capimatch/l10n/textos.dart';
 import 'package:capimatch/l10n/textos_loja.dart';
 import 'package:capimatch/screens/loja_screen.dart';
 import 'package:capimatch/screens/passe_screen.dart';
@@ -70,7 +71,8 @@ void main() {
     }
     expect(usados.length, greaterThan(50));
     for (final t in usados) {
-      final m = textosLoja[t];
+      // trLoja cai no tr comum quando o texto não está na tabela da loja.
+      final m = textosLoja[t] ?? Textos.mapa[t];
       expect(m, isNotNull, reason: 'sem tradução: $t');
       expect(m!['en'], isNotEmpty, reason: 'sem inglês: $t');
       expect(m['es'], isNotEmpty, reason: 'sem espanhol: $t');
@@ -92,7 +94,7 @@ void main() {
         LojaScreen(dados: _dados(abertoHa: 1), relogio: () => _agora),
       );
       expect(t.takeException(), isNull);
-      expect(find.text(Produto.pacoteInicial.nome), findsOneWidget);
+      expect(find.text(Produto.jogadas5.nome), findsOneWidget);
     });
 
     testWidgets('passe cabe em $largura de largura', (t) async {
@@ -141,46 +143,38 @@ void main() {
     });
   }
 
-  testWidgets('pacotes de estrelas ficam escondidos na primeira semana', (
+  testWidgets('só o catálogo novo; boas-vindas só depois de oferecido', (
     t,
   ) async {
     _tamanho(t, 430, 3000);
-    await _mostra(
-      t,
-      LojaScreen(dados: _dados(abertoHa: 1), relogio: () => _agora),
-    );
-    expect(find.text(Produto.estrelas150.nome), findsNothing);
-    await _mostra(
-      t,
-      LojaScreen(dados: _dados(abertoHa: 8), relogio: () => _agora),
-    );
-    expect(find.text(Produto.estrelas150.nome), findsOneWidget);
-    expect(find.text(Produto.pacoteInicial.nome), findsNothing);
+    final d = _dados(abertoHa: 8, bonus: 500);
+    await _mostra(t, LojaScreen(dados: d, relogio: () => _agora));
+    for (final p in Produto.vitrine) {
+      if (p == Produto.pacoteBoasVindas) continue;
+      expect(find.text(p.nome), findsOneWidget, reason: p.id);
+    }
+    for (final p in [
+      Produto.estrelas150,
+      Produto.pacoteInicial,
+      Produto.continuacoes5,
+      Produto.pacoteBoasVindas,
+    ]) {
+      expect(find.text(p.nome), findsNothing, reason: p.id);
+    }
+    // Estrelas são só a nota das fases: nada se compra com elas.
+    expect(find.textContaining('estrelas'), findsNothing);
+    expect(find.text(trLoja('Passe do Capi')), findsNothing);
   });
-
   testWidgets('comprar na loja entrega e avisa', (t) async {
     _tamanho(t, 430, 3000);
     final d = _dados(abertoHa: 8);
     await _mostra(t, LojaScreen(dados: d, relogio: () => _agora));
-    final p = Produto.continuacoes5;
+    final p = Produto.jogadas5;
     await t.tap(find.bySemanticsLabel('Comprar ${p.nome} por ${p.precoBase}'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
-    expect(d.dinheiro!.carteira.continuacoes, 5);
+    expect(d.dinheiro!.carteira.continuacoes, 1);
     expect(find.textContaining('é seu'), findsOneWidget);
-  });
-
-  testWidgets('gastar estrelas pede confirmação', (t) async {
-    _tamanho(t, 430, 3000);
-    final d = _dados(abertoHa: 8, bonus: 30);
-    await _mostra(t, LojaScreen(dados: d, relogio: () => _agora));
-    await t.tap(find.bySemanticsLabel('Comprar Um martelo por 20 estrelas'));
-    await t.pumpAndSettle();
-    expect(d.dinheiro!.carteira.saldo, 30);
-    await t.tap(find.text('Comprar'));
-    await t.pumpAndSettle();
-    expect(d.dinheiro!.carteira.saldo, 10);
-    expect(d.dinheiro!.carteira.ferramenta(FerramentaLoja.martelo), 1);
   });
 
   testWidgets('todos os prêmios aparecem e o alcançado é pego', (t) async {

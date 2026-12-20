@@ -73,6 +73,45 @@ void main() {
       sem.dispose();
     });
 
+    testWidgets('desafio do dia vira ícone no mapa a partir da fase 10', (
+      t,
+    ) async {
+      _tamanho(t, 375, 760);
+      final sem = t.ensureSemantics();
+      await t.pumpWidget(MaterialApp(home: MapaScreen(dados: _dados())));
+      await t.pump();
+      expect(find.bySemanticsLabel('Desafio do dia'), findsNothing);
+      await t.pumpWidget(
+        MaterialApp(
+          home: MapaScreen(key: UniqueKey(), dados: _dados(liberada: 10)),
+        ),
+      );
+      await t.pump();
+      expect(find.bySemanticsLabel('Desafio do dia'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^\d+ estrelas$')), findsNothing);
+      sem.dispose();
+    });
+
+    testWidgets('fase difícil ainda não vencida ganha o selo', (t) async {
+      _tamanho(t, 375, 760);
+      final sem = t.ensureSemantics();
+      await t.pumpWidget(
+        MaterialApp(
+          home: MapaScreen(
+            dados: _dados(
+              liberada: 17,
+              estrelas: {for (var i = 1; i < 17; i++) i: 2},
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+      expect(t.takeException(), isNull);
+      // A 17 é difícil e ainda não foi vencida.
+      expect(find.byType(SeloDificil), findsWidgets);
+      sem.dispose();
+    });
+
     testWidgets('fase bloqueada não abre nada', (t) async {
       _tamanho(t, 375, 760);
       await t.pumpWidget(MaterialApp(home: MapaScreen(dados: _dados())));
@@ -265,9 +304,7 @@ void main() {
   });
 
   group('menu', () {
-    testWidgets('320 x 568 sem estouro, com selos e ficha de missões', (
-      t,
-    ) async {
+    testWidgets('320 x 568 sem estouro e sem os atalhos escondidos', (t) async {
       _tamanho(t, 320, 568);
       final sem = t.ensureSemantics();
       await t.pumpWidget(
@@ -275,15 +312,9 @@ void main() {
       );
       await t.pump();
       expect(t.takeException(), isNull);
-      // Desafio ainda não jogado hoje: ladrilho com selo de novidade.
-      expect(
-        t.getSemantics(find.bySemanticsLabel('Desafio do dia')),
-        isSemantics(isButton: true, hint: 'Tem novidade'),
-      );
-      expect(
-        find.bySemanticsLabel(RegExp(r'^Missões de hoje: 0 de 3')),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Desafio do dia'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp(r'^Missões de hoje')), findsNothing);
+      expect(find.bySemanticsLabel('Loja'), findsOneWidget);
       sem.dispose();
     });
 
@@ -336,7 +367,10 @@ void main() {
             boia.top,
             greaterThan(t.getRect(find.byType(LogoCapiMatch)).bottom),
           );
-          expect(boia.bottom, lessThan(t.getRect(find.byType(BotaoCapi)).top));
+          expect(
+            boia.bottom,
+            lessThan(t.getRect(find.byType(BotaoCapi).first).top),
+          );
         }
       });
     }
