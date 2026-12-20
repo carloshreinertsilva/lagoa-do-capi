@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/lagoa.dart';
 import '../l10n/idioma.dart';
+import '../ui/kit.dart';
 import '../ui/palette.dart';
 import 'ganchos.dart';
 
@@ -19,29 +20,19 @@ String imagemFerramenta(Ferramenta f) => switch (f) {
   Ferramenta.redemoinho => 'assets/frutas/esp_redemoinho.webp',
 };
 
-/// Painel centralizado sobre o jogo.
+/// Painel centralizado sobre o jogo, com véu escuro por trás.
 class CartaoJogo extends StatelessWidget {
   const CartaoJogo({super.key, required this.filhos});
   final List<Widget> filhos;
 
   @override
-  Widget build(BuildContext context) => Positioned.fill(
-    child: ColoredBox(
-      color: const Color(0xCC0D0F30),
-      child: Center(
-        child: SingleChildScrollView(
-          child: Container(
-            width: 320,
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Cores.painel,
-              border: Border.all(color: Cores.borda, width: 2),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: filhos),
-          ),
-        ),
+  Widget build(BuildContext context) => veu(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 330),
+      child: PainelCapi(
+        raio: 26,
+        padding: const EdgeInsets.all(20),
+        child: Column(mainAxisSize: MainAxisSize.min, children: filhos),
       ),
     ),
   );
@@ -59,39 +50,16 @@ class BotaoJogo extends StatelessWidget {
   final bool principal;
 
   @override
-  Widget build(BuildContext context) {
-    const escuro = Color(0xFF3A2300);
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: SizedBox(
-        width: double.infinity,
-        height: 50,
-        child: Semantics(
-          button: true,
-          enabled: aoTocar != null,
-          label: texto,
-          excludeSemantics: true,
-          child: FilledButton(
-            onPressed: aoTocar,
-            style: FilledButton.styleFrom(
-              backgroundColor: principal ? Cores.ouro : Cores.painel2,
-              foregroundColor: principal ? escuro : Cores.texto,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                texto,
-                style: titulo(18, principal ? escuro : Cores.texto),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: BotaoCapi(
+      texto: texto,
+      aoTocar: aoTocar,
+      estilo: principal ? EstiloBotao.verde : EstiloBotao.azul,
+      altura: 50,
+      tamanhoTexto: 20,
+    ),
+  );
 }
 
 /// Barra de vitórias seguidas: cada vitória acende uma ferramenta.

@@ -34,6 +34,8 @@ flutter:
     - assets/capi/
     - assets/capi/itens/
     - assets/frutas/
+    - assets/fundos/
+    - assets/ui/
     - assets/marca/
   fonts:
     - family: Lilita
