@@ -145,6 +145,51 @@ class BarraVitorias extends StatelessWidget {
   }
 }
 
+/// Na derrota com vitórias seguidas acesas: o aviso de que desistir apaga a
+/// barra, com as ferramentas que estão em jogo.
+class AvisoVitorias extends StatelessWidget {
+  const AvisoVitorias({super.key, required this.vitorias});
+  final int vitorias;
+
+  @override
+  Widget build(BuildContext context) {
+    final texto = tr('Se desistir, você perde as vitórias seguidas');
+    return Semantics(
+      label: texto,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFF8A3D).withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFFF8A3D), width: 1.5),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.local_fire_department_rounded,
+              size: 24,
+              color: Color(0xFFFF8A3D),
+            ),
+            const SizedBox(width: 6),
+            Expanded(child: Text(texto, style: corpo(14))),
+            for (final f in Ferramenta.values.take(vitorias.clamp(0, 3)))
+              Padding(
+                padding: const EdgeInsets.only(left: 2),
+                child: Image.asset(
+                  imagemFerramenta(f),
+                  width: 24,
+                  height: 24,
+                  excludeFromSemantics: true,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Uma meta que faltou na derrota ("Faltaram 2 filhotes"), com ícone.
 class Falta {
   const Falta(this.texto, {this.icone});
@@ -175,6 +220,7 @@ class CartaoFim extends StatefulWidget {
     this.chamada,
     this.oferta,
     this.aoDesafiar,
+    this.quase = false,
   });
 
   final bool venceu;
@@ -200,6 +246,10 @@ class CartaoFim extends StatefulWidget {
 
   /// Na vitória: "Desafiar um amigo".
   final VoidCallback? aoDesafiar;
+
+  /// Na derrota: faltou pouco de verdade ("Quase!"). Senão, "Não foi dessa
+  /// vez!".
+  final bool quase;
 
   @override
   State<CartaoFim> createState() => _CartaoFimState();
@@ -463,7 +513,7 @@ class _CartaoFimState extends State<CartaoFim>
             ),
           ),
         )
-      else
+      else if (w.faltas.isEmpty)
         Text(
           tr('As jogadas acabaram antes da meta.'),
           style: corpo(15, Cores.suave),
@@ -489,7 +539,8 @@ class _CartaoFimState extends State<CartaoFim>
           tr('Jogadas restantes: {n}', {'n': w.restantes}),
           ordem: 1,
         ),
-      ] else
+      ] else if (w.chamada == null)
+        // Com a chamada grande, a linha diria a mesma coisa: não repete.
         for (final (i, f) in w.faltas.indexed)
           _linha(
             f.icone ?? _iconeRedondo(Icons.flag_rounded, Cores.vermelho),
@@ -497,17 +548,22 @@ class _CartaoFimState extends State<CartaoFim>
             ordem: i,
           ),
       if (w.premio != null) _premio(w.premio!),
-      if (w.barra != null) ...[
+      if (venceu && w.barra != null) ...[
         const SizedBox(height: 10),
         FittedBox(
           fit: BoxFit.scaleDown,
           child: BarraVitorias(vitorias: w.barra!),
         ),
+      ] else if (!venceu && oferta && (w.barra ?? 0) > 0) ...[
+        // Só é verdade enquanto dá para continuar: a derrota só conta (e zera
+        // a barra) quando o jogador desiste.
+        const SizedBox(height: 10),
+        AvisoVitorias(vitorias: w.barra!),
       ],
       const SizedBox(height: 6),
       if (comOferta) ...[
         const SizedBox(height: 6),
-        w.oferta!,
+        _anima ? SobeComMola(child: w.oferta!) : w.oferta!,
       ] else ...[
         if (venceu && w.aoProxima != null)
           BotaoJogo(
@@ -583,7 +639,9 @@ class _CartaoFimState extends State<CartaoFim>
                   Transform.translate(
                     offset: Offset(0, -capiAlt * 0.22),
                     child: CartaoCapi(
-                      titulo: venceu ? tr('Fase vencida!') : tr('Quase!'),
+                      titulo: venceu
+                          ? tr('Fase vencida!')
+                          : (w.quase ? tr('Quase!') : tr('Não foi dessa vez!')),
                       estiloTitulo: venceu
                           ? EstiloBotao.vermelho
                           : EstiloBotao.azul,

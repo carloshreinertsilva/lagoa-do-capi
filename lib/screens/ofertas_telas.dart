@@ -157,6 +157,16 @@ class _CartaoBoasVindasState extends State<CartaoBoasVindas> {
                         ],
                       ),
                     ),
+                    if (AncoraBoasVindas.valeCom(
+                      widget.vendas.dinheiro.loja.preco,
+                    )) ...[
+                      const SizedBox(height: 12),
+                      AncoraPreco(
+                        antes: AncoraBoasVindas.texto,
+                        agora: preco,
+                        desconto: AncoraBoasVindas.desconto,
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     BotaoCompra(
                       texto: tr('Quero o pacote'),

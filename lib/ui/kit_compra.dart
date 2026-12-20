@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -33,7 +34,15 @@ class BotaoCompra extends StatefulWidget {
     this.altura = 78,
     this.rotulo,
     this.estilo = EstiloCompra.compra,
+    this.atrasoPulso = Duration.zero,
+    this.pulsa = true,
   });
+
+  /// Falso: sem respiro nem brilho (listas com vários botões).
+  final bool pulsa;
+
+  /// Quanto esperar antes de começar a pulsar (o painel entra primeiro).
+  final Duration atrasoPulso;
 
   /// O que vem ("+5 jogadas").
   final String texto;
@@ -80,20 +89,31 @@ class _BotaoCompraState extends State<BotaoCompra>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final anima = Kit.anima(context) && widget.aoTocar != null;
+    final anima = Kit.anima(context) && widget.aoTocar != null && widget.pulsa;
     if (anima && _ciclo == null) {
-      _ciclo = AnimationController(
+      final ciclo = _ciclo = AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 2600),
-      )..repeat();
+      );
+      if (widget.atrasoPulso == Duration.zero) {
+        ciclo.repeat();
+      } else {
+        _espera = Timer(widget.atrasoPulso, () {
+          if (mounted && _ciclo == ciclo) ciclo.repeat();
+        });
+      }
     } else if (!anima && _ciclo != null) {
+      _espera?.cancel();
       _ciclo!.dispose();
       _ciclo = null;
     }
   }
 
+  Timer? _espera;
+
   @override
   void dispose() {
+    _espera?.cancel();
     _aperto.dispose();
     _ciclo?.dispose();
     super.dispose();
@@ -125,6 +145,8 @@ class _BotaoCompraState extends State<BotaoCompra>
     final a = widget.altura;
     final raio = BorderRadius.circular(a * 0.34);
     final ativo = widget.aoTocar != null;
+    // Só o texto (o preço na loja): centralizado.
+    final soTexto = widget.icone == null && widget.detalhe == null;
     final conteudo = Padding(
       padding: EdgeInsets.fromLTRB(a * 0.16, 4, a * 0.12, 4),
       child: Row(
@@ -136,11 +158,13 @@ class _BotaoCompraState extends State<BotaoCompra>
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: soTexto
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: soTexto ? Alignment.center : Alignment.centerLeft,
                   child: TextoContorno(
                     widget.texto,
                     tamanho: a * 0.34,
@@ -419,5 +443,23 @@ class BotaoNaoObrigado extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// Entrada do painel de oferta: sobe de baixo com uma mola.
+class SobeComMola extends StatelessWidget {
+  const SobeComMola({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 700),
+    curve: Curves.elasticOut,
+    builder: (_, k, filho) => Transform.translate(
+      offset: Offset(0, 90 * (1 - k)),
+      child: Opacity(opacity: k.clamp(0.0, 1.0), child: filho),
+    ),
+    child: child,
   );
 }

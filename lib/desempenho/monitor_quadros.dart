@@ -77,6 +77,15 @@ class MonitorQuadros {
   }
 
   void _fechaJanela() {
+    // Fora da versão publicada, cada janela vai para o log (medição em
+    // aparelho com `flutter run --profile`).
+    if (!kReleaseMode) {
+      debugPrint(
+        'quadros: $_lentos lentos de $_quadros '
+        '(${(100 * _lentos / _quadros).toStringAsFixed(1)}%), '
+        'qualidade ${controlador.nivel.name}',
+      );
+    }
     final novo = controlador.registra(quadros: _quadros, lentos: _lentos);
     _quadrosTotal += _quadros;
     _lentosTotal += _lentos;

@@ -120,12 +120,17 @@ class JogoScreen extends StatefulWidget {
     this.avisoAoSair,
     this.aoPontos,
     this.fimDeDemonstracao,
+    this.preparaDemonstracao,
   });
   final int numero;
 
   /// Só para a demonstração e os testes: termina a partida assim que o
   /// tabuleiro carrega (true = vitória).
   final bool? fimDeDemonstracao;
+
+  /// Só para a demonstração: mexe no tabuleiro antes do fim (por exemplo,
+  /// deixar a meta quase cumprida).
+  final void Function(Fase fase, Lagoa lagoa)? preparaDemonstracao;
   final Progresso progresso;
   final Ganchos ganchos;
   final int? semente, movimentos;
@@ -359,6 +364,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       setState(() => _carregado = true);
       final demo = widget.fimDeDemonstracao;
       if (demo != null && !_ofertou && _resultado == null && !_continuou) {
+        widget.preparaDemonstracao?.call(_fase, jogo.lagoa);
         _fim(demo);
       }
     });
@@ -1367,8 +1373,10 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     // Com as vendas ligadas, quem decide é o motor de ofertas.
     final ofertas = !venceu && !_emModo && v == null;
     final oferta = _oferta;
+    final quase = !venceu && faltouPoucoNaFase(_fase, _jogo.lagoa);
     return CartaoFim(
-      chamada: !venceu && oferta != null
+      quase: quase,
+      chamada: quase && oferta != null
           ? chamadaDaDerrota(_fase, _jogo.lagoa)
           : null,
       oferta: !venceu && oferta != null && v != null
@@ -1422,8 +1430,36 @@ int quantoFaltou(Fase f, Lagoa l) {
   return 0;
 }
 
-/// A frase grande da derrota com oferta, com o número real que faltou.
-/// Com mais de uma meta faltando, não há "só": chama para continuar.
+/// Cada meta não cumprida: quanto faltou e o tamanho dela.
+List<({int faltou, int meta})> metasQueFaltaram(Fase f, Lagoa l) {
+  final out = <({int faltou, int meta})>[];
+  final mp = f.metaPontos;
+  if (mp != null && l.pontos < mp) out.add((faltou: mp - l.pontos, meta: mp));
+  final mf = f.metaFilhotes;
+  if (mf != null && l.resgatados < mf) {
+    out.add((faltou: mf - l.resgatados, meta: mf));
+  }
+  if (f.limparLodo && l.lodoRestante > 0) {
+    out.add((faltou: l.lodoRestante, meta: f.config.lodo.length));
+  }
+  final tipo = f.coletarTipo;
+  if (tipo != null) {
+    final n = f.coletarQtd! - l.coletadas[tipo];
+    if (n > 0) out.add((faltou: n, meta: f.coletarQtd!));
+  }
+  return out;
+}
+
+/// Faltou pouco de verdade: uma meta só, e perto dela
+/// ([MotorOfertas.faltouPouco]).
+bool faltouPoucoNaFase(Fase f, Lagoa l) {
+  final m = metasQueFaltaram(f, l);
+  return m.length == 1 &&
+      MotorOfertas.faltouPouco(faltou: m.single.faltou, meta: m.single.meta);
+}
+
+/// A frase grande da derrota com oferta, com o número real que faltou. Só
+/// usada quando [faltouPoucoNaFase].
 String chamadaDaDerrota(Fase f, Lagoa l) {
   final faltas = <String>[];
   final mp = f.metaPontos;

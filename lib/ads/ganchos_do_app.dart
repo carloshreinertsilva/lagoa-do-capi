@@ -48,40 +48,55 @@ Ganchos montaGanchos(
   comprarContinuar: carteira.continuacoes > 0 ? carteira.usaContinuacao : null,
   aoSairDaFase: (fase, {venceu = false}) async {
     if (!context.mounted) return;
-    // Depois de uma vitória, no máximo uma coisa: o pacote, o pedido do
-    // lembrete ou a propaganda dos outros jogos. Aí não há intersticial.
-    if (venceu && vendas != null && await _aposVitoria(context, vendas)) {
+    if (!venceu) {
+      await anuncios.entreFases(context, fase);
       return;
     }
-    if (!context.mounted) return;
-    await anuncios.entreFases(context, fase);
+    // Depois de uma vitória, no máximo um aviso. Quem decide a ordem é
+    // [avisoAposVitoria]; o intersticial ainda passa pela AdPolicy.
+    final aviso = avisoAposVitoria(
+      vendas,
+      intersticial: anuncios.podeEntreFases(fase),
+    );
+    await _mostra(context, aviso, vendas, anuncios);
   },
   desafiarAmigo: desafiarAmigo,
   vendas: vendas,
 );
 
-Future<bool> _aposVitoria(BuildContext context, Vendas vendas) async {
-  switch (vendas.aposVitoria()) {
+/// O único aviso depois de uma vitória. Sem vendas (testes, web sem loja),
+/// só o intersticial disputa a vez.
+AposVitoria avisoAposVitoria(Vendas? vendas, {required bool intersticial}) {
+  if (vendas != null) return vendas.aposVitoria(intersticial: intersticial);
+  return intersticial ? AposVitoria.intersticial : AposVitoria.nada;
+}
+
+Future<void> _mostra(
+  BuildContext context,
+  AposVitoria aviso,
+  Vendas? vendas,
+  Anuncios anuncios,
+) async {
+  switch (aviso) {
     case AposVitoria.boasVindas:
-      await mostraBoasVindas(context, vendas);
-      return true;
+      await mostraBoasVindas(context, vendas!);
     case AposVitoria.pedirLembrete:
-      final lembretes = vendas.lembretes;
-      if (lembretes == null) return false;
+      final lembretes = vendas!.lembretes;
+      if (lembretes == null) return;
       vendas.perfil.marcaPermissaoPedida();
       if (await mostraConviteLembrete(context)) {
         await lembretes.pede();
       } else {
         await lembretes.ajustes.defineLembrete(false);
       }
-      return true;
     case AposVitoria.maisJogos:
-      vendas.perfil.marcaPromo(vendas.relogio());
+      vendas!.perfil.marcaPromo(vendas.relogio());
       vendas.perfil.ofertaExibida();
       vendas.analise.ofertaExibida('mais_jogos', vendas.perfil.faseAtual);
       await mostraMaisJogos(context, vendas.analise);
-      return true;
+    case AposVitoria.intersticial:
+      await anuncios.mostraIntersticial(context);
     case AposVitoria.nada:
-      return false;
+      return;
   }
 }

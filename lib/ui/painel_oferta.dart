@@ -42,6 +42,73 @@ Widget medalhaMartelo(double t) => Image.asset(
   excludeFromSemantics: true,
 );
 
+/// Selo inclinado de oferta ("-69%", "Melhor valor").
+class SeloOferta extends StatelessWidget {
+  const SeloOferta(this.texto, {super.key, this.cor = Cores.vermelho});
+  final String texto;
+  final Color cor;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: -0.08,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: cor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white, width: 2),
+      ),
+      child: TextoContorno(texto, tamanho: 16, maxLinhas: 1),
+    ),
+  );
+}
+
+/// Preço com âncora: o valor avulso riscado, o preço de agora e o selo do
+/// desconto. Os números vêm calculados de quem chama.
+class AncoraPreco extends StatelessWidget {
+  const AncoraPreco({
+    super.key,
+    required this.antes,
+    required this.agora,
+    required this.desconto,
+    this.claro = false,
+  });
+  final String antes, agora;
+  final int desconto;
+
+  /// Sobre fundo claro (cartão creme da loja).
+  final bool claro;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label:
+        '${tr('De {antes} por {agora}', {'antes': antes, 'agora': agora})}'
+        ' (-$desconto%)',
+    excludeSemantics: true,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            antes,
+            style: corpo(17, claro ? Cores.marrom : Cores.suave).copyWith(
+              decoration: TextDecoration.lineThrough,
+              decorationColor: Cores.vermelho,
+              decorationThickness: 2.5,
+              shadows: claro ? const [] : null,
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextoContorno(agora, tamanho: 26, cor: Cores.ouro, maxLinhas: 1),
+          const SizedBox(width: 8),
+          SeloOferta('-$desconto%'),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Bloco de oferta: chamada opcional, o botão de compra grande (ou o vídeo,
 /// quando é ele o destaque), a segunda opção e "Não, obrigado" pequeno.
 /// Usado na derrota e na pré-fase.
@@ -116,6 +183,7 @@ class PainelOferta extends StatelessWidget {
             icone: _icone(p, 52),
             estilo: _video(p) ? EstiloCompra.video : EstiloCompra.compra,
             rotulo: [_texto(p), _detalhe(p), ?preco(p)].join(', '),
+            atrasoPulso: const Duration(milliseconds: 600),
             aoTocar: toca == null ? null : () => toca(p),
           ),
         ),

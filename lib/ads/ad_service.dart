@@ -136,6 +136,26 @@ class Anuncios {
     return ok;
   }
 
+  /// A [AdPolicy] deixa mostrar um intersticial agora, ao sair da [fase]?
+  bool podeEntreFases(int fase, {DateTime? agora}) => politica.podeIntersticial(
+    agora: agora ?? DateTime.now(),
+    faseConcluida: fase,
+    inicioDaSessao: inicioDaSessao,
+    ultimoTelaCheia: carteira.ultimoTelaCheia,
+    semAnuncios: carteira.semAnuncios,
+  );
+
+  /// Mostra o intersticial sem perguntar de novo à política (quem chama já
+  /// conferiu com [podeEntreFases]).
+  Future<void> mostraIntersticial(
+    BuildContext context, {
+    DateTime? agora,
+  }) async {
+    if (await servico.mostraIntersticial(context)) {
+      await carteira.marcaTelaCheia(agora ?? DateTime.now());
+    }
+  }
+
   /// Chamado ao sair de uma fase terminada, nunca durante a partida.
   Future<void> entreFases(
     BuildContext context,
@@ -143,16 +163,7 @@ class Anuncios {
     DateTime? agora,
   }) async {
     final quando = agora ?? DateTime.now();
-    final pode = politica.podeIntersticial(
-      agora: quando,
-      faseConcluida: fase,
-      inicioDaSessao: inicioDaSessao,
-      ultimoTelaCheia: carteira.ultimoTelaCheia,
-      semAnuncios: carteira.semAnuncios,
-    );
-    if (!pode) return;
-    if (await servico.mostraIntersticial(context)) {
-      await carteira.marcaTelaCheia(quando);
-    }
+    if (!podeEntreFases(fase, agora: quando)) return;
+    await mostraIntersticial(context, agora: quando);
   }
 }

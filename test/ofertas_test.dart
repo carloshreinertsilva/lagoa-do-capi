@@ -231,4 +231,51 @@ void main() {
       expect(q.compras, 0);
     });
   });
+
+  group('faltou pouco', () {
+    test('até 3 unidades ou até 20% da meta', () {
+      expect(MotorOfertas.faltouPouco(faltou: 1, meta: 5), isTrue);
+      expect(MotorOfertas.faltouPouco(faltou: 3, meta: 40), isTrue);
+      expect(MotorOfertas.faltouPouco(faltou: 4, meta: 20), isTrue);
+      expect(MotorOfertas.faltouPouco(faltou: 5, meta: 20), isFalse);
+      expect(MotorOfertas.faltouPouco(faltou: 14, meta: 30), isFalse);
+      expect(MotorOfertas.faltouPouco(faltou: 900, meta: 6000), isTrue);
+      expect(MotorOfertas.faltouPouco(faltou: 2000, meta: 6000), isFalse);
+      expect(MotorOfertas.faltouPouco(faltou: 0, meta: 10), isFalse);
+    });
+  });
+
+  group('um aviso só depois da vitória', () {
+    AposVitoria apos(
+      PerfilJogador p, {
+      bool lembrete = true,
+      bool intersticial = true,
+      DateTime? agora,
+    }) => MotorOfertas.aposVitoria(
+      p,
+      agora: agora ?? DateTime(2026, 12, 5),
+      lojaDisponivel: true,
+      jaTemBoasVindas: false,
+      lembreteDisponivel: lembrete,
+      intersticial: intersticial,
+    );
+
+    test('ordem: boas-vindas, lembrete, outros jogos, intersticial', () {
+      final p = _perfil(vitorias: 8, sessoes: 3);
+      expect(apos(p), AposVitoria.boasVindas);
+      p.marcaBoasVindas();
+      expect(apos(p), AposVitoria.pedirLembrete);
+      p.marcaPermissaoPedida();
+      expect(apos(p), AposVitoria.maisJogos);
+      p.marcaPromo(DateTime(2026, 12, 5));
+      expect(apos(p), AposVitoria.intersticial);
+      expect(apos(p, intersticial: false), AposVitoria.nada);
+    });
+
+    test('o intersticial só entra se a AdPolicy deixar', () {
+      final p = _perfil();
+      expect(apos(p, intersticial: false), AposVitoria.nada);
+      expect(apos(p), AposVitoria.intersticial);
+    });
+  });
 }

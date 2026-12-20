@@ -197,11 +197,13 @@ class Vendas implements VendasDoJogo {
   }
 
   /// O que mostrar ao sair de uma fase vencida.
-  AposVitoria aposVitoria() => MotorOfertas.aposVitoria(
-    perfil,
-    agora: relogio(),
-    lojaDisponivel: _loja.disponivel,
-    jaTemBoasVindas: _c.possui(Produto.pacoteBoasVindas.id),
-    lembreteDisponivel: lembretes?.podePedir ?? false,
-  );
+  AposVitoria aposVitoria({bool intersticial = false}) =>
+      MotorOfertas.aposVitoria(
+        perfil,
+        agora: relogio(),
+        lojaDisponivel: _loja.disponivel,
+        jaTemBoasVindas: _c.possui(Produto.pacoteBoasVindas.id),
+        lembreteDisponivel: lembretes?.podePedir ?? false,
+        intersticial: intersticial,
+      );
 }

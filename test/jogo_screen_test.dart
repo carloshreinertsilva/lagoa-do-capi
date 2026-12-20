@@ -52,6 +52,9 @@ Widget _cartao({
   VoidCallback? proxima,
   int? pontos,
   List<Falta> faltas = const [],
+  int? barra,
+  bool quase = false,
+  String? chamada,
 }) => MaterialApp(
   home: Scaffold(
     body: Stack(
@@ -69,6 +72,9 @@ Widget _cartao({
           aoPacote: pacote,
           pontos: pontos,
           faltas: faltas,
+          barra: barra,
+          quase: quase,
+          chamada: chamada,
         ),
       ],
     ),
@@ -184,6 +190,41 @@ void main() {
       expect(desafiou, isTrue);
     });
 
+    testWidgets('perto da meta: Quase! e a frase grande, sem repetir a linha', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        _cartao(
+          quase: true,
+          chamada: 'Faltou só 1 filhote!',
+          faltas: const [Falta('Faltou 1 filhote')],
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Quase!'), findsOneWidget);
+      expect(find.text('Faltou só 1 filhote!'), findsOneWidget);
+      expect(find.text('Faltou 1 filhote'), findsNothing);
+    });
+
+    testWidgets('com vitórias seguidas e como continuar, avisa a perda', (
+      t,
+    ) async {
+      await t.pumpWidget(_cartao(barra: 2, video: () {}));
+      await t.pumpAndSettle();
+      expect(
+        find.text('Se desistir, você perde as vitórias seguidas'),
+        findsOneWidget,
+      );
+      expect(find.text('Vitórias seguidas'), findsNothing);
+      // Sem como continuar, não há o que perder ao desistir: sem aviso.
+      await t.pumpWidget(_cartao(barra: 2));
+      await t.pumpAndSettle();
+      expect(
+        find.text('Se desistir, você perde as vitórias seguidas'),
+        findsNothing,
+      );
+    });
+
     testWidgets('a pontuação aparece no total e a derrota diz o que faltou', (
       t,
     ) async {
@@ -193,7 +234,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('1.250'), findsOneWidget);
       expect(find.text('Faltaram 2 filhotes'), findsOneWidget);
-      expect(find.text('Quase!'), findsOneWidget);
+      expect(find.text('Não foi dessa vez!'), findsOneWidget);
       expect(_estrelas(acesa: true), findsNothing);
     });
 

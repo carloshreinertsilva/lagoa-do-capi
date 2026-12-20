@@ -13,7 +13,7 @@ import 'rotas.dart';
 /// (`--dart-define=CAPI_DEMO=true`, rota `#/demo/<cena>`). Nenhum botão do
 /// jogo leva até elas.
 ///
-/// Cenas: `menu`, `mapa`, `derrota`, `vitoria`, `boas-vindas`, `mais-jogos`,
+/// Cenas: `menu`, `mapa`, `derrota`, `derrota-perto`, `vitoria`, `boas-vindas`, `mais-jogos`,
 /// `loja`, `ajustes`.
 class TelaDemonstracao extends StatefulWidget {
   const TelaDemonstracao({super.key, required this.cena});
@@ -40,6 +40,9 @@ class _TelaDemonstracaoState extends State<TelaDemonstracao> {
     final p = d.progresso;
     for (var n = p.liberada; n < _faseAtual; n++) {
       await p.venceu(n, n % 4 == 0 ? 2 : 3);
+      // Quem chegou até aqui já viu as novidades das fases.
+      final nov = novidade(n);
+      if (nov != null) await p.marcaVisto(nov.$1);
     }
     if (!mounted) return;
     setState(() => _dados = d);
@@ -51,16 +54,25 @@ class _TelaDemonstracaoState extends State<TelaDemonstracao> {
     switch (widget.cena) {
       case 'mapa' || 'prefase':
         Rotas.abre(context, Rotas.mapa, d);
-      case 'derrota' || 'vitoria':
+      case 'derrota' || 'derrota-perto' || 'vitoria':
         final venceu = widget.cena == 'vitoria';
+        final perto = widget.cena == 'derrota-perto';
         nav.push(Rotas.rota(Rotas.mapa, d));
         nav.push(
           rotaCapi<void>(
             (_) => JogoScreen(
-              numero: venceu ? 6 : 12,
+              // 5: coletar frutas; 12: limpar o lodo; 6: pontos.
+              numero: venceu ? 6 : (perto ? 5 : 12),
               progresso: d.progresso,
               ganchos: ganchosDoApp(context, d),
               fimDeDemonstracao: venceu,
+              preparaDemonstracao: (f, l) {
+                if (venceu) l.pontos = f.metaPontos ?? 0;
+                final tipo = f.coletarTipo;
+                if (perto && tipo != null) {
+                  l.coletadas[tipo] = f.coletarQtd! - 2;
+                }
+              },
             ),
           ),
         );

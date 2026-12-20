@@ -43,15 +43,25 @@ entregues. Na Play Console, desative-os em vez de apagar.
 As regras ficam em `lib/ofertas/motor_ofertas.dart` (puro e testado em
 `test/ofertas_test.dart`):
 
-- **Derrota** (a partir da fase 5): cartão "Faltou só X!" com o número real do
-  que faltou. O botão de compra é o grande e colorido; a segunda opção é
+- **Derrota** (a partir da fase 5): "Quase!" e "Faltaram só X!" só quando
+  faltou pouco de verdade (uma meta só, até 3 unidades ou até 20% dela,
+  `MotorOfertas.faltouPouco`). Fora disso, "Não foi dessa vez!" e a linha
+  "Faltaram 14 casas de lodo". Com vitórias seguidas acesas, o aviso
+  verdadeiro "Se desistir, você perde as vitórias seguidas" (a barra só zera
+  quando o jogador desiste). O botão de compra é o grande e colorido; a segunda opção é
   "+5 jogadas com vídeo"; "Não, obrigado" fica visível, menor. Uma oferta por
   tentativa. Quem tem usos guardados vê primeiro "Usar +5 jogadas".
 - **Antes de fase difícil**: o mapa marca as fases difíceis com o selo
   "Difícil", e a pré-fase oferece 3 martelos (ou 1 martelo com vídeo) no mesmo
   padrão. Não aparece para quem já tem 3 martelos.
 - **Pacote de boas-vindas**: oferecido uma vez, ao sair da 8ª vitória. Depois
-  fica na loja, sem prazo, até ser comprado.
+  fica na loja, sem prazo, até ser comprado. A âncora riscada é calculada do
+  catálogo (`AncoraBoasVindas`: Kit + 3 × +5 jogadas = R$ 15,60, -69%) e só
+  aparece se a loja cobra os preços da tabela.
+- **Depois de uma vitória, no máximo um aviso**, nesta ordem
+  (`MotorOfertas.aposVitoria`): pacote de boas-vindas, pedido do lembrete,
+  outros jogos do Capi e, por último, o intersticial (se a `AdPolicy`
+  deixar).
 - Nunca duas ofertas seguidas sem uma partida entre elas.
 - A ordem das opções muda com o perfil guardado no aparelho
   (`lib/ofertas/perfil.dart`): quem já comprou vê a compra primeiro; quem só

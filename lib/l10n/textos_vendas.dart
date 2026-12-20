@@ -38,6 +38,17 @@ const textosVendas = <String, Map<String, String>>{
     'en': 'Only {n} {fruta} to go!',
     'es': '¡Solo faltaron {n} {fruta}!',
   },
+  'Não foi dessa vez!': {'en': 'Not this time!', 'es': '¡Esta vez no!'},
+  'Se desistir, você perde as vitórias seguidas': {
+    'en': 'Give up and you lose your win streak',
+    'es': 'Si te rindes, pierdes tus victorias seguidas',
+  },
+  'Melhor valor': {'en': 'Best value', 'es': 'Mejor valor'},
+  'Seu estoque': {'en': 'Your stock', 'es': 'Tu reserva'},
+  'De {antes} por {agora}': {
+    'en': 'Was {antes}, now {agora}',
+    'es': 'Antes {antes}, ahora {agora}',
+  },
   'Continue de onde parou!': {
     'en': 'Pick up where you left off!',
     'es': '¡Sigue donde lo dejaste!',

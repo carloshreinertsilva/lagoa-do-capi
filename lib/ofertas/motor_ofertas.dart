@@ -46,7 +46,7 @@ class Oferta {
 }
 
 /// O que acontece ao sair de uma fase vencida (no máximo uma coisa).
-enum AposVitoria { boasVindas, maisJogos, pedirLembrete, nada }
+enum AposVitoria { boasVindas, maisJogos, pedirLembrete, intersticial, nada }
 
 /// O que está ao alcance agora.
 class Disponivel {
@@ -153,15 +153,26 @@ abstract final class MotorOfertas {
     return Oferta(tipo, pago, video);
   }
 
-  /// O que mostrar ao sair de uma fase vencida.
+  /// Faltou pouco de verdade: até [poucoUnidades] do objetivo ou até 20% do
+  /// total. Só aí a derrota diz "Quase!" e "Faltaram só…".
+  static const poucoUnidades = 3;
+
+  static bool faltouPouco({required int faltou, required int meta}) =>
+      faltou > 0 && (faltou <= poucoUnidades || faltou * 5 <= meta);
+
+  /// O que mostrar ao sair de uma fase vencida. Ordem: pacote de boas-vindas,
+  /// pedido do lembrete, outros jogos do Capi e, por último, o intersticial.
   static AposVitoria aposVitoria(
     PerfilJogador p, {
     required DateTime agora,
     required bool lojaDisponivel,
     required bool jaTemBoasVindas,
     required bool lembreteDisponivel,
+    bool intersticial = false,
   }) {
-    if (p.partidasDesdeOferta <= 0) return AposVitoria.nada;
+    // O intersticial é o último da fila e já passou pela AdPolicy.
+    final resto = intersticial ? AposVitoria.intersticial : AposVitoria.nada;
+    if (p.partidasDesdeOferta <= 0) return resto;
     if (lojaDisponivel &&
         !jaTemBoasVindas &&
         !p.boasVindasOferecida &&
@@ -178,6 +189,6 @@ abstract final class MotorOfertas {
         (ultima == null || agora.difference(ultima) >= intervaloPromo)) {
       return AposVitoria.maisJogos;
     }
-    return AposVitoria.nada;
+    return resto;
   }
 }

@@ -226,4 +226,22 @@ void main() {
       ResultadoCompra.indisponivel,
     );
   });
+
+  test('âncora do pacote de boas-vindas sai dos preços do catálogo', () {
+    // Kit (R$ 9,90) + 3 × +5 jogadas (R$ 1,90) = R$ 15,60.
+    expect(
+      AncoraBoasVindas.centavos,
+      Produto.kitFerramentas.centavos + 3 * Produto.jogadas5.centavos,
+    );
+    expect(AncoraBoasVindas.texto, r'R$ 15,60');
+    expect(AncoraBoasVindas.desconto, 69);
+    expect(AncoraBoasVindas.valeCom((p) => p.precoBase), isTrue);
+    // Com a loja respondendo o mesmo preço (com espaço especial), vale.
+    expect(
+      AncoraBoasVindas.valeCom((p) => p.precoBase.replaceAll(' ', '\u00a0')),
+      isTrue,
+    );
+    // Outra moeda ou outro preço: não mostra conta que não fecha.
+    expect(AncoraBoasVindas.valeCom((p) => r'US$ 0.99'), isFalse);
+  });
 }

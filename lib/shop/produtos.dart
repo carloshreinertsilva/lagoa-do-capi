@@ -169,6 +169,40 @@ const chapeuDoPacoteInicial = 'fundador';
 /// Quanto vem no pacote de boas-vindas.
 const ferramentasBoasVindas = 3, jogadasBoasVindas = 3;
 
+/// Ferramentas de cada tipo no Kit.
+const ferramentasDoKit = 3;
+
+/// Centavos em reais, como na tabela (`R$ 15,60`).
+String reais(int centavos) =>
+    'R\$ ${centavos ~/ 100},${(centavos % 100).toString().padLeft(2, '0')}';
+
+/// Quanto o pacote de boas-vindas custaria comprado avulso, pelos preços do
+/// próprio catálogo: o Kit (as mesmas 3 ferramentas de cada) mais 3 × +5
+/// jogadas. Nada digitado: muda sozinho se um preço mudar.
+abstract final class AncoraBoasVindas {
+  static int get centavos {
+    assert(ferramentasBoasVindas == ferramentasDoKit);
+    return Produto.kitFerramentas.centavos +
+        jogadasBoasVindas * Produto.jogadas5.centavos;
+  }
+
+  /// Desconto em %, arredondado.
+  static int get desconto =>
+      ((1 - Produto.pacoteBoasVindas.centavos / centavos) * 100).round();
+
+  static String get texto => reais(centavos);
+
+  /// Só vale mostrar a âncora se a loja cobra os preços do catálogo (outra
+  /// moeda ou outro preço deixariam a conta falsa).
+  static bool valeCom(String Function(Produto) preco) => [
+    Produto.pacoteBoasVindas,
+    Produto.kitFerramentas,
+    Produto.jogadas5,
+  ].every((p) => _limpa(preco(p)) == _limpa(p.precoBase));
+
+  static String _limpa(String s) => s.replaceAll(RegExp(r'\s'), '');
+}
+
 abstract final class Entrega {
   static const estrelasDoPacoteInicial = 300;
 
@@ -195,7 +229,7 @@ abstract final class Entrega {
             await c.somaContinuacoes(5);
           case Produto.kitFerramentas:
             for (final f in FerramentaLoja.values) {
-              await c.somaFerramenta(f, 3);
+              await c.somaFerramenta(f, ferramentasDoKit);
             }
           case Produto.passeCapi:
             await c.ativaPassePremium(
