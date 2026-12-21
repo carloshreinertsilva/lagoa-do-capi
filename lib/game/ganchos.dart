@@ -1,5 +1,6 @@
 import '../analise/analise.dart';
 import '../ofertas/motor_ofertas.dart';
+import '../retencao/retencao.dart' show FimDePartida;
 
 /// Pontos de ligação do jogo com anúncios, loja e registro. Com todos nulos,
 /// o jogo funciona e o cartão de derrota só oferece "Tentar de novo".
@@ -12,6 +13,7 @@ class Ganchos {
     this.aoSairDaFase,
     this.desafiarAmigo,
     this.vendas,
+    this.aoFimDaPartida,
   });
 
   static const jogadasPorVideo = 5, jogadasPorPacote = 5;
@@ -36,6 +38,15 @@ class Ganchos {
   /// ofertas do [MotorOfertas] no lugar de [videoContinuar] e
   /// [comprarContinuar].
   final VendasDoJogo? vendas;
+
+  /// Fim de uma partida da campanha (vitória ou jogadas acabaram), com as
+  /// frutas de cada cor que saíram desde o último fim desta tentativa. Conta
+  /// a sequência de dias e a Colheita da semana; devolve o aviso discreto.
+  final Future<FimDePartida?> Function({
+    required bool venceu,
+    required List<int> frutas,
+  })?
+  aoFimDaPartida;
 }
 
 /// Resultado de uma opção de oferta.

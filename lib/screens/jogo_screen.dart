@@ -14,6 +14,8 @@ import '../game/lagoa_game.dart';
 import '../l10n/idioma.dart';
 import '../ofertas/motor_ofertas.dart';
 import '../recursos.dart';
+import '../retencao/faixa_mapa.dart' show AvisoFimDePartida;
+import '../retencao/retencao.dart' show FimDePartida, FrutasDaTentativa;
 import '../services/progresso.dart';
 import '../services/sons.dart';
 import '../ui/kit.dart';
@@ -245,6 +247,10 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   Oferta? _oferta;
   bool _ofertou = false;
 
+  /// Sequência de dias e Colheita da semana (`lib/retencao/`).
+  final _frutasDaTentativa = FrutasDaTentativa();
+  FimDePartida? _avisoRetencao;
+
   Progresso get _p => widget.progresso;
 
   /// Ofertas e registro, só na campanha.
@@ -360,6 +366,8 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     _toques.clear();
     _oferta = null;
     _ofertou = false;
+    _frutasDaTentativa.recomeca();
+    _avisoRetencao = null;
     _fase = _monta();
     final v = _v;
     if (v != null) {
@@ -655,6 +663,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       _premio = primeiraVez ? Fases.premio(widget.numero) : null;
       if (_premio != null) _p.somaFerramenta(_premio!);
     }
+    _contaRetencao(venceu);
     final v = _v;
     if (v != null) {
       v.terminaFase(
@@ -685,6 +694,19 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
         _jogo.lagoa.resgatados,
       );
     }
+  }
+
+  /// Conta a sequência e a Colheita da semana (só na campanha) e mostra o
+  /// aviso discreto, sem esperar por ele.
+  void _contaRetencao(bool venceu) {
+    final conta = _emModo ? null : widget.ganchos.aoFimDaPartida;
+    if (conta == null) return;
+    final frutas = _frutasDaTentativa.novas(_jogo.lagoa.coletadas);
+    conta(venceu: venceu, frutas: frutas).then((r) {
+      if (mounted && r != null && !r.vazio) {
+        setState(() => _avisoRetencao = r);
+      }
+    }, onError: (Object e) => debugPrint('Retenção: $e'));
   }
 
   /// Antes do cartão de fim, as fichas reagem: na derrota as metas que
@@ -1207,6 +1229,8 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
                           _cartaoVisivel &&
                           widget.aoTerminar == null)
                         _cartaoFim(),
+                      if (_avisoRetencao case final r?)
+                        AvisoFimDePartida(key: ObjectKey(r), fim: r),
                       if (_confirmaSair) _cartaoSair(),
                     ],
                   );

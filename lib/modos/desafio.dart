@@ -4,6 +4,8 @@ import '../core/fases.dart';
 import '../core/missoes.dart' show indiceDia;
 import '../core/rng.dart';
 import '../l10n/idioma.dart';
+import '../retencao/retencao.dart' show DiaFechado;
+import '../retencao/visual.dart' show mostraDiaFechado;
 import '../screens/jogo_screen.dart';
 import '../screens/rotas.dart';
 import '../services/progresso.dart';
@@ -60,6 +62,7 @@ class _DesafioScreenState extends State<DesafioScreen> {
     await _p.registraDesafio(dia, 0);
     if (!mounted) return;
     final nav = Navigator.of(context);
+    Future<DiaFechado?>? diaFechado;
     await nav.push(
       MaterialPageRoute<void>(
         builder: (_) => JogoScreen(
@@ -74,11 +77,15 @@ class _DesafioScreenState extends State<DesafioScreen> {
           aoPontos: (p) => _p.registraDesafio(dia, p),
           aoTerminar: (_, p, _) {
             _p.registraDesafio(dia, p);
+            // O Desafio do dia conta para a sequência de dias (só ela).
+            diaFechado = widget.dados.retencao?.venceu();
             nav.pop();
           },
         ),
       ),
     );
+    final fechado = await diaFechado;
+    if (mounted && fechado != null) await mostraDiaFechado(context, fechado);
     if (mounted) setState(() {});
   }
 

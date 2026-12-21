@@ -84,6 +84,34 @@ abstract class Analise {
 
   void qualidadeGrafica(String nivel, {required String motivo}) =>
       registra(Eventos.qualidadeGrafica, {'nivel': nivel, 'motivo': motivo});
+
+  /// Fechou o dia [dia] da sequência e ganhou [premio] ("pa1", "nada").
+  void sequenciaDia({required int dia, required String premio}) =>
+      registra(Eventos.sequenciaDia, {'dia': dia, 'premio': premio});
+
+  /// Faltou um dia: a sequência de [dias] voltou a zero.
+  void sequenciaPerdida({required int dias}) =>
+      registra(Eventos.sequenciaPerdida, {'dias': dias});
+
+  /// O cesto da semana alcançou o [degrau] (1 a 3) com [frutas].
+  void colheitaDegrau({required int degrau, required int frutas}) =>
+      registra(Eventos.colheitaDegrau, {'degrau': degrau, 'frutas': frutas});
+
+  /// Prêmio do [degrau] entregue: pelo botão ou, com [automatico], na
+  /// virada da semana.
+  void colheitaResgate({
+    required int degrau,
+    required String premio,
+    required bool automatico,
+  }) => registra(Eventos.colheitaResgate, {
+    'degrau': degrau,
+    'premio': premio,
+    'automatico': automatico ? 1 : 0,
+  });
+
+  /// A semana fechou com [frutas] no cesto e [degraus] alcançados.
+  void colheitaFim({required int frutas, required int degraus}) =>
+      registra(Eventos.colheitaFim, {'frutas': frutas, 'degraus': degraus});
 }
 
 /// Nomes dos eventos.
@@ -103,6 +131,11 @@ abstract final class Eventos {
   static const promoClicada = 'promo_clicada';
   static const quadrosLentos = 'quadros_lentos';
   static const qualidadeGrafica = 'qualidade_grafica';
+  static const sequenciaDia = 'sequencia_dia';
+  static const sequenciaPerdida = 'sequencia_perdida';
+  static const colheitaDegrau = 'colheita_degrau';
+  static const colheitaResgate = 'colheita_resgate';
+  static const colheitaFim = 'colheita_fim';
 
   static const todos = [
     aberturaApp,
@@ -120,6 +153,11 @@ abstract final class Eventos {
     promoClicada,
     quadrosLentos,
     qualidadeGrafica,
+    sequenciaDia,
+    sequenciaPerdida,
+    colheitaDegrau,
+    colheitaResgate,
+    colheitaFim,
   ];
 }
 

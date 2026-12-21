@@ -14,6 +14,7 @@ class Lembretes {
     required this.perfil,
     required this.analise,
     this.relogio = DateTime.now,
+    this.sequenciaNoDia,
   });
 
   final Notificacoes notificacoes;
@@ -21,6 +22,25 @@ class Lembretes {
   final PerfilJogador perfil;
   final Analise analise;
   final DateTime Function() relogio;
+
+  /// Dias seguidos que esperam o jogador em uma data (0 se nenhum). Com
+  /// sequência esperando, o lembrete daquele dia fala dela.
+  final int Function(DateTime dia)? sequenciaNoDia;
+
+  /// Texto e chave (para as estatísticas) do lembrete de [quando].
+  (String, String) _mensagem(DateTime quando, int i) {
+    final n = sequenciaNoDia?.call(quando) ?? 0;
+    if (n > 0) {
+      return (
+        n == 1
+            ? tr('Sua sequência de 1 dia está esperando, Capi!')
+            : tr('Sua sequência de {n} dias está esperando, Capi!', {'n': n}),
+        'lembrete_sequencia_$i',
+      );
+    }
+    final m = Lembrete.mensagemDo(quando);
+    return (tr(m), 'lembrete_${Lembrete.mensagens.indexOf(m)}_$i');
+  }
 
   /// Dá para pedir a permissão (aparelho com notificações e interruptor
   /// ligado).
@@ -45,12 +65,8 @@ class Lembretes {
         agora,
         horaPreferida: perfil.horaPreferida,
       ).indexed)
-        (
-          quando: quando,
-          texto: tr(Lembrete.mensagemDo(quando)),
-          chave:
-              'lembrete_${Lembrete.mensagens.indexOf(Lembrete.mensagemDo(quando))}_$i',
-        ),
+        if (_mensagem(quando, i) case (final texto, final chave))
+          (quando: quando, texto: texto, chave: chave),
     ]);
   }
 
