@@ -43,7 +43,7 @@ Referência atual do robô (40 partidas por fase):
 |---|---|---|
 | Fases normais | 76% (de 55% a 100%) | 76% (de 53% a 100%) |
 | Fases difíceis | 51% (de 40% a 70%) | 51% (de 40% a 70%) |
-| Fases de alívio | 91% (de 80% a 100%) | 90% (de 63% a 100%) |
+| Fases de alívio | 91% (de 80% a 100%) | 92% (de 78% a 100%) |
 | Banco de sementes, ajuda 1 (2 derrotas seguidas) | 81% | 82% |
 | Banco de sementes, ajuda 2 (4 derrotas seguidas) | 88% | 88% |
 
