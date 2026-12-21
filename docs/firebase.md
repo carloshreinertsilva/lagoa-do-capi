@@ -58,6 +58,21 @@ O AdMob (apps "CapiMatch!" Android e iOS) está ligado a este projeto desde
 
 1. Atualizar a política de privacidade (`capimatch.vercel.app/privacidade/`)
    para citar o Firebase Analytics e o lembrete diário.
-2. Atualizar o formulário de Segurança de dados da Play Console (coleta de
-   interações no app, diagnóstico e compras, para análise; o jogador pode
-   desligar).
+2. Preencher o formulário de Segurança dos dados da Play Console, antes da
+   produção (em 21/12/2026 ainda estava em branco; o teste interno não exige).
+   Respostas, seguindo o guia do AdMob e o que o jogo envia ao Firebase:
+   - Coleta ou compartilha dados: **sim**. Criptografados em trânsito: sim.
+     Pedido de exclusão: o jogador apaga no jogo (Ajustes → Apagar dados) e
+     a política explica.
+   - **Local aproximado** (AdMob): coletado e compartilhado; publicidade,
+     prevenção de fraudes. Obrigatório.
+   - **Interações com o app** (Firebase e AdMob): coletado e compartilhado;
+     análise, publicidade. Opcional no Firebase (pode desligar).
+   - **Histórico de compras** (Firebase): coletado; análise. Opcional.
+   - **Registros de falhas e diagnóstico** (AdMob, desempenho gráfico):
+     coletado; análise, funcionalidade do app.
+   - **IDs do dispositivo ou outros** (ID de publicidade, ID de instalação do
+     Firebase): coletado e compartilhado; publicidade, análise, prevenção de
+     fraudes.
+   - Nenhum dado é processado só de forma efêmera; nada de nome, e-mail,
+     contatos, fotos ou localização precisa.
