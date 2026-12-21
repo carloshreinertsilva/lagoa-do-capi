@@ -9,6 +9,7 @@ import '../lembretes/lembretes.dart';
 import '../lembretes/notificacoes.dart';
 import '../modos/desafio.dart';
 import '../modos/duelo.dart';
+import '../retencao/retencao.dart';
 import '../services/ajustes.dart';
 import '../services/colecao.dart';
 import '../services/musica.dart';
@@ -35,6 +36,7 @@ class DadosApp {
     this.convites,
     this.vendas,
     this.lembretes,
+    this.retencao,
     Analise? analise,
   }) : analise = analise ?? const SemAnalise();
 
@@ -50,6 +52,9 @@ class DadosApp {
 
   /// Registro de comportamento (Firebase quando configurado).
   final Analise analise;
+
+  /// Sequência de dias e Colheita da semana. Null nos testes que não usam.
+  final Retencao? retencao;
 
   /// Anúncios, loja e carteira. [carrega] sempre preenche; só testes deixam
   /// nulo.
@@ -76,12 +81,21 @@ class DadosApp {
           .then((a) => analise.liga(a ?? const SemAnalise())),
     );
     final vendas = Vendas.carrega(prefs, analise: analise, dinheiro: dinheiro);
+    final retencao = Retencao(
+      prefs,
+      carteira: dinheiro.carteira,
+      analise: analise,
+    );
     final lembretes = Lembretes(
       notificacoes: Notificacoes.daPlataforma(),
       ajustes: ajustes,
       perfil: vendas.perfil,
       analise: analise,
+      sequenciaNoDia: retencao.sequenciaEsperando,
     );
+    // O lembrete de amanhã fala da sequência que acabou de crescer.
+    retencao.aoFecharDia = () =>
+        unawaited(lembretes.reagenda().catchError((Object _) {}));
     vendas.lembretes = lembretes;
     _Sessoes(vendas, lembretes).comeca();
     unawaited(lembretes.inicia().catchError((Object _) {}));
@@ -94,6 +108,7 @@ class DadosApp {
       convites: convitesDoAparelho,
       vendas: vendas,
       lembretes: lembretes,
+      retencao: retencao,
       analise: analise,
     );
   }

@@ -9,6 +9,7 @@ import '../core/missoes.dart';
 import '../l10n/idioma.dart';
 import '../ofertas/motor_ofertas.dart';
 import '../recursos.dart';
+import '../retencao/faixa_mapa.dart';
 import '../services/progresso.dart';
 import '../services/sons.dart';
 import '../ui/ambiente.dart';
@@ -310,6 +311,8 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
                         builder: (context, _) => Column(
                           children: [
                             _cabecalho(),
+                            if (widget.dados.retencao case final r?)
+                              FaixaRetencao(retencao: r),
                             if (Recursos.missoes && _p.missoesLiberadas)
                               _fichaMissoes(),
                             Expanded(child: _trilha()),

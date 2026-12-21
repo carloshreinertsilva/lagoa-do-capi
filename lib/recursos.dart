@@ -24,4 +24,7 @@ abstract final class Recursos {
 
   /// "Desafiar um amigo" na vitória a partir desta fase.
   static const faseDuelo = 4;
+
+  /// A Colheita da semana (`lib/retencao/`) começa com esta fase liberada.
+  static const faseColheita = 15;
 }
