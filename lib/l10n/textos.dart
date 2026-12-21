@@ -93,10 +93,10 @@ abstract final class Textos {
           'en': 'Match 4 for a Hammer, an L or T for a Shovel, and 5 in a row for a Whirlpool. Swap them to fire!',
           'es': 'Junta 4 para el Martillo, en L o T para la Pala y 5 en línea para el Remolino. ¡Cámbialos para dispararlos!',
         },
-    'A partir de agora você tem 3 missões por dia. Complete todas para manter sua sequência de dias!':
+    'Vença pelo menos uma fase por dia para manter seus dias seguidos e ganhar ferramentas!':
         {
-          'en': 'From now on you have 3 missions a day. Complete them all to keep your daily streak!',
-          'es': 'A partir de ahora tienes 3 misiones al día. ¡Complétalas todas para mantener tu racha de días!',
+          'en': 'Win at least one level a day to keep your streak going and earn tools!',
+          'es': '¡Gana al menos un nivel al día para mantener tu racha y ganar herramientas!',
         },
     'Missões de hoje': {'en': "Today's missions", 'es': 'Misiones de hoy'},
     'Missões de hoje: {a} de 3. Sequência: {n}': {

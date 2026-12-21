@@ -229,7 +229,15 @@ abstract final class Fases {
       _Tipo.coletaFilhotes,
       if (n >= faseAguape) ...[_Tipo.aguape, _Tipo.aguape, _Tipo.aguapeTroncos],
     ];
-    return lista[s.ate(lista.length)];
+    final tipo = lista[s.ate(lista.length)];
+    // Alívio é alívio: as metas duplas batiam no teto de jogadas e o robô
+    // vencia só 63% (fases 192 e 240). Nelas fica só a meta simples.
+    if (_dificuldade(n) != Dificuldade.alivio) return tipo;
+    return switch (tipo) {
+      _Tipo.lodoFilhotes => _Tipo.filhotes,
+      _Tipo.coletaFilhotes => _Tipo.coleta,
+      _ => tipo,
+    };
   }
 
   /// Formas dos troncos. Cada bloco de 10 fases sorteia entre duas formas

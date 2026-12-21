@@ -83,8 +83,8 @@ String objetivo(Fase f) {
     'Juntar 4 cria o Martelo, em L ou T cria a Pá e 5 em linha cria o Redemoinho. Troque-os para disparar!',
   ),
   4 => (
-    'missoes',
-    'A partir de agora você tem 3 missões por dia. Complete todas para manter sua sequência de dias!',
+    'sequencia',
+    'Vença pelo menos uma fase por dia para manter seus dias seguidos e ganhar ferramentas!',
   ),
   5 => (
     'coleta',
