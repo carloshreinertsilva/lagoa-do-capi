@@ -14,9 +14,9 @@ if (file("google-services.json").exists()) {
 }
 
 // ID do app no AdMob (único lugar no Android; no iOS fica em
-// ios/Runner/Info.plist). Por enquanto é o ID de TESTE do Google: troque pelo
-// ID real antes da produção (docs/lojas.md).
-val admobAppId = "ca-app-pub-3940256099942544~3347511713"
+// ios/Runner/Info.plist). App "CapiMatch!" do AdMob, criado em 21/12/2026. Em
+// depuração os blocos continuam os de teste (lib/ads/ad_config.dart).
+val admobAppId = "ca-app-pub-2477171262502738~7624632000"
 
 // A chave de envio da Google Play fica fora do repositório: em
 // android/key.properties (no computador) ou em variáveis de ambiente (no CI,

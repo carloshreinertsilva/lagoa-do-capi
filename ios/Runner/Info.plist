@@ -28,7 +28,7 @@
 	     Por enquanto é o ID de TESTE do Google: troque pelo ID real antes da
 	     produção (docs/lojas.md). Sem ATT: anúncios não personalizados. -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-2477171262502738~3605495948</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

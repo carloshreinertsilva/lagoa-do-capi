@@ -49,8 +49,10 @@ O número do build é o número da execução do workflow, e a versão vem do
 
 | O que | Onde |
 |---|---|
-| ID de app do AdMob no Android (hoje de teste) | `admobAppId` em `android/app/build.gradle.kts` |
-| ID de app do AdMob no iOS (hoje de teste) | `GADApplicationIdentifier` em `ios/Runner/Info.plist` |
+| ID de app do AdMob no Android (real desde 21/12/2026) | `admobAppId` em `android/app/build.gradle.kts` |
+| ID de app do AdMob no iOS (real desde 21/12/2026) | `GADApplicationIdentifier` em `ios/Runner/Info.plist` |
+| Blocos de vídeo e intersticial (reais) | `lib/ads/ad_config.dart` |
+| app-ads.txt e loja no AdMob (Adicionar loja) | Depois de publicar nas lojas |
 | Política de privacidade | `https://<domínio>/privacidade` |
 | Exclusão de dados | `https://<domínio>/privacidade#excluir-dados` |
 

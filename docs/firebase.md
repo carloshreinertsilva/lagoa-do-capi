@@ -43,13 +43,21 @@ estrelas), `desistiu`, `tentou_de_novo`, `oferta_exibida`, `oferta_aceita`,
   `AndroidManifest.xml`.
 - Nenhum nome, e-mail ou identificador pessoal é enviado pelo jogo.
 
-## Ainda falta (tarefas do Carlos, com o OK dele)
+## iPhone
 
-1. Registrar o app iOS no projeto e guardar o `GoogleService-Info.plist` em
-   `D:\Claude\_chaves\capimatch\` (também fica fora do git).
-2. Vincular o AdMob ao Firebase.
-3. Atualizar a política de privacidade (`capimatch.vercel.app/privacidade/`)
+O app iOS "CapiMatch iOS" (`com.capimatch.app`) foi registrado em 21/12/2026.
+O `GoogleService-Info.plist` fica em `D:\Claude\_chaves\capimatch\`, fora do
+git. O envio ao TestFlight não usa o plist: passa a chave, o ID do app e o
+sender por `--dart-define`, a partir dos secrets `FIREBASE_IOS_API_KEY`,
+`FIREBASE_IOS_APP_ID` e `FIREBASE_SENDER_ID`.
+
+O AdMob (apps "CapiMatch!" Android e iOS) está ligado a este projeto desde
+21/12/2026.
+
+## Ainda falta
+
+1. Atualizar a política de privacidade (`capimatch.vercel.app/privacidade/`)
    para citar o Firebase Analytics e o lembrete diário.
-4. Atualizar o formulário de Segurança de dados da Play Console (coleta de
+2. Atualizar o formulário de Segurança de dados da Play Console (coleta de
    interações no app, diagnóstico e compras, para análise; o jogador pode
    desligar).

@@ -18,7 +18,8 @@ class AnaliseFirebase extends Analise {
   static Future<Analise?> tenta({required bool ligada}) async {
     if (kIsWeb) return null;
     try {
-      await Firebase.initializeApp().timeout(const Duration(seconds: 4));
+      await Firebase.initializeApp(options: _opcoesIos())
+          .timeout(const Duration(seconds: 4));
       final fa = FirebaseAnalytics.instance;
       unawaited(fa.setAnalyticsCollectionEnabled(ligada).catchError((_) {}));
       // Nada de personalização de anúncios (como no AdMob).
@@ -32,6 +33,24 @@ class AnaliseFirebase extends Analise {
       debugPrint('Firebase indisponível: $e');
       return null;
     }
+  }
+
+  /// No iPhone, o `GoogleService-Info.plist` não entra no projeto do Xcode: o
+  /// envio ao TestFlight passa os valores por `--dart-define` (secrets
+  /// `FIREBASE_IOS_*`). Sem eles, vale o plist, se houver.
+  static FirebaseOptions? _opcoesIos() {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return null;
+    const apiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
+    const appId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+    if (apiKey.isEmpty || appId.isEmpty) return null;
+    return const FirebaseOptions(
+      apiKey: apiKey,
+      appId: appId,
+      messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+      projectId: 'capimatch-b7dc2',
+      storageBucket: 'capimatch-b7dc2.firebasestorage.app',
+      iosBundleId: 'com.capimatch.app',
+    );
   }
 
   @override
