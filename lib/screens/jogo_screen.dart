@@ -53,6 +53,16 @@ String objetivo(Fase f) {
   if (f.metaFilhotes != null) {
     return tr('Leve {n} filhotes até a superfície', {'n': f.metaFilhotes!});
   }
+  if (f.quebrarTroncos && f.limparAguape) {
+    return tr('Quebre os troncos e limpe o aguapé');
+  }
+  if (f.quebrarTroncos && f.metaFilhotes != null) {
+    return tr('Quebre os troncos e leve {n} filhotes até a superfície', {
+      'n': f.metaFilhotes!,
+    });
+  }
+  if (f.quebrarTroncos) return tr('Quebre todos os troncos');
+  if (f.limparAguape) return tr('Limpe todo o aguapé');
   if (f.limparLodo) return tr('Limpe todo o lodo');
   if (f.coletarTipo != null) {
     return tr('Colete {n} {fruta}', {
@@ -98,6 +108,18 @@ String objetivo(Fase f) {
   31 => (
     'coleta2',
     'Agora é preciso coletar frutas e resgatar filhotes na mesma fase.',
+  ),
+  Fases.faseTroncos => (
+    'troncos',
+    'Troncos na lagoa! Eles não saem do lugar. Junte frutas ao lado de um tronco para quebrá-lo.',
+  ),
+  Fases.faseTroncos2 => (
+    'troncos2',
+    'Troncos grossos levam dois golpes: o primeiro só racha a madeira.',
+  ),
+  Fases.faseAguape => (
+    'aguape',
+    'Cuidado com o aguapé: se você não quebrar nenhum numa jogada, ele cresce sobre uma fruta vizinha!',
   ),
   _ => null,
 };
@@ -442,11 +464,14 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     ),
     TipoVoo.filhote => Image.asset(_imgFilhote, excludeFromSemantics: true),
     TipoVoo.lodo => const IconeLodo(tamanho: 30),
+    TipoVoo.tronco => const IconeTronco(tamanho: 30),
+    TipoVoo.aguape => const IconeAguape(tamanho: 30),
     TipoVoo.pontos => const EstrelaCapi(tamanho: 26),
   };
 
   static Color _brilhoVoo(TipoVoo t) => switch (t) {
-    TipoVoo.lodo => const Color(0xFFB6F07A),
+    TipoVoo.lodo || TipoVoo.aguape => const Color(0xFFB6F07A),
+    TipoVoo.tronco => const Color(0xFFF6D49A),
     TipoVoo.filhote => const Color(0xFF9BE7FF),
     _ => Cores.ouro,
   };
@@ -1422,6 +1447,8 @@ int quantoFaltou(Fase f, Lagoa l) {
   final mf = f.metaFilhotes;
   if (mf != null && l.resgatados < mf) return mf - l.resgatados;
   if (f.limparLodo && l.lodoRestante > 0) return l.lodoRestante;
+  if (f.quebrarTroncos && l.troncosRestantes > 0) return l.troncosRestantes;
+  if (f.limparAguape && l.aguapeRestante > 0) return l.aguapeRestante;
   final tipo = f.coletarTipo;
   if (tipo != null) {
     final n = f.coletarQtd! - l.coletadas[tipo];
@@ -1441,6 +1468,15 @@ List<({int faltou, int meta})> metasQueFaltaram(Fase f, Lagoa l) {
   }
   if (f.limparLodo && l.lodoRestante > 0) {
     out.add((faltou: l.lodoRestante, meta: f.config.lodo.length));
+  }
+  if (f.quebrarTroncos && l.troncosRestantes > 0) {
+    out.add((faltou: l.troncosRestantes, meta: f.config.troncos.length));
+  }
+  if (f.limparAguape && l.aguapeRestante > 0) {
+    out.add((
+      faltou: l.aguapeRestante,
+      meta: max(f.config.aguape.length, l.aguapeRestante),
+    ));
   }
   final tipo = f.coletarTipo;
   if (tipo != null) {
@@ -1481,6 +1517,22 @@ String chamadaDaDerrota(Fase f, Lagoa l) {
       n == 1
           ? tr('Faltou só 1 casa de lodo!')
           : tr('Faltaram só {n} casas de lodo!', {'n': n}),
+    );
+  }
+  if (f.quebrarTroncos && l.troncosRestantes > 0) {
+    final n = l.troncosRestantes;
+    faltas.add(
+      n == 1
+          ? tr('Faltou só 1 tronco!')
+          : tr('Faltaram só {n} troncos!', {'n': n}),
+    );
+  }
+  if (f.limparAguape && l.aguapeRestante > 0) {
+    final n = l.aguapeRestante;
+    faltas.add(
+      n == 1
+          ? tr('Faltou só 1 aguapé!')
+          : tr('Faltaram só {n} aguapés!', {'n': n}),
     );
   }
   final tipo = f.coletarTipo;
@@ -1530,6 +1582,24 @@ List<Falta> faltasDaFase(Fase f, Lagoa l) {
             ? tr('Faltou 1 casa de lodo')
             : tr('Faltaram {n} casas de lodo', {'n': n}),
         icone: const IconeLodo(tamanho: 28),
+      ),
+    );
+  }
+  if (f.quebrarTroncos && l.troncosRestantes > 0) {
+    final n = l.troncosRestantes;
+    out.add(
+      Falta(
+        n == 1 ? tr('Faltou 1 tronco') : tr('Faltaram {n} troncos', {'n': n}),
+        icone: const IconeTronco(tamanho: 30),
+      ),
+    );
+  }
+  if (f.limparAguape && l.aguapeRestante > 0) {
+    final n = l.aguapeRestante;
+    out.add(
+      Falta(
+        n == 1 ? tr('Faltou 1 aguapé') : tr('Faltaram {n} aguapés', {'n': n}),
+        icone: const IconeAguape(tamanho: 30),
       ),
     );
   }

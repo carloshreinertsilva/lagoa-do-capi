@@ -14,7 +14,7 @@ import 'rotas.dart';
 /// jogo leva até elas.
 ///
 /// Cenas: `menu`, `mapa`, `derrota`, `derrota-perto`, `vitoria`, `boas-vindas`, `mais-jogos`,
-/// `loja`, `ajustes`.
+/// `loja`, `ajustes` e `fase-<n>` (abre a fase n).
 class TelaDemonstracao extends StatefulWidget {
   const TelaDemonstracao({super.key, required this.cena});
   final String cena;
@@ -85,6 +85,19 @@ class _TelaDemonstracaoState extends State<TelaDemonstracao> {
         Rotas.abre(context, Rotas.loja, d);
       case 'ajustes':
         Rotas.abre(context, Rotas.ajustes, d);
+      case final c when c.startsWith('fase-'):
+        // `fase-151`: abre a fase direto (conferir troncos e aguapé).
+        final n = int.tryParse(c.substring(5)) ?? _faseAtual;
+        nav.push(Rotas.rota(Rotas.mapa, d));
+        nav.push(
+          rotaCapi<void>(
+            (_) => JogoScreen(
+              numero: n,
+              progresso: d.progresso,
+              ganchos: ganchosDoApp(context, d),
+            ),
+          ),
+        );
     }
   }
 

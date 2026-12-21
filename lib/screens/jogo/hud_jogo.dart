@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/fases.dart';
 import '../../core/lagoa.dart';
 import '../../game/cartao_fim.dart';
+import '../../game/pintura_bloqueios.dart';
 import '../../game/lagoa_game.dart' show TipoVoo;
 import '../../l10n/idioma.dart';
 import '../../ui/kit.dart';
@@ -183,7 +184,7 @@ class SeloOk extends StatelessWidget {
 // Metas da fase
 // ---------------------------------------------------------------------------
 
-enum TipoMeta { filhotes, coleta, lodo }
+enum TipoMeta { filhotes, coleta, lodo, troncos, aguape }
 
 /// Uma meta (que não seja de pontos) com o estado atual.
 class MetaFase {
@@ -211,6 +212,8 @@ class MetaFase {
     TipoMeta.filhotes => TipoVoo.filhote,
     TipoMeta.coleta => TipoVoo.fruta,
     TipoMeta.lodo => TipoVoo.lodo,
+    TipoMeta.troncos => TipoVoo.tronco,
+    TipoMeta.aguape => TipoVoo.aguape,
   };
 
   Widget icone(double tam) => switch (tipo) {
@@ -227,6 +230,8 @@ class MetaFase {
       excludeFromSemantics: true,
     ),
     TipoMeta.lodo => IconeLodo(tamanho: tam),
+    TipoMeta.troncos => IconeTronco(tamanho: tam),
+    TipoMeta.aguape => IconeAguape(tamanho: tam),
   };
 }
 
@@ -283,6 +288,33 @@ List<MetaFase> metasDaFase(
         valor: '$r',
         total: f.config.lodo.length,
         rotulo: tr('Lodo restante: {n}', {'n': r}),
+        feita: r == 0,
+      );
+    }(),
+  if (f.quebrarTroncos)
+    () {
+      final total = f.config.troncos.length;
+      final r = min(
+        total,
+        (l?.troncosRestantes ?? total) + (atras[TipoVoo.tronco] ?? 0),
+      );
+      return MetaFase(
+        tipo: TipoMeta.troncos,
+        valor: '$r',
+        total: total,
+        rotulo: tr('Troncos restantes: {n}', {'n': r}),
+        feita: r == 0,
+      );
+    }(),
+  if (f.limparAguape)
+    () {
+      final total = f.config.aguape.length;
+      final r = (l?.aguapeRestante ?? total) + (atras[TipoVoo.aguape] ?? 0);
+      return MetaFase(
+        tipo: TipoMeta.aguape,
+        valor: '$r',
+        total: total,
+        rotulo: tr('Aguapé restante: {n}', {'n': r}),
         feita: r == 0,
       );
     }(),
@@ -790,9 +822,12 @@ class FichaMeta extends StatelessWidget {
                 children: [
                   BrilhoChegada(
                     valor: toque,
-                    cor: meta.tipo == TipoMeta.lodo
-                        ? const Color(0xFFB6F07A)
-                        : Cores.ouro,
+                    cor: switch (meta.tipo) {
+                      TipoMeta.lodo ||
+                      TipoMeta.aguape => const Color(0xFFB6F07A),
+                      TipoMeta.troncos => const Color(0xFFF6D49A),
+                      _ => Cores.ouro,
+                    },
                     child: Quique(
                       valor: (meta.valor, toque),
                       escala: 0.3,
@@ -1089,6 +1124,57 @@ class _LodoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LodoPainter old) => false;
+}
+
+/// Ícone de tronco (o mesmo desenho do tabuleiro).
+class IconeTronco extends StatelessWidget {
+  const IconeTronco({super.key, this.tamanho = 28, this.rachado = false});
+  final double tamanho;
+  final bool rachado;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: tamanho,
+    height: tamanho,
+    child: CustomPaint(
+      painter: _BloqueioPainter(tronco: true, rachado: rachado),
+    ),
+  );
+}
+
+/// Ícone de aguapé (o mesmo desenho do tabuleiro).
+class IconeAguape extends StatelessWidget {
+  const IconeAguape({super.key, this.tamanho = 28});
+  final double tamanho;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: tamanho,
+    height: tamanho,
+    child: const CustomPaint(painter: _BloqueioPainter(tronco: false)),
+  );
+}
+
+class _BloqueioPainter extends CustomPainter {
+  const _BloqueioPainter({required this.tronco, this.rachado = false});
+  final bool tronco, rachado;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    canvas
+      ..save()
+      ..translate(s.width / 2, s.height / 2 - s.height * 0.04);
+    if (tronco) {
+      PinturaBloqueios.pintaTronco(canvas, s.width * 1.12, rachado: rachado);
+    } else {
+      PinturaBloqueios.pintaAguape(canvas, s.width * 1.1);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BloqueioPainter old) =>
+      old.tronco != tronco || old.rachado != rachado;
 }
 
 /// Um ícone de meta do cartão de abertura que sai voando para o placar.

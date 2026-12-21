@@ -9,6 +9,7 @@ Troca? melhorJogada(Lagoa l, SorteioSeed s, int top, {Fase? fase}) {
   for (final t in l.trocasValidas()) {
     final c = l.copia();
     final antes = _subida(c), lodo = c.lodoRestante, salvos = c.resgatados;
+    final troncos = c.camadasTronco, aguape = c.aguapeRestante;
     final coleta = fase?.coletarTipo;
     final col = coleta == null ? 0 : c.coletadas[coleta];
     final res = c.troca(t.a, t.b, checaTravada: false)!;
@@ -17,6 +18,8 @@ Troca? melhorJogada(Lagoa l, SorteioSeed s, int top, {Fase? fase}) {
       nota += (c.resgatados - salvos) * 400;
       if (fase.metaFilhotes != null) nota += (antes - _subida(c)) * 60;
       if (fase.limparLodo) nota += (lodo - c.lodoRestante) * 50;
+      if (fase.quebrarTroncos) nota += (troncos - c.camadasTronco) * 50;
+      if (fase.limparAguape) nota += (aguape - c.aguapeRestante) * 70;
       if (coleta != null) nota += (c.coletadas[coleta] - col) * 40;
     }
     notas.add((nota, t));

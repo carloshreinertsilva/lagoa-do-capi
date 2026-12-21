@@ -132,4 +132,69 @@ const textosJogo = <String, Map<String, String>>{
   'jabuticaba': {'en': 'jabuticaba', 'es': 'jabuticaba'},
   'limão': {'en': 'lime', 'es': 'lima'},
   'coco': {'en': 'coconut', 'es': 'coco'},
+  'Cresceu!': {'en': 'It grew!', 'es': '¡Creció!'},
+  'Troncos restantes: {n}': {
+    'en': 'Logs left: {n}',
+    'es': 'Troncos restantes: {n}',
+  },
+  'Aguapé restante: {n}': {
+    'en': 'Water hyacinth left: {n}',
+    'es': 'Jacinto de agua restante: {n}',
+  },
+  'Quebre os troncos e limpe o aguapé': {
+    'en': 'Break the logs and clear the water hyacinth',
+    'es': 'Rompe los troncos y limpia el jacinto de agua',
+  },
+  'Quebre os troncos e leve {n} filhotes até a superfície': {
+    'en': 'Break the logs and bring {n} pups to the surface',
+    'es': 'Rompe los troncos y lleva {n} crías a la superficie',
+  },
+  'Quebre todos os troncos': {
+    'en': 'Break all the logs',
+    'es': 'Rompe todos los troncos',
+  },
+  'Limpe todo o aguapé': {
+    'en': 'Clear all the water hyacinth',
+    'es': 'Limpia todo el jacinto de agua',
+  },
+  'Troncos na lagoa! Eles não saem do lugar. Junte frutas ao lado de um tronco para quebrá-lo.':
+      {
+        'en': 'Logs in the pond! They don\'t move. Match fruits next to a log to break it.',
+        'es': '¡Troncos en la laguna! No se mueven. Junta frutas al lado de un tronco para romperlo.',
+      },
+  'Troncos grossos levam dois golpes: o primeiro só racha a madeira.': {
+    'en': 'Thick logs take two hits: the first one only cracks the wood.',
+    'es': 'Los troncos gruesos aguantan dos golpes: el primero solo agrieta la madera.',
+  },
+  'Cuidado com o aguapé: se você não quebrar nenhum numa jogada, ele cresce sobre uma fruta vizinha!':
+      {
+        'en': 'Watch out for the water hyacinth: if you don\'t break any in a move, it grows over a nearby fruit!',
+        'es': '¡Cuidado con el jacinto de agua: si no rompes ninguno en una jugada, crece sobre una fruta vecina!',
+      },
+  'Faltou só 1 tronco!': {
+    'en': 'Just 1 log to go!',
+    'es': '¡Faltó solo 1 tronco!',
+  },
+  'Faltaram só {n} troncos!': {
+    'en': 'Just {n} logs to go!',
+    'es': '¡Faltaron solo {n} troncos!',
+  },
+  'Faltou só 1 aguapé!': {
+    'en': 'Just 1 water hyacinth to go!',
+    'es': '¡Faltó solo 1 jacinto de agua!',
+  },
+  'Faltaram só {n} aguapés!': {
+    'en': 'Just {n} water hyacinths to go!',
+    'es': '¡Faltaron solo {n} jacintos de agua!',
+  },
+  'Faltou 1 tronco': {'en': '1 log left', 'es': 'Faltó 1 tronco'},
+  'Faltaram {n} troncos': {'en': '{n} logs left', 'es': 'Faltaron {n} troncos'},
+  'Faltou 1 aguapé': {
+    'en': '1 water hyacinth left',
+    'es': 'Faltó 1 jacinto de agua',
+  },
+  'Faltaram {n} aguapés': {
+    'en': '{n} water hyacinths left',
+    'es': 'Faltaron {n} jacintos de agua',
+  },
 };

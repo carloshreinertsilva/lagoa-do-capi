@@ -1,3 +1,5 @@
+import 'dart:math' show max, min;
+
 import 'fases_calibradas.dart';
 import 'lagoa.dart';
 import 'rng.dart';
@@ -13,6 +15,8 @@ class Fase {
     this.metaPontos,
     this.metaFilhotes,
     this.limparLodo = false,
+    this.quebrarTroncos = false,
+    this.limparAguape = false,
     this.coletarTipo,
     this.coletarQtd,
     this.sementes = const [],
@@ -24,6 +28,10 @@ class Fase {
   final Dificuldade dificuldade;
   final int? metaPontos, metaFilhotes, coletarTipo, coletarQtd;
   final bool limparLodo;
+
+  /// Metas dos bloqueios (fase 101 em diante): quebrar todos os troncos e
+  /// limpar todo o aguapé.
+  final bool quebrarTroncos, limparAguape;
 
   /// Partida por pontos sem meta: só termina quando as jogadas acabam.
   final bool livre;
@@ -42,12 +50,16 @@ class Fase {
           lodo: config.lodo,
           tipos: config.tipos,
           presentes: presentes ?? config.presentes,
+          troncos: config.troncos,
+          aguape: config.aguape,
         ),
         jogadas: jogadas ?? this.jogadas,
         dificuldade: dificuldade,
         metaPontos: metaPontos,
         metaFilhotes: metaFilhotes,
         limparLodo: limparLodo,
+        quebrarTroncos: quebrarTroncos,
+        limparAguape: limparAguape,
         coletarTipo: coletarTipo,
         coletarQtd: coletarQtd,
         sementes: sementes,
@@ -64,17 +76,33 @@ class Fase {
       (metaPontos == null || l.pontos >= metaPontos!) &&
       (metaFilhotes == null || l.resgatados >= metaFilhotes!) &&
       (!limparLodo || l.lodoRestante == 0) &&
+      (!quebrarTroncos || l.troncosRestantes == 0) &&
+      (!limparAguape || l.aguapeRestante == 0) &&
       (coletarTipo == null || l.coletadas[coletarTipo!] >= coletarQtd!);
 }
 
-enum _Tipo { pontos, filhotes, coleta, lodo, lodoFilhotes, coletaFilhotes }
+enum _Tipo {
+  pontos,
+  filhotes,
+  coleta,
+  lodo,
+  lodoFilhotes,
+  coletaFilhotes,
+  troncos,
+  troncosFilhotes,
+  aguape,
+  aguapeTroncos,
+}
 
 /// Fases geradas a partir do número: a fase 17 é igual para todo mundo.
 /// Dente de serra: quatro fases de subida, uma difícil e uma de alívio. A
 /// estrutura sai de [base]; jogadas, metas de pontos e sementes vêm da tabela
 /// medida pelo robô em `fases_calibradas.dart`.
 abstract final class Fases {
-  static const total = 100;
+  static const total = 300;
+
+  /// Primeira fase com troncos, com troncos de 2 camadas e com aguapé.
+  static const faseTroncos = 101, faseTroncos2 = 130, faseAguape = 151;
 
   /// Até esta fase jogam-se só 4 frutas.
   static const ultimaCom4Frutas = 8;
@@ -109,26 +137,37 @@ abstract final class Fases {
       for (final (c, e) in lugares.take(barra.clamp(0, lugares.length)))
         Presente(
           [
-            for (final r in const [6, 5, 7, 4])
-              if (!f.config.filhotes.contains(Pos(r, c))) Pos(r, c),
+            for (final r in const [6, 5, 7, 4, 3, 2, 1, 0])
+              if (!f.config.filhotes.contains(Pos(r, c)) &&
+                  !_bloqueios(f.config).contains(Pos(r, c)))
+                Pos(r, c),
           ].first,
           e,
         ),
     ];
   }
 
+  static Set<Pos> _bloqueios(ConfigLagoa c) => {
+    for (final t in c.troncos) t.pos,
+    ...c.aguape,
+  };
+
   // Calibrados com tool/simulate.dart.
   static const _pontosPorJogada = 165.0, _pontosSubida = 13.0;
 
+  /// A fase 101 apresenta os troncos: fica normal em vez de difícil.
   static Dificuldade _dificuldade(int n) => switch ((n - 1) % 6) {
-    4 when n > 10 => Dificuldade.dificil,
+    4 when n > 10 && n != faseTroncos => Dificuldade.dificil,
     5 => Dificuldade.alivio,
     _ => Dificuldade.normal,
   };
 
   /// Pressão da fase: cresce devagar, salta na difícil e cai no alívio.
+  /// Depois da fase 102 o ciclo pesa menos (0,3 por ciclo): a pressão das
+  /// fases 101 a 300 cresce devagar, sem estourar jogadas nem metas.
   static double _pressao(int n) {
-    final ciclo = (n - 1) ~/ 6, pos = (n - 1) % 6;
+    final c = (n - 1) ~/ 6, pos = (n - 1) % 6;
+    final ciclo = c <= 16 ? c.toDouble() : 16 + (c - 16) * 0.3;
     return ciclo +
         switch (pos) {
           4 => 1.5,
@@ -138,6 +177,7 @@ abstract final class Fases {
   }
 
   static _Tipo _tipo(int n, SorteioSeed s) {
+    if (n > 100) return _tipoNovo(n, s);
     switch (n) {
       case 1 || 2 || 4 || 6:
         return _Tipo.pontos;
@@ -164,6 +204,129 @@ abstract final class Fases {
     return lista[s.ate(lista.length)];
   }
 
+  /// Fases 101 em diante: os troncos entram (sozinhos como meta ou no meio
+  /// das metas de antes) e, da 151 em diante, o aguapé.
+  static _Tipo _tipoNovo(int n, SorteioSeed s) {
+    switch (n) {
+      case faseTroncos || 102 || faseTroncos2:
+        return _Tipo.troncos;
+      case faseAguape || 152:
+        return _Tipo.aguape;
+      case 105:
+        return _Tipo.troncosFilhotes;
+      case 160:
+        return _Tipo.aguapeTroncos;
+    }
+    final lista = [
+      _Tipo.troncos,
+      _Tipo.troncos,
+      _Tipo.troncosFilhotes,
+      _Tipo.filhotes,
+      _Tipo.coleta,
+      _Tipo.lodo,
+      _Tipo.pontos,
+      _Tipo.lodoFilhotes,
+      _Tipo.coletaFilhotes,
+      if (n >= faseAguape) ...[_Tipo.aguape, _Tipo.aguape, _Tipo.aguapeTroncos],
+    ];
+    return lista[s.ate(lista.length)];
+  }
+
+  /// Formas dos troncos. Cada bloco de 10 fases sorteia entre duas formas
+  /// próprias, para o tabuleiro mudar bastante ao longo do mapa.
+  static const _formas = <List<(int, int)>>[
+    // linha
+    [(3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 0), (3, 6)],
+    // cantos
+    [(2, 0), (2, 6), (6, 0), (6, 6), (2, 1), (2, 5), (6, 1), (6, 5)],
+    // cruz
+    [(4, 3), (3, 3), (5, 3), (4, 2), (4, 4), (2, 3), (4, 1), (4, 5)],
+    // moldura
+    [(3, 2), (3, 4), (5, 2), (5, 4), (3, 3), (5, 3), (4, 2), (4, 4)],
+    // diagonal
+    [(2, 1), (3, 2), (4, 3), (5, 4), (6, 5), (1, 0), (7, 6)],
+    // pilares
+    [(3, 1), (4, 1), (3, 5), (4, 5), (5, 1), (5, 5), (2, 1), (2, 5)],
+    // xadrez
+    [(3, 1), (3, 3), (3, 5), (5, 2), (5, 4), (5, 0), (5, 6), (1, 3)],
+    // ponte (dois braços com vão no meio)
+    [(2, 0), (2, 1), (2, 5), (2, 6), (2, 2), (2, 4), (5, 3)],
+    // ilhas 2x2
+    [(3, 1), (3, 2), (4, 1), (4, 2), (3, 4), (3, 5), (4, 4), (4, 5)],
+    // escada
+    [(6, 1), (5, 2), (4, 3), (3, 4), (2, 5), (5, 1), (4, 2), (3, 3)],
+  ];
+
+  /// Troncos da fase, fora das casas em [ocupadas]. Como meta são de 6 a 15
+  /// troncos ([menos] a menos quando dividem a fase com filhotes); como
+  /// enfeite de outra meta, 2 a 4. De [faseTroncos2] em diante
+  /// uma parte deles tem 2 camadas (nunca nas fases de alívio).
+  static List<Tronco> _troncos(
+    int n,
+    SorteioSeed s,
+    Set<Pos> ocupadas, {
+    required bool meta,
+    int menos = 0,
+  }) {
+    final bloco = (n - faseTroncos) ~/ 10;
+    final k = (bloco + s.ate(2) * 5) % _formas.length;
+    // Como meta, a forma do bloco ganha a companhia de uma segunda forma.
+    final forma = [
+      ..._formas[k],
+      if (meta) ..._formas[(k + 3) % _formas.length],
+    ];
+    final alivio = _dificuldade(n) == Dificuldade.alivio;
+    final qtd = meta
+        ? max(
+            3,
+            (alivio ? 6 : (10 + (n - faseTroncos) ~/ 60).clamp(10, 13)) +
+                (_dificuldade(n) == Dificuldade.dificil ? 2 : 0) -
+                menos,
+          )
+        : 2 + s.ate(3);
+    final duplos = n < faseTroncos2 || alivio
+        ? 0.0
+        : (0.35 + (n - faseTroncos2) / 170 * 0.5).clamp(0.35, 0.85) *
+              (meta ? 1 : 0.5);
+    final out = <Tronco>[];
+    for (final (r, c) in forma) {
+      if (out.length >= qtd) break;
+      final p = Pos(r, c);
+      if (ocupadas.contains(p) || out.any((t) => t.pos == p)) continue;
+      out.add(Tronco(p, s.proximo() < duplos ? 2 : 1));
+    }
+    return out;
+  }
+
+  static const _manchasAguape = <List<(int, int)>>[
+    [(7, 0), (6, 0), (7, 1), (6, 1), (5, 0), (7, 2), (5, 1), (6, 2)],
+    [(7, 6), (6, 6), (7, 5), (6, 5), (5, 6), (7, 4), (5, 5), (6, 4)],
+    [(5, 3), (4, 3), (5, 2), (5, 4), (6, 3), (4, 2), (4, 4), (6, 2)],
+    [(0, 0), (0, 6), (1, 0), (1, 6), (0, 1), (0, 5), (2, 0), (2, 6)],
+    [(3, 0), (3, 6), (4, 0), (4, 6), (2, 0), (2, 6), (5, 0), (5, 6)],
+  ];
+
+  /// Aguapé da fase: uma ou duas manchas de 3 a 8 casas.
+  static List<Pos> _aguape(int n, SorteioSeed s, Set<Pos> ocupadas) {
+    final mancha = _manchasAguape[s.ate(_manchasAguape.length)];
+    final alivio = _dificuldade(n) == Dificuldade.alivio;
+    final qtd = alivio
+        ? 3
+        : (5 + (n - faseAguape) ~/ 50).clamp(5, 7) +
+              (_dificuldade(n) == Dificuldade.dificil ? 1 : 0);
+    return [
+      for (final (r, c) in mancha)
+        if (!ocupadas.contains(Pos(r, c))) Pos(r, c),
+    ].take(qtd).toList();
+  }
+
+  /// Nas fases 101 em diante, as metas de antes ganham troncos de enfeite
+  /// (sem meta) em metade das vezes.
+  static List<Tronco> _enfeite(int n, SorteioSeed s, Set<Pos> ocupadas) =>
+      n > 100 && s.ate(2) == 0
+      ? _troncos(n, s, ocupadas, meta: false)
+      : const [];
+
   static List<Pos> _filhotes(int qtd, int n, SorteioSeed s) {
     final colunas = List.generate(Lagoa.w, (c) => c);
     for (var i = colunas.length - 1; i > 0; i--) {
@@ -181,7 +344,9 @@ abstract final class Fases {
         (n <= 30
             ? (n / 6).floor().clamp(0, 4)
             : (4 + (n - 30) ~/ 25).clamp(4, 6)) +
-        (n > 10 && _dificuldade(n) == Dificuldade.dificil ? 2 : 0);
+        (n > 10 && _dificuldade(n) == Dificuldade.dificil ? 2 : 0) -
+        // Depois da 100, o alívio tem menos lodo.
+        (n > 100 && _dificuldade(n) == Dificuldade.alivio ? 3 : 0);
     final out = <Pos>{};
     switch (s.ate(3)) {
       case 0: // bloco central
@@ -231,6 +396,8 @@ abstract final class Fases {
       metaPontos: b.metaPontos == null ? null : _metaNovato(b.numero, t[1]),
       metaFilhotes: b.metaFilhotes,
       limparLodo: b.limparLodo,
+      quebrarTroncos: b.quebrarTroncos,
+      limparAguape: b.limparAguape,
       coletarTipo: b.coletarTipo,
       coletarQtd: b.coletarQtd,
       sementes: t.sublist(2),
@@ -257,29 +424,40 @@ abstract final class Fases {
     };
     final fator = switch (dif) {
       Dificuldade.dificil => 1.12,
-      Dificuldade.alivio => 0.85,
+      // Depois da 100, o alívio pede menos frutas.
+      Dificuldade.alivio => n > 100 ? 0.72 : 0.85,
       Dificuldade.normal => 1.0,
     };
-    int folga(int base) => (base + extra - p * 0.35).round().clamp(9, 40);
+    // Depois da 100 a folga para de encolher: a pressão sobe pelas metas.
+    final pf = n > 100 ? min(p, 17.0) : p;
+    int folga(int base) => (base + extra - pf * 0.35).round().clamp(9, 40);
+    // Coleta: depois da 100 a quantidade cresce até a pressão 20.
+    final pc = n > 100 ? min(p, 20.0) : p;
 
     switch (tipo) {
       case _Tipo.pontos:
         final j = folga(n <= 2 ? 14 : 18);
         return Fase(
           numero: n,
-          config: ConfigLagoa(seed: seed, tipos: frutas),
+          config: ConfigLagoa(
+            seed: seed,
+            tipos: frutas,
+            troncos: _enfeite(n, s, const {}),
+          ),
           jogadas: j,
           dificuldade: dif,
           metaPontos: (_meta(j, p, n) * fator / 50).round() * 50,
         );
       case _Tipo.filhotes:
         final qtd = _qtdFilhotes(n);
+        final filhotes = _filhotes(qtd, n, s);
         return Fase(
           numero: n,
           config: ConfigLagoa(
             seed: seed,
-            filhotes: _filhotes(qtd, n, s),
+            filhotes: filhotes,
             tipos: frutas,
+            troncos: _enfeite(n, s, filhotes.toSet()),
           ),
           jogadas: folga(n == 3 ? 16 : 13 + qtd * 5),
           dificuldade: dif,
@@ -287,19 +465,29 @@ abstract final class Fases {
         );
       case _Tipo.coleta:
         final j = folga(18);
+        final alvo = s.ate(frutas);
         return Fase(
           numero: n,
-          config: ConfigLagoa(seed: seed, tipos: frutas),
+          config: ConfigLagoa(
+            seed: seed,
+            tipos: frutas,
+            troncos: _enfeite(n, s, const {}),
+          ),
           jogadas: j,
           dificuldade: dif,
-          coletarTipo: s.ate(frutas),
-          coletarQtd: (18 * (2.3 + p * 0.07) * fator).round(),
+          coletarTipo: alvo,
+          coletarQtd: (18 * (2.3 + pc * 0.07) * fator).round(),
         );
       case _Tipo.lodo:
         final lodo = _lodo(n, s);
         return Fase(
           numero: n,
-          config: ConfigLagoa(seed: seed, lodo: lodo, tipos: frutas),
+          config: ConfigLagoa(
+            seed: seed,
+            lodo: lodo,
+            tipos: frutas,
+            troncos: _enfeite(n, s, lodo.toSet()),
+          ),
           jogadas: folga(9 + (lodo.length * 0.4).round()),
           dificuldade: dif,
           limparLodo: true,
@@ -307,12 +495,14 @@ abstract final class Fases {
       case _Tipo.lodoFilhotes:
         final lodo = _lodo(n, s);
         final qtd = _noAlivio(n, (n / 10).ceil().clamp(1, 3));
+        final filhotes = _filhotes(qtd, n, s);
         return Fase(
           numero: n,
           config: ConfigLagoa(
             seed: seed,
             lodo: lodo,
-            filhotes: _filhotes(qtd, n, s),
+            filhotes: filhotes,
+            troncos: _enfeite(n, s, {...lodo, ...filhotes}),
           ),
           jogadas: folga(12 + qtd * 4 + (lodo.length * 0.35).round()),
           dificuldade: dif,
@@ -321,17 +511,67 @@ abstract final class Fases {
         );
       case _Tipo.coletaFilhotes:
         final qtd = _noAlivio(n, (n / 25).ceil().clamp(2, 3));
+        final filhotes = _filhotes(qtd, n, s);
+        final alvo = s.ate(Lagoa.tipos);
         return Fase(
           numero: n,
-          config: ConfigLagoa(seed: seed, filhotes: _filhotes(qtd, n, s)),
+          config: ConfigLagoa(
+            seed: seed,
+            filhotes: filhotes,
+            troncos: _enfeite(n, s, filhotes.toSet()),
+          ),
           jogadas: folga(16 + qtd * 4),
           dificuldade: dif,
           metaFilhotes: qtd,
-          coletarTipo: s.ate(Lagoa.tipos),
-          coletarQtd: ((26 + p * 1.1) * fator).round(),
+          coletarTipo: alvo,
+          coletarQtd: ((26 + pc * 1.1) * fator).round(),
+        );
+      case _Tipo.troncos:
+        final troncos = _troncos(n, s, const {}, meta: true);
+        return Fase(
+          numero: n,
+          config: ConfigLagoa(seed: seed, troncos: troncos),
+          jogadas: folga(10 + _camadas(troncos)),
+          dificuldade: dif,
+          quebrarTroncos: true,
+        );
+      case _Tipo.troncosFilhotes:
+        final qtd = _noAlivio(n, (2 + (n - 100) ~/ 100).clamp(2, 3));
+        final filhotes = _filhotes(qtd, n, s);
+        // Com filhotes, a meta dos troncos é menor (a partida já é longa).
+        final troncos = _troncos(n, s, filhotes.toSet(), meta: true, menos: 5);
+        return Fase(
+          numero: n,
+          config: ConfigLagoa(seed: seed, filhotes: filhotes, troncos: troncos),
+          jogadas: folga(10 + qtd * 4 + _camadas(troncos)),
+          dificuldade: dif,
+          metaFilhotes: qtd,
+          quebrarTroncos: true,
+        );
+      case _Tipo.aguape:
+        final aguape = _aguape(n, s, const {});
+        return Fase(
+          numero: n,
+          config: ConfigLagoa(seed: seed, aguape: aguape),
+          jogadas: folga(10 + aguape.length * 2),
+          dificuldade: dif,
+          limparAguape: true,
+        );
+      case _Tipo.aguapeTroncos:
+        final aguape = _aguape(n, s, const {});
+        final troncos = _troncos(n, s, aguape.toSet(), meta: false);
+        return Fase(
+          numero: n,
+          config: ConfigLagoa(seed: seed, aguape: aguape, troncos: troncos),
+          jogadas: folga(10 + aguape.length * 2 + _camadas(troncos)),
+          dificuldade: dif,
+          quebrarTroncos: true,
+          limparAguape: true,
         );
     }
   }
+
+  static int _camadas(List<Tronco> t) => t.fold(0, (n, x) => n + x.camadas);
 
   static int _meta(int jogadas, double p, int n) {
     final v = jogadas * (_pontosPorJogada + _pontosSubida * p);

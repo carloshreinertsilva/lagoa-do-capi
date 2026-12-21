@@ -16,6 +16,7 @@ import '../ui/kit.dart';
 import '../ui/palette.dart';
 import '../ui/pilha_capi.dart';
 import '../ui/trilha_mapa.dart';
+import 'jogo/hud_jogo.dart' show IconeAguape, IconeTronco;
 import 'jogo_screen.dart';
 import 'missoes_sheet.dart';
 import 'ofertas_telas.dart';
@@ -625,11 +626,16 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
   static bool _dificil(int n) =>
       Fases.numero(n).dificuldade == Dificuldade.dificil;
 
-  /// Iconezinho do objetivo da fase: filhote, lodo ou a fruta a colher.
+  /// Iconezinho do objetivo da fase: aguapé, tronco, filhote, lodo ou a
+  /// fruta a colher.
   Widget? _seloTipo(int n) {
     final f = Fases.numero(n);
     final Widget dentro;
-    if (f.metaFilhotes != null) {
+    if (f.limparAguape) {
+      dentro = const IconeAguape(tamanho: 21);
+    } else if (f.quebrarTroncos) {
+      dentro = const IconeTronco(tamanho: 21);
+    } else if (f.metaFilhotes != null) {
       dentro = Image.asset('assets/capi/filhote.webp', height: 19);
     } else if (f.limparLodo) {
       dentro = const Icon(
@@ -1041,6 +1047,10 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
               ),
               null,
             ),
+          if (f.quebrarTroncos)
+            ficha(const IconeTronco(tamanho: 22), '${f.config.troncos.length}'),
+          if (f.limparAguape)
+            ficha(const IconeAguape(tamanho: 22), '${f.config.aguape.length}'),
           if (f.coletarTipo != null)
             ficha(
               Image.asset(
