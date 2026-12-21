@@ -264,6 +264,9 @@ class _Cena extends PositionComponent
   /// que acabou de cobrir uma fruta, por casa (r * w + c).
   final _blocoTreme = <int, double>{};
   final _blocoCresce = <int, double>{};
+
+  /// Troncos grossos que já perderam a primeira camada (desenho rachado).
+  final _rachados = <int>{};
   final _lascas = <_Lasca>[];
   final _pLasca = Paint();
   final Lote _atras, _frente;
@@ -1421,6 +1424,7 @@ class _Cena extends PositionComponent
       final k = d.pos.r * _w + d.pos.c;
       final px = _x(d.pos.c.toDouble()), py = _y(d.pos.r.toDouble());
       _blocoVisto[d.pos.r][d.pos.c] = d.aguape ? 0 : d.restam;
+      if (!d.aguape && d.restam == 1) _rachados.add(k);
       _blocoTreme[k] = 0.3;
       _quebra(px, py, folha: d.aguape, forte: d.restam == 0);
       if (d.restam > 0) continue;
@@ -2637,7 +2641,14 @@ class _Cena extends PositionComponent
           final esc = g == null ? 1.0 : Curves.easeOutBack.transform(g);
           _bloq.aguape(c, x, y, _animado ? _tempo : 0, esc: esc);
         } else {
-          _bloq.tronco(c, x, y, v, esc: 1 + (tr_ > 0 ? 0.06 * tr_ / 0.3 : 0));
+          _bloq.tronco(
+            c,
+            x,
+            y,
+            v,
+            rachado: _rachados.contains(i),
+            esc: 1 + (tr_ > 0 ? 0.06 * tr_ / 0.3 : 0),
+          );
         }
       }
     }

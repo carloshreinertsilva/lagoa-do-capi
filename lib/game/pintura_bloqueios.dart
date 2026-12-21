@@ -10,15 +10,16 @@ import '../ui/palette.dart';
 /// na origem; no quadro só se translada, gira e escala.
 class PinturaBloqueios {
   double _cs = 0;
-  ui.Picture? _tronco2, _tronco1, _aguape;
+  ui.Picture? _tronco2, _tronco1, _rachado, _aguape;
 
   /// Regrava os desenhos para casas de lado [cs].
   void ajusta(double cs) {
     if (cs == _cs || cs <= 0) return;
     _cs = cs;
     dispose();
-    _tronco2 = _grava((c) => pintaTronco(c, cs, rachado: false));
-    _tronco1 = _grava((c) => pintaTronco(c, cs, rachado: true));
+    _tronco2 = _grava((c) => pintaTronco(c, cs, grosso: true));
+    _tronco1 = _grava((c) => pintaTronco(c, cs));
+    _rachado = _grava((c) => pintaTronco(c, cs, rachado: true));
     _aguape = _grava((c) => pintaAguape(c, cs));
   }
 
@@ -28,9 +29,23 @@ class PinturaBloqueios {
     return rec.endRecording();
   }
 
-  /// Tronco com [camadas] (2 = inteiro, 1 = rachado) centrado em ([x], [y]).
-  void tronco(Canvas c, double x, double y, int camadas, {double esc = 1}) =>
-      _desenha(c, camadas >= 2 ? _tronco2 : _tronco1, x, y, esc, 0);
+  /// Tronco com [camadas] centrado em ([x], [y]): 2 = grosso, amarrado com
+  /// cipó; 1 = tronco simples, ou rachado se já perdeu uma camada.
+  void tronco(
+    Canvas c,
+    double x,
+    double y,
+    int camadas, {
+    bool rachado = false,
+    double esc = 1,
+  }) => _desenha(
+    c,
+    camadas >= 2 ? _tronco2 : (rachado ? _rachado : _tronco1),
+    x,
+    y,
+    esc,
+    0,
+  );
 
   /// Aguapé balançando de leve na água ([t] em segundos).
   void aguape(Canvas c, double x, double y, double t, {double esc = 1}) =>
@@ -57,13 +72,20 @@ class PinturaBloqueios {
   void dispose() {
     _tronco2?.dispose();
     _tronco1?.dispose();
+    _rachado?.dispose();
     _aguape?.dispose();
-    _tronco2 = _tronco1 = _aguape = null;
+    _tronco2 = _tronco1 = _rachado = _aguape = null;
   }
 
   /// Toco de tronco visto de frente: casca marrom e o topo cortado com anéis.
-  /// [rachado] = perdeu uma camada: rachadura funda e uma lasca faltando.
-  static void pintaTronco(Canvas c, double cs, {required bool rachado}) {
+  /// [grosso] = 2 camadas: amarrado com duas voltas de cipó. [rachado] = perdeu
+  /// uma camada: rachadura funda e uma lasca faltando.
+  static void pintaTronco(
+    Canvas c,
+    double cs, {
+    bool rachado = false,
+    bool grosso = false,
+  }) {
     final w = cs * 0.8, h = cs * 0.74;
     final corpo = RRect.fromRectAndRadius(
       Rect.fromCenter(center: Offset(0, cs * 0.06), width: w, height: h),
@@ -171,6 +193,37 @@ class PinturaBloqueios {
           ..strokeWidth = max(1.0, cs * 0.02)
           ..color = Cores.verdeEscuro,
       );
+    if (grosso) {
+      // Duas voltas de cipó verde-escuro com nó.
+      final cipo = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = max(2.0, cs * 0.075)
+        ..color = const Color(0xFF2F6B1A);
+      final brilho = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = max(1.0, cs * 0.025)
+        ..color = const Color(0xFF8FD65A);
+      for (final y in [cs * 0.08, cs * 0.26]) {
+        final volta = Path()
+          ..moveTo(-w / 2 + cs * 0.01, y - cs * 0.03)
+          ..quadraticBezierTo(
+            0,
+            y + cs * 0.05,
+            w / 2 - cs * 0.01,
+            y - cs * 0.03,
+          );
+        c
+          ..drawPath(volta, cipo)
+          ..drawPath(volta.shift(Offset(0, -cs * 0.015)), brilho);
+      }
+      c.drawCircle(
+        Offset(-w * 0.18, cs * 0.12),
+        cs * 0.06,
+        Paint()..color = const Color(0xFF2F6B1A),
+      );
+    }
     if (!rachado) return;
     // Rachadura funda do topo até a base, com uma lasca faltando.
     final racha = Path()
