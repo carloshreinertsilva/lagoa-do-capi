@@ -59,36 +59,37 @@ void main() {
       );
     });
 
-    test('quem só vê vídeo vê o vídeo primeiro', () {
+    test('a compra é sempre a principal, mesmo para quem só vê vídeo', () {
       final p = _perfil()
         ..video(completo: true)
         ..video(completo: true);
-      expect(MotorOfertas.prefereVideo(p), isTrue);
-      expect(
-        _derrota(p),
-        const Oferta('derrota', Opcao.videoJogadas, Opcao.comprarJogadas),
-      );
-    });
-
-    test('quem já comprou vê a compra primeiro, mesmo vendo vídeos', () {
-      final p = _perfil()
-        ..video(completo: true)
-        ..video(completo: true)
-        ..comprou(190);
-      expect(MotorOfertas.prefereVideo(p), isFalse);
-      expect(_derrota(p)!.principal, Opcao.comprarJogadas);
-    });
-
-    test('recusas seguidas da compra trazem o vídeo para a frente', () {
-      final p = _perfil();
-      for (var i = 0; i < MotorOfertas.recusasParaVideo; i++) {
+      for (var i = 0; i < 5; i++) {
         p
           ..ofertaExibida()
           ..ofertaRecusada()
           ..iniciaFase(12)
           ..terminaFase(venceu: false);
       }
-      expect(_derrota(p)!.principal, Opcao.videoJogadas);
+      expect(
+        _derrota(p),
+        const Oferta('derrota', Opcao.comprarJogadas, Opcao.videoJogadas),
+      );
+    });
+
+    test('o limite de vídeos é por dia e por tipo, e fica salvo', () {
+      final hoje = DateTime(2026, 12, 22, 10);
+      var p = _perfil()
+        ..contaVideoPremiado(hoje, ferramenta: false)
+        ..contaVideoPremiado(hoje, ferramenta: false)
+        ..contaVideoPremiado(hoje, ferramenta: true);
+      p = PerfilJogador.deJson(p.paraJson());
+      expect(p.videosDeJogadasHoje(hoje), 2);
+      expect(p.videosDeFerramentaHoje(hoje), 1);
+      final amanha = DateTime(2026, 12, 23, 0, 1);
+      expect(p.videosDeJogadasHoje(amanha), 0);
+      p.contaVideoPremiado(amanha, ferramenta: true);
+      expect(p.videosDeJogadasHoje(amanha), 0);
+      expect(p.videosDeFerramentaHoje(amanha), 1);
     });
 
     test('sem loja e sem vídeo, não há oferta; só um, só ele', () {
@@ -127,7 +128,11 @@ void main() {
             p,
             fase: 17,
             dificil: dificil,
-            d: Disponivel(loja: true, video: true, martelos: martelos),
+            d: Disponivel(
+              loja: true,
+              videoFerramenta: true,
+              martelos: martelos,
+            ),
           );
       expect(pre(dificil: false), isNull);
       expect(pre(martelos: 3), isNull);

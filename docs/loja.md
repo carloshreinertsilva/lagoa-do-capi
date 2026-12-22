@@ -22,6 +22,7 @@ mesma equipe.
 | `remover_anuncios` | Remover anúncios | Sem anúncios entre fases, para sempre. | Não consumível | R$ 9,90 |
 | `jogadas_5` | +5 jogadas | Mais 5 jogadas para terminar a fase. | Consumível | R$ 1,90 |
 | `martelos_3` | 3 martelos | Cada martelo limpa uma linha inteira. | Consumível | R$ 4,90 |
+| `mini_kit` | Mini kit | 1 martelo, 1 pá e 1 redemoinho. | Consumível | R$ 4,90 |
 | `kit_ferramentas` | Kit de ferramentas | 3 martelos, 3 pás e 3 redemoinhos. | Consumível | R$ 9,90 |
 | `pacote_boas_vindas` | Pacote de boas-vindas | 3 martelos, 3 pás, 3 redemoinhos e 3 usos de +5 jogadas. | Não consumível | R$ 4,90 |
 
@@ -49,11 +50,18 @@ As regras ficam em `lib/ofertas/motor_ofertas.dart` (puro e testado em
   "Faltaram 14 casas de lodo". Com vitórias seguidas acesas, o aviso
   verdadeiro "Se desistir, você perde as vitórias seguidas" (a barra só zera
   quando o jogador desiste). O botão de compra é o grande e colorido; a segunda opção é
-  "+5 jogadas com vídeo"; "Não, obrigado" fica visível, menor. Uma oferta por
+  "+2 jogadas com vídeo" (o vídeo dá menos que a compra, de propósito);
+  "Não, obrigado" fica visível, menor. Uma oferta por
   tentativa. Quem tem usos guardados vê primeiro "Usar +5 jogadas".
 - **Antes de fase difícil**: o mapa marca as fases difíceis com o selo
   "Difícil", e a pré-fase oferece 3 martelos (ou 1 martelo com vídeo) no mesmo
   padrão. Não aparece para quem já tem 3 martelos.
+- **No meio da fase** (campanha): a ferramenta zerada mostra um "+" e abre
+  `CartaoReforco`: 3 martelos (ou o Mini kit, para a pá e o redemoinho), o
+  Kit e 1 ferramenta por vídeo. Só abre quando o jogador toca.
+- **Loja**: botão no menu e no mapa.
+- **Limite de vídeos por dia**: 3 de jogadas e 2 de ferramenta
+  (`MotorOfertas.videosJogadasPorDia` e `videosFerramentaPorDia`).
 - **Pacote de boas-vindas**: oferecido uma vez, ao sair da 8ª vitória. Depois
   fica na loja, sem prazo, até ser comprado. A âncora riscada é calculada do
   catálogo (`AncoraBoasVindas`: Kit + 3 × +5 jogadas = R$ 15,60, -69%) e só
@@ -63,9 +71,9 @@ As regras ficam em `lib/ofertas/motor_ofertas.dart` (puro e testado em
   outros jogos do Capi e, por último, o intersticial (se a `AdPolicy`
   deixar).
 - Nunca duas ofertas seguidas sem uma partida entre elas.
-- A ordem das opções muda com o perfil guardado no aparelho
-  (`lib/ofertas/perfil.dart`): quem já comprou vê a compra primeiro; quem só
-  assiste vídeos (ou recusou a compra várias vezes) vê o vídeo primeiro.
+- A compra (ou o uso já guardado) é sempre o botão principal; o vídeo vem
+  embaixo.
+- A dica de quem fica parado só existe até a fase 10 (`Recursos.faseDica`).
 - Fora de questão: contagem regressiva, "últimas unidades", preço que sobe,
   recusa escondida e qualquer informação falsa.
 - **A dificuldade nunca depende de compra ou anúncio.** O único ajuste é o

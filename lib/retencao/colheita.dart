@@ -26,8 +26,8 @@ abstract final class Colheita {
   /// Pela média do robô, 10 partidas dão ~467 e 20 dão ~934.
   static const degraus = [
     Degrau(150, Premio(martelo: 1)),
-    Degrau(400, Premio(pa: 1, redemoinho: 1)),
-    Degrau(800, Premio(martelo: 1, pa: 1, redemoinho: 1, jogadas: 2)),
+    Degrau(400, Premio(pa: 1)),
+    Degrau(800, Premio(redemoinho: 1, jogadas: 1)),
   ];
 
   /// Ano e semana ISO 8601 da data local [d] (a semana começa na segunda e

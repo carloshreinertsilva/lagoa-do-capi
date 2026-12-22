@@ -9,7 +9,7 @@ enum Opcao {
   /// Gastar um uso de +5 jogadas já comprado.
   usarGuardada,
 
-  /// +5 jogadas por um vídeo.
+  /// +2 jogadas por um vídeo: menos que a compra, de propósito.
   videoJogadas,
 
   /// Comprar 3 martelos antes de uma fase difícil.
@@ -53,6 +53,7 @@ class Disponivel {
   const Disponivel({
     this.loja = false,
     this.video = false,
+    this.videoFerramenta = false,
     this.guardadas = 0,
     this.martelos = 0,
   });
@@ -60,8 +61,11 @@ class Disponivel {
   /// A loja respondeu e vende.
   final bool loja;
 
-  /// Há vídeo com recompensa.
+  /// Há vídeo de jogadas (e ainda não acabou o limite do dia).
   final bool video;
+
+  /// Há vídeo de ferramenta (e ainda não acabou o limite do dia).
+  final bool videoFerramenta;
 
   /// Usos de +5 jogadas já comprados.
   final int guardadas;
@@ -79,8 +83,8 @@ class Disponivel {
 /// * nunca duas ofertas seguidas sem uma partida entre elas;
 /// * a dificuldade não passa por aqui (o banco de sementes só olha derrotas).
 ///
-/// O que muda com o perfil é a ordem: quem já comprou vê a compra primeiro;
-/// quem só assiste vídeo vê o vídeo primeiro.
+/// A compra (ou o uso já guardado) é sempre o botão principal; o vídeo vem
+/// embaixo, dá menos e tem limite por dia.
 abstract final class MotorOfertas {
   static const faseMinima = 5;
 
@@ -96,17 +100,11 @@ abstract final class MotorOfertas {
   /// Sessões antes de pedir a permissão do lembrete.
   static const sessoesLembrete = 3;
 
-  /// Recusas seguidas que fazem quem nunca comprou ver o vídeo primeiro.
-  static const recusasParaVideo = 3;
+  /// Vídeos por dia que dão jogadas e que dão uma ferramenta.
+  static const videosJogadasPorDia = 3, videosFerramentaPorDia = 2;
 
   static bool _podeOfertar(PerfilJogador p, int fase) =>
       fase >= faseMinima && p.partidasDesdeOferta > 0;
-
-  /// Quem prefere vídeo: já assistiu e nunca comprou, ou recusou a compra
-  /// muitas vezes seguidas.
-  static bool prefereVideo(PerfilJogador p) =>
-      p.compras == 0 &&
-      (p.videosVistos >= 2 || p.recusasSeguidas >= recusasParaVideo);
 
   /// Oferta do cartão de derrota.
   static Oferta? derrota(
@@ -120,7 +118,7 @@ abstract final class MotorOfertas {
         ? Opcao.usarGuardada
         : (d.loja ? Opcao.comprarJogadas : null);
     final video = d.video ? Opcao.videoJogadas : null;
-    return _monta('derrota', pago, video, p, guardada: d.guardadas > 0);
+    return _monta('derrota', pago, video);
   }
 
   /// Oferta do cartão de pré-fase, só nas fases difíceis.
@@ -134,22 +132,12 @@ abstract final class MotorOfertas {
     // Quem já tem um bom estoque não precisa de reforço.
     if (d.martelos >= 3) return null;
     final pago = d.loja ? Opcao.comprarMartelos : null;
-    final video = d.video ? Opcao.videoMartelo : null;
-    return _monta('pre_fase', pago, video, p);
+    final video = d.videoFerramenta ? Opcao.videoMartelo : null;
+    return _monta('pre_fase', pago, video);
   }
 
-  static Oferta? _monta(
-    String tipo,
-    Opcao? pago,
-    Opcao? video,
-    PerfilJogador p, {
-    bool guardada = false,
-  }) {
-    if (pago == null && video == null) return null;
-    if (pago == null) return Oferta(tipo, video!);
-    if (video == null) return Oferta(tipo, pago);
-    // O que o jogador já comprou e guardou vem sempre primeiro.
-    if (!guardada && prefereVideo(p)) return Oferta(tipo, video, pago);
+  static Oferta? _monta(String tipo, Opcao? pago, Opcao? video) {
+    if (pago == null) return video == null ? null : Oferta(tipo, video);
     return Oferta(tipo, pago, video);
   }
 

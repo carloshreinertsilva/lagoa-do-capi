@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../game/cartao_fim.dart' show imagemFerramenta;
+import '../game/cartao_fim.dart' show imagemFerramenta, nomeFerramenta;
 import '../core/lagoa.dart' show Ferramenta;
 import '../game/ganchos.dart' show Pagamento;
 import '../l10n/idioma.dart';
 import '../ofertas/motor_ofertas.dart';
 import '../services/vendas.dart';
+import '../shop/carteira.dart' show FerramentaLoja;
 import '../shop/loja_service.dart';
 import '../shop/produtos.dart';
 import '../ui/ambiente.dart' show Pulsando;
@@ -13,19 +14,22 @@ import '../ui/kit.dart';
 import '../ui/painel_oferta.dart';
 import '../ui/palette.dart';
 
+/// O resultado de uma compra em palavras; null se o jogador só desistiu.
+String? textoDaCompra(ResultadoCompra r, String nome) => switch (r) {
+  ResultadoCompra.ok => tr('Pronto! {produto} é seu.', {'produto': nome}),
+  ResultadoCompra.pendente => tr(
+    'Pagamento pendente. Assim que for aprovado, entregamos na hora.',
+  ),
+  ResultadoCompra.erro => tr('Não deu certo agora. Tente de novo.'),
+  ResultadoCompra.indisponivel => tr(
+    'A loja não está disponível agora. Tente mais tarde.',
+  ),
+  ResultadoCompra.cancelada => null,
+};
+
 /// Avisa o resultado de uma compra feita numa oferta.
 void avisaCompra(BuildContext context, ResultadoCompra r, String nome) {
-  final texto = switch (r) {
-    ResultadoCompra.ok => tr('Pronto! {produto} é seu.', {'produto': nome}),
-    ResultadoCompra.pendente => tr(
-      'Pagamento pendente. Assim que for aprovado, entregamos na hora.',
-    ),
-    ResultadoCompra.erro => tr('Não deu certo agora. Tente de novo.'),
-    ResultadoCompra.indisponivel => tr(
-      'A loja não está disponível agora. Tente mais tarde.',
-    ),
-    ResultadoCompra.cancelada => null,
-  };
+  final texto = textoDaCompra(r, nome);
   if (texto == null) return;
   ScaffoldMessenger.maybeOf(context)
     ?..hideCurrentSnackBar()
@@ -190,6 +194,189 @@ class _CartaoBoasVindasState extends State<CartaoBoasVindas> {
                     ),
                   ],
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A ferramenta [f] acabou no meio da fase: compra do pacote pequeno ou do
+/// kit, ou uma por vídeo. Só abre quando o jogador toca nela. Devolve true se
+/// ele levou alguma coisa.
+Future<bool> mostraReforco(
+  BuildContext context,
+  Vendas vendas,
+  Ferramenta f,
+) async {
+  final fase = vendas.perfil.faseAtual;
+  vendas.analise.ofertaExibida('reforco_${f.name}', fase);
+  final levou = await showGeneralDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: tr('Fechar'),
+    barrierColor: const Color(0xB30B2A5C),
+    transitionDuration: const Duration(milliseconds: 260),
+    transitionBuilder: (_, a, _, filho) => ScaleTransition(
+      scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+      child: filho,
+    ),
+    pageBuilder: (_, _, _) => CartaoReforco(vendas: vendas, ferramenta: f),
+  );
+  if (levou == true) {
+    vendas.analise.ofertaAceita('reforco_${f.name}', fase);
+  } else {
+    vendas.analise.ofertaRecusada('reforco_${f.name}', fase);
+  }
+  return levou ?? false;
+}
+
+/// O cartão de [mostraReforco].
+class CartaoReforco extends StatefulWidget {
+  const CartaoReforco({
+    super.key,
+    required this.vendas,
+    required this.ferramenta,
+  });
+  final Vendas vendas;
+  final Ferramenta ferramenta;
+
+  @override
+  State<CartaoReforco> createState() => _CartaoReforcoState();
+}
+
+class _CartaoReforcoState extends State<CartaoReforco> {
+  bool _aguardando = false;
+  String? _aviso;
+
+  Vendas get _v => widget.vendas;
+
+  /// O pacote pequeno que traz a ferramenta que acabou.
+  Produto get _pequeno => widget.ferramenta == Ferramenta.martelo
+      ? Produto.martelos3
+      : Produto.miniKit;
+
+  Future<void> _compra(Produto p) async {
+    setState(() => _aguardando = true);
+    final r = await _v.dinheiro.loja.comprar(p);
+    if (!mounted) return;
+    if (r == ResultadoCompra.ok) return Navigator.of(context).pop(true);
+    setState(() {
+      _aguardando = false;
+      _aviso = textoDaCompra(r, p.nome);
+    });
+  }
+
+  Future<void> _video() async {
+    setState(() => _aguardando = true);
+    final ok = await _v.videoFerramenta(
+      context,
+      FerramentaLoja.values.byName(widget.ferramenta.name),
+    );
+    if (!mounted) return;
+    if (ok) return Navigator.of(context).pop(true);
+    setState(() {
+      _aguardando = false;
+      _aviso = tr('O vídeo não abriu agora. Tente de novo.');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = widget.ferramenta;
+    final loja = _v.dinheiro.loja;
+    final nome = nomeFerramenta(f);
+    Widget compra(Produto p, {required bool destaque}) => BotaoCompra(
+      texto: p.nome,
+      detalhe: switch (p) {
+        Produto.kitFerramentas => tr('3 de cada ferramenta'),
+        Produto.miniKit => tr('1 de cada ferramenta'),
+        _ => tr('Limpam linhas inteiras'),
+      },
+      preco: loja.preco(p),
+      icone: Image.asset(
+        imagemFerramenta(
+          p == Produto.kitFerramentas ? Ferramenta.redemoinho : f,
+        ),
+        excludeFromSemantics: true,
+      ),
+      pulsa: destaque,
+      rotulo: '${p.nome}, ${p.descricao}, ${loja.preco(p)}',
+      aoTocar: _aguardando ? null : () => _compra(p),
+    );
+    return Center(
+      child: Material(
+        type: MaterialType.transparency,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: CartaoCapi(
+            titulo: tr('Acabou: {f}', {'f': nome}),
+            estiloTitulo: EstiloBotao.ouro,
+            largura: 350,
+            filhos: [
+              Flutuar(
+                amplitude: 4,
+                child: Image.asset(
+                  imagemFerramenta(f),
+                  height: 72,
+                  excludeFromSemantics: true,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                tr('Leve mais e continue a fase:'),
+                textAlign: TextAlign.center,
+                style: corpo(16),
+              ),
+              const SizedBox(height: 14),
+              if (loja.disponivel) ...[
+                compra(_pequeno, destaque: true),
+                const SizedBox(height: 18),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    compra(Produto.kitFerramentas, destaque: false),
+                    Positioned(
+                      top: -14,
+                      right: 6,
+                      child: SeloOferta(
+                        tr('Melhor valor'),
+                        cor: const Color(0xFF2FA84F),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (_v.temVideoFerramenta) ...[
+                const SizedBox(height: 12),
+                BotaoCapi(
+                  texto: tr('1 {f} com vídeo', {'f': nome.toLowerCase()}),
+                  icone: Icons.play_circle_fill_rounded,
+                  estilo: EstiloBotao.azul,
+                  altura: 48,
+                  tamanhoTexto: 19,
+                  aoTocar: _aguardando ? null : _video,
+                ),
+              ],
+              if (_aviso case final a?) ...[
+                const SizedBox(height: 10),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    a,
+                    textAlign: TextAlign.center,
+                    style: corpo(14, Cores.ouro),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 4),
+              BotaoNaoObrigado(
+                texto: tr('Não, obrigado'),
+                aoTocar: _aguardando
+                    ? null
+                    : () => Navigator.of(context).pop(false),
               ),
             ],
           ),

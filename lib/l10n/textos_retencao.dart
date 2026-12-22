@@ -18,18 +18,23 @@ const textosRetencao = <String, Map<String, String>>{
     'en': "Today's prize is yours! Come back tomorrow for the next one.",
     'es': '¡Premio de hoy asegurado! Vuelve mañana por el siguiente.',
   },
-  'Hoje o prêmio é abrir a sequência. Amanhã tem pá!': {
-    'en': "Today you start the streak. Tomorrow there's a shovel!",
-    'es': 'Hoy empiezas la racha. ¡Mañana hay pala!',
+  'Vença uma fase hoje para manter a sequência': {
+    'en': 'Beat a level today to keep your streak',
+    'es': 'Supera un nivel hoy para mantener la racha',
   },
+  'Sequência garantida! Volte amanhã para o prêmio.': {
+    'en': 'Streak safe! Come back tomorrow for the prize.',
+    'es': '¡Racha asegurada! Vuelve mañana por el premio.',
+  },
+  'Prêmio de amanhã:': {'en': "Tomorrow's prize:", 'es': 'Premio de mañana:'},
   'Faltou um dia, a sequência recomeça.': {
     'en': 'Miss a day and the streak starts over.',
     'es': 'Si faltas un día, la racha vuelve a empezar.',
   },
   'Bora jogar!': {'en': "Let's play!", 'es': '¡A jugar!'},
-  'Sequência começada. Volte amanhã!': {
-    'en': 'Streak started. Come back tomorrow!',
-    'es': '¡Racha empezada. Vuelve mañana!',
+  'Volte amanhã: tem prêmio!': {
+    'en': "Come back tomorrow: there's a prize!",
+    'es': '¡Vuelve mañana: hay premio!',
   },
   'Você ganhou:': {'en': 'You won:', 'es': 'Ganaste:'},
   'Oba!': {'en': 'Yay!', 'es': '¡Bien!'},

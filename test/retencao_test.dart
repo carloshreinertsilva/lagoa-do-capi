@@ -79,14 +79,17 @@ void main() {
     test('ciclo de 7 prêmios, recomeça no dia 8', () {
       expect(Sequencia.premio(1), Premio.nada);
       expect(Sequencia.premio(2), const Premio(pa: 1));
-      expect(Sequencia.premio(3), const Premio(martelo: 1));
-      expect(Sequencia.premio(4), const Premio(redemoinho: 1));
-      expect(Sequencia.premio(5), const Premio(jogadas: 1));
-      expect(Sequencia.premio(6), const Premio(martelo: 1, pa: 1));
-      expect(
-        Sequencia.premio(7),
-        const Premio(martelo: 1, pa: 1, redemoinho: 1, jogadas: 1),
-      );
+      expect(Sequencia.premio(3), Premio.nada);
+      expect(Sequencia.premio(4), const Premio(martelo: 1));
+      expect(Sequencia.premio(5), Premio.nada);
+      expect(Sequencia.premio(6), const Premio(redemoinho: 1));
+      expect(Sequencia.premio(7), const Premio(martelo: 1, jogadas: 1));
+      // O painel promete o prêmio de amanhã num dia sem prêmio.
+      for (var d = 1; d <= 14; d++) {
+        if (Sequencia.premio(d).vazio) {
+          expect(Sequencia.premio(d + 1).vazio, isFalse, reason: 'dia $d');
+        }
+      }
       for (var d = 1; d <= 7; d++) {
         expect(Sequencia.premio(d + 7), Sequencia.premio(d));
         expect(Sequencia.premio(d + 14), Sequencia.premio(d));
@@ -145,10 +148,7 @@ void main() {
       expect(c.proximo, isNull);
       expect(c.resgata(0), const Premio(martelo: 1));
       expect(c.resgata(0), Premio.nada, reason: 'só uma vez');
-      expect(
-        c.pendente,
-        const Premio(martelo: 1, pa: 2, redemoinho: 2, jogadas: 2),
-      );
+      expect(c.pendente, const Premio(pa: 1, redemoinho: 1, jogadas: 1));
       final pendente = c.pendente;
       expect(c.resgataTudo(), pendente);
       expect(c.temResgate, isFalse);
@@ -156,7 +156,7 @@ void main() {
 
     test('degraus seguem a calibragem documentada', () {
       expect([for (final d in Colheita.degraus) d.meta], [150, 400, 800]);
-      expect(Colheita.degraus[2].premio.jogadas, 2);
+      expect(Colheita.degraus[2].premio.jogadas, 1);
     });
   });
 
@@ -186,11 +186,11 @@ void main() {
         await m.r.venceu();
       }
       expect(m.r.diasSeguidos, 8);
-      // Dias 2 a 7: pá, martelo, redemoinho, +5, martelo+pá, todos+5.
-      expect(m.c.ferramenta(FerramentaLoja.martelo), 3);
-      expect(m.c.ferramenta(FerramentaLoja.pa), 3);
-      expect(m.c.ferramenta(FerramentaLoja.redemoinho), 2);
-      expect(m.c.continuacoes, 2);
+      // Dias 2, 4, 6 e 7: pá, martelo, redemoinho, martelo e +5.
+      expect(m.c.ferramenta(FerramentaLoja.martelo), 2);
+      expect(m.c.ferramenta(FerramentaLoja.pa), 1);
+      expect(m.c.ferramenta(FerramentaLoja.redemoinho), 1);
+      expect(m.c.continuacoes, 1);
       expect(m.a.de(Eventos.sequenciaDia).last['premio'], 'nada');
     });
 
@@ -290,12 +290,12 @@ void main() {
       expect(m.r.colheita.cesto, 0);
       expect(m.r.colheita.fruta, isNot(cor));
       final e = m.r.entregaPendente!;
-      expect(e.premio, const Premio(pa: 1, redemoinho: 1));
+      expect(e.premio, const Premio(pa: 1));
       expect(e.cesto, 450);
       expect(e.fruta, cor);
       await Future<void>.delayed(Duration.zero);
       expect(m.c.ferramenta(FerramentaLoja.pa), 1);
-      expect(m.c.ferramenta(FerramentaLoja.redemoinho), 1);
+      expect(m.c.ferramenta(FerramentaLoja.redemoinho), 0);
       expect(m.c.ferramenta(FerramentaLoja.martelo), 1, reason: 'resgatado');
       final fim = m.a.de(Eventos.colheitaFim).single;
       expect(fim['frutas'], 450);

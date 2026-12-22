@@ -23,6 +23,11 @@ const textosLoja = <String, Map<String, String>>{
     'en': '5 uses of +5 moves, for when you run out of moves.',
     'es': '5 usos de +5 jugadas, para cuando se acaben las jugadas.',
   },
+  'Mini kit': {'en': 'Mini kit', 'es': 'Mini kit'},
+  '1 martelo, 1 pá e 1 redemoinho.': {
+    'en': '1 hammer, 1 shovel and 1 whirlpool.',
+    'es': '1 martillo, 1 pala y 1 remolino.',
+  },
   'Kit de ferramentas': {'en': 'Tool kit', 'es': 'Kit de herramientas'},
   '3 martelos, 3 pás e 3 redemoinhos.': {
     'en': '3 hammers, 3 shovels and 3 whirlpools.',

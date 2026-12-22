@@ -880,6 +880,7 @@ class BotaoFerramenta extends StatelessWidget {
     required this.armada,
     required this.aoTocar,
     this.tamanho = 58,
+    this.vende = false,
   });
   final Ferramenta ferramenta;
   final int saldo;
@@ -887,11 +888,15 @@ class BotaoFerramenta extends StatelessWidget {
   final VoidCallback aoTocar;
   final double tamanho;
 
+  /// Zerada, abre a compra: mostra um "+" no lugar do saldo.
+  final bool vende;
+
   @override
   Widget build(BuildContext context) {
     final t = tamanho;
     final nome = nomeFerramenta(ferramenta);
-    final ativo = saldo > 0 || armada;
+    final compra = vende && saldo <= 0 && !armada;
+    final ativo = saldo > 0 || armada || compra;
     Widget botao = SizedBox(
       width: t + 8,
       height: t + 8,
@@ -950,13 +955,15 @@ class BotaoFerramenta extends StatelessWidget {
               height: 22,
               padding: const EdgeInsets.symmetric(horizontal: 5),
               decoration: BoxDecoration(
-                color: saldo > 0 ? Cores.vermelho : const Color(0xFF7B9CC2),
+                color: compra
+                    ? Cores.verde
+                    : (saldo > 0 ? Cores.vermelho : const Color(0xFF7B9CC2)),
                 borderRadius: BorderRadius.circular(11),
                 border: Border.all(color: Colors.white, width: 2),
               ),
               alignment: Alignment.center,
               child: Text(
-                '$saldo',
+                compra ? '+' : '$saldo',
                 style: const TextStyle(
                   fontFamily: 'Lilita',
                   fontSize: 13,
@@ -977,10 +984,12 @@ class BotaoFerramenta extends StatelessWidget {
     }
     return Semantics(
       button: true,
-      enabled: saldo > 0,
+      enabled: saldo > 0 || compra,
       selected: armada,
       excludeSemantics: true,
-      label: armada
+      label: compra
+          ? tr('Conseguir mais: {f}', {'f': nome})
+          : armada
           ? tr('Cancelar {f}', {'f': nome})
           : tr('Usar {f}. Disponíveis: {n}', {'f': nome, 'n': saldo}),
       onTap: aoTocar,

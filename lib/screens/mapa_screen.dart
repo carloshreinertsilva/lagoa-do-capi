@@ -371,6 +371,19 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
             ),
           ),
         ),
+        if (widget.dados.dinheiro != null) ...[
+          const SizedBox(width: 8),
+          BotaoRedondo(
+            icone: Icons.storefront_rounded,
+            rotulo: tr('Loja'),
+            estilo: EstiloBotao.verde,
+            tamanho: 50,
+            aoTocar: () =>
+                Rotas.abre(context, Rotas.loja, widget.dados).then((_) {
+                  if (mounted) setState(() {});
+                }),
+          ),
+        ],
         // As estrelas são só a nota de cada fase: não há saldo no topo.
         if (_p.liberada >= Recursos.faseDesafio) ...[
           const SizedBox(width: 8),

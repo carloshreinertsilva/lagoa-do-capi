@@ -187,6 +187,9 @@ class LagoaGame extends FlameGame {
   /// Tutorial: mostra a dica e a mãozinha sem esperar o jogador parar.
   bool dicaImediata = false;
 
+  /// Mostra uma jogada possível a quem fica uns segundos parado.
+  bool dicaParado = true;
+
   bool get ocupado => isLoaded && _cena.ocupado;
 
   late Lagoa lagoa;
@@ -2163,7 +2166,7 @@ class _Cena extends PositionComponent
       }
       if (_dica == null &&
           !_dicaTentada &&
-          (game.dicaImediata || _parado > 7)) {
+          (game.dicaImediata || (game.dicaParado && _parado > 7))) {
         _dicaTentada = true;
         final d = melhorJogada(l, _dicaSorteio, 1, fase: game.fase);
         if (d != null) {

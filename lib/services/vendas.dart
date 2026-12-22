@@ -68,10 +68,46 @@ class Vendas implements VendasDoJogo {
 
   Disponivel get disponivel => Disponivel(
     loja: _loja.disponivel,
-    video: dinheiro.anuncios.temVideo,
+    video:
+        dinheiro.anuncios.temVideo &&
+        perfil.videosDeJogadasHoje(relogio()) <
+            MotorOfertas.videosJogadasPorDia,
+    videoFerramenta: temVideoFerramenta,
     guardadas: _c.continuacoes,
     martelos: _c.ferramenta(FerramentaLoja.martelo),
   );
+
+  /// Ainda dá para ganhar uma ferramenta por vídeo hoje.
+  bool get temVideoFerramenta =>
+      dinheiro.anuncios.temVideo &&
+      perfil.videosDeFerramentaHoje(relogio()) <
+          MotorOfertas.videosFerramentaPorDia;
+
+  @override
+  bool get repoeFerramenta => _loja.disponivel || temVideoFerramenta;
+
+  /// Mostra o vídeo e conta no limite do dia; true se foi visto até o fim.
+  Future<bool> _assiste(
+    BuildContext context,
+    String tipo, {
+    required bool ferramenta,
+  }) async {
+    final visto = await dinheiro.anuncios.video(context);
+    analise.anuncio(tipo: tipo, completo: visto);
+    perfil.video(completo: visto);
+    if (visto) perfil.contaVideoPremiado(relogio(), ferramenta: ferramenta);
+    return visto;
+  }
+
+  /// Uma ferramenta por um vídeo, no meio da fase.
+  Future<bool> videoFerramenta(BuildContext context, FerramentaLoja f) async {
+    if (!temVideoFerramenta) return false;
+    if (!await _assiste(context, 'videoFerramenta', ferramenta: true)) {
+      return false;
+    }
+    await _c.somaFerramenta(f, 1);
+    return true;
+  }
 
   void _comprou(Produto p) {
     analise.compra(produto: p.id, centavos: p.centavos);
@@ -185,11 +221,11 @@ class Vendas implements VendasDoJogo {
       case Opcao.videoJogadas || Opcao.videoMartelo:
         final ctx = contexto?.call();
         if (ctx == null || !ctx.mounted) return Pagamento.falhou;
-        final visto = await dinheiro.anuncios.video(ctx);
-        analise.anuncio(tipo: opcao.name, completo: visto);
-        perfil.video(completo: visto);
-        if (!visto) return Pagamento.falhou;
-        if (opcao == Opcao.videoMartelo) {
+        final ferramenta = opcao == Opcao.videoMartelo;
+        if (!await _assiste(ctx, opcao.name, ferramenta: ferramenta)) {
+          return Pagamento.falhou;
+        }
+        if (ferramenta) {
           await _c.somaFerramenta(FerramentaLoja.martelo, 1);
         }
         return Pagamento.ok;

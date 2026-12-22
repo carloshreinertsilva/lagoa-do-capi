@@ -25,6 +25,7 @@ void main() {
       'remover_anuncios',
       'jogadas_5',
       'martelos_3',
+      'mini_kit',
       'kit_ferramentas',
       'pacote_boas_vindas',
       // Antigos, fora de venda (compras já feitas continuam valendo).
@@ -35,7 +36,7 @@ void main() {
       'estrelas_1000',
       'passe_capi',
     });
-    expect(Produto.values.length, 11);
+    expect(Produto.values.length, 12);
   });
 
   test('à venda: o catálogo novo, com os preços em reais', () {
@@ -45,6 +46,7 @@ void main() {
         'remover_anuncios': r'R$ 9,90',
         'jogadas_5': r'R$ 1,90',
         'martelos_3': r'R$ 4,90',
+        'mini_kit': r'R$ 4,90',
         'kit_ferramentas': r'R$ 9,90',
         'pacote_boas_vindas': r'R$ 4,90',
       },

@@ -170,6 +170,7 @@ void main() {
 
   testWidgets('parado, olha para a jogada quando a dica aparece', (t) async {
     final jogo = await _abre(t);
+    jogo.dicaParado = true;
     final capi = _capi(t);
     final mostra = jogo.aoDica!;
     Offset? onde;

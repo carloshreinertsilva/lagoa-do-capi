@@ -66,6 +66,9 @@ Ganchos montaGanchos(
   desafiarAmigo: desafiarAmigo,
   vendas: vendas,
   aoFimDaPartida: retencao?.fimDePartida,
+  reforco: vendas == null
+      ? null
+      : (context, f) => mostraReforco(context, vendas, f),
 );
 
 /// O único aviso depois de uma vitória. Sem vendas (testes, web sem loja),
