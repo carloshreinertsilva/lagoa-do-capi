@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../core/fases.dart';
 import '../core/lagoa.dart' hide Entrada;
 import '../core/missoes.dart';
+import '../game/capi_reacoes.dart';
 import '../game/cartao_fim.dart';
 import '../game/ganchos.dart';
 import '../game/lagoa_game.dart';
@@ -21,6 +22,7 @@ import '../services/sons.dart';
 import '../ui/kit.dart';
 import '../ui/painel_oferta.dart';
 import '../ui/palette.dart';
+import 'jogo/capi_reativo.dart';
 import 'jogo/efeitos_tela.dart';
 import 'jogo/hud_jogo.dart';
 
@@ -183,7 +185,7 @@ class JogoScreen extends StatefulWidget {
 class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   late LagoaGame _jogo;
   late Fase _fase;
-  bool _carregado = false, _continuou = false, _capiFeliz = false;
+  bool _carregado = false, _continuou = false;
   bool _videoUsado = false, _derrotaContada = false, _aguardando = false;
   bool? _resultado;
   bool _confirmaSair = false;
@@ -193,7 +195,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   String? _banner;
   int? _passoTutorial;
   bool _tutorialPulavel = false;
-  Timer? _timer, _timerBanner, _timerIncentivo, _timerCartao;
+  Timer? _timerBanner, _timerIncentivo, _timerCartao;
 
   // Voos até o placar: a caixa do jogo (origem dos voos), a camada que
   // desenha os voos e uma chave por destino no placar.
@@ -224,8 +226,12 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   );
   int _corVinheta = 0;
 
-  /// Pulos do Capi nos combos grandes.
-  int _pulosCapi = 0;
+  /// O Capi do canto reage sem reconstruir a tela.
+  final _capiReage = CapiReacoes();
+  final _chaveCapi = GlobalKey();
+
+  /// Uma jogada começou e o Capi ainda não soube como terminou.
+  bool _jogadaAberta = false;
 
   /// Fim de fase: o cartão espera as fichas reagirem (derrota: tremem
   /// vermelhas; vitória: os selos estalam em sequência).
@@ -235,8 +241,6 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   /// Cartão "Fase N" de abertura visível (ignora toques no tabuleiro).
   bool _abertura = false;
 
-  /// Conta as comemorações, para o Capi dar um pulinho a cada uma.
-  int _comemoracoes = 0;
   Widget? _bannerIcone;
 
   /// Balãozinho de incentivo do Capi nas últimas jogadas.
@@ -369,6 +373,8 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     _frutasDaTentativa.recomeca();
     _avisoRetencao = null;
     _fase = _monta();
+    _jogadaAberta = false;
+    _capiReage.recomeca();
     final v = _v;
     if (v != null) {
       final tentativa = v.iniciaFase(widget.numero);
@@ -384,13 +390,23 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       ..aoImpacto = _impacto
       ..aoUsarFerramenta = _p.usaFerramenta
       ..dicaImediata = _dicaDoTutorial
-      ..aoJogar = _emModo
-          ? (_) => widget.aoPontos?.call(_jogo.lagoa.pontos)
-          : _jogou;
+      ..aoEstourar = _capiOlhaEstouro
+      ..aoDica = _capiOlhaDica
+      ..aoSurpreender = _capiReage.surpresa
+      ..aoTrocaInvalida = _capiReage.trocaInvalida
+      ..aoJogar = (r) {
+        _capiJogada(r);
+        if (_emModo) {
+          widget.aoPontos?.call(_jogo.lagoa.pontos);
+        } else {
+          _jogou(r);
+        }
+      };
     final jogo = _jogo;
     jogo.loaded.then((_) {
       if (!mounted || jogo != _jogo) return;
       _vivo.alcanca(_fase, jogo.lagoa);
+      _capiReage.metaInicial(_faltaNaMeta);
       setState(() => _carregado = true);
       final demo = widget.fimDeDemonstracao;
       if (demo != null && !_ofertou && _resultado == null && !_continuou) {
@@ -435,6 +451,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       );
     }
     _ultimasJogadas = r;
+    _capiFimDaJogada();
     if (_carregado) {
       _vivo.acerta(
         _fase,
@@ -570,6 +587,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
 
   /// Combo grande: o Capi pula e elogia, e a borda da tela pulsa.
   void _combo(int nivel) {
+    _capiReage.combo(nivel);
     if (!mounted || nivel < 3 || _resultado != null) return;
     final elogio = switch (nivel) {
       3 => tr('Muito bem!'),
@@ -578,23 +596,75 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       _ => tr('Capivástico!'),
     };
     setState(() {
-      _pulosCapi++;
       _corVinheta = min(nivel, 5) - 3;
       _mostraIncentivo(elogio, ms: 1400);
     });
     if (Kit.anima(context)) _vinheta.forward(from: 0);
   }
 
-  void _comemora() {
-    _timer?.cancel();
-    HapticFeedback.lightImpact();
-    setState(() {
-      _capiFeliz = true;
-      _comemoracoes++;
-    });
-    _timer = Timer(const Duration(milliseconds: 1300), () {
-      if (mounted) setState(() => _capiFeliz = false);
-    });
+  void _comemora() => HapticFeedback.lightImpact();
+
+  // -------------------------------------------------------------------------
+  // O Capi do canto
+  // -------------------------------------------------------------------------
+
+  /// Quanto falta para a meta, somando todas; nulo na partida sem meta.
+  int? get _faltaNaMeta => _fase.livre
+      ? null
+      : metasQueFaltaram(
+          _fase,
+          _jogo.lagoa,
+        ).fold<int>(0, (a, m) => a + m.faltou);
+
+  /// Do rosto do Capi até um ponto da tela, no formato do olhar.
+  void _capiOlha(Offset global, void Function(double x, double y) olha) {
+    final caixa = _chaveCapi.currentContext?.findRenderObject();
+    if (!mounted || caixa is! RenderBox || !caixa.hasSize) return;
+    final rosto = caixa.localToGlobal(
+      Offset(caixa.size.width / 2, caixa.size.height * 0.25),
+    );
+    final d = direcaoDoOlhar(rosto, global, MediaQuery.sizeOf(context));
+    olha(d.dx, d.dy);
+  }
+
+  void _capiOlhaLocal(Offset local, void Function(double x, double y) olha) {
+    final jogo = _chaveJogo.currentContext?.findRenderObject();
+    if (jogo is RenderBox) _capiOlha(jogo.localToGlobal(local), olha);
+  }
+
+  void _capiOlhaEstouro(Offset p) => _capiOlhaLocal(p, _capiReage.estouro);
+  void _capiOlhaDica(Offset p) => _capiOlhaLocal(p, _capiReage.dica);
+
+  void _capiDedo(PointerEvent e) => _capiOlha(e.position, _capiReage.dedo);
+
+  /// O trio simples já ganha um sorriso; combos, especiais e resgates têm a
+  /// reação deles na hora em que aparecem na tela.
+  void _capiJogada(Resultado r) {
+    _jogadaAberta = true;
+    final simples =
+        r.niveis < 2 &&
+        r.passos.every(
+          (p) => switch (p) {
+            Limpeza() => p.criadas.isEmpty && p.disparos == 0,
+            Resgate() => false,
+            _ => true,
+          },
+        );
+    if (simples) _capiReage.trioSimples();
+  }
+
+  /// Fim da jogada: humor dele, ou já a vitória ou a derrota, junto com a
+  /// festa do tabuleiro.
+  void _capiFimDaJogada() {
+    if (!_jogadaAberta || _jogo.ocupado) return;
+    _jogadaAberta = false;
+    if (_fase.venceu(_jogo.lagoa)) {
+      _capiReage.terminou(venceu: true);
+    } else if (_jogo.restantes > 0) {
+      _capiReage.fimDaJogada(restantes: _jogo.restantes, falta: _faltaNaMeta);
+    } else if (!_fase.livre) {
+      _capiReage.terminou(venceu: false);
+    }
   }
 
   void _jogou(Resultado r) {
@@ -682,6 +752,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
         }
       }
     }
+    if (venceu || !_fase.livre) _capiReage.terminou(venceu: venceu);
     setState(() {
       _resultado = venceu;
       _confirmaSair = false;
@@ -760,6 +831,9 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       _cartaoVisivel = false;
       _alerta = false;
     });
+    _capiReage
+      ..recomeca()
+      ..metaInicial(_faltaNaMeta);
     _jogo.continuar(jogadas);
   }
 
@@ -893,13 +967,13 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   void dispose() {
     _contaDesistencia();
     _contaDerrota();
-    _timer?.cancel();
     _timerBanner?.cancel();
     _timerIncentivo?.cancel();
     _timerCartao?.cancel();
     _soco.dispose();
     _vinheta.dispose();
     _placar.dispose();
+    _capiReage.dispose();
     super.dispose();
   }
 
@@ -969,10 +1043,6 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     ],
   );
 
-  String get _arquivoCapi => _resultado == false && !_fase.livre
-      ? 'triste'
-      : (_capiFeliz || _resultado == true ? 'comemora' : 'feliz');
-
   Widget _capi(double alt) => SizedBox(
     width: alt * 0.95,
     height: alt,
@@ -981,23 +1051,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       alignment: Alignment.bottomCenter,
       children: [
         Positioned.fill(
-          child: Flutuar(
-            amplitude: 4,
-            child: Pulo(
-              valor: _pulosCapi,
-              child: Quique(
-                valor: _comemoracoes,
-                escala: 0.14,
-                child: Image.asset(
-                  'assets/capi/$_arquivoCapi.webp',
-                  fit: BoxFit.contain,
-                  alignment: Alignment.bottomCenter,
-                  gaplessPlayback: true,
-                  excludeFromSemantics: true,
-                ),
-              ),
-            ),
-          ),
+          child: CapiReativo(key: _chaveCapi, reacoes: _capiReage),
         ),
         if (_incentivo != null)
           Positioned(
@@ -1277,7 +1331,14 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
         ignoring: _abertura,
         child: KeyedSubtree(
           key: _chaveJogo,
-          child: GameWidget(key: ObjectKey(_jogo), game: _jogo),
+          // O Capi segue o dedo; o toque continua sendo do jogo.
+          child: Listener(
+            onPointerDown: _capiDedo,
+            onPointerMove: _capiDedo,
+            onPointerUp: (_) => _capiReage.soltou(),
+            onPointerCancel: (_) => _capiReage.soltou(),
+            child: GameWidget(key: ObjectKey(_jogo), game: _jogo),
+          ),
         ),
       ),
     ),

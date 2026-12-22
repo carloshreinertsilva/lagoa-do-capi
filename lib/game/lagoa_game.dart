@@ -165,6 +165,16 @@ class LagoaGame extends FlameGame {
   /// soco de zoom no cenário, vibração).
   void Function(double forca)? aoImpacto;
 
+  /// Opcionais, para o Capi reagir. Os pontos são em pixels dentro da área do
+  /// jogo: o meio de cada estouro e a jogada que a dica mostra.
+  void Function(Offset local)? aoEstourar, aoDica;
+
+  /// Opcional: peça especial criada ou usada, ferramenta ou filhote salvo.
+  void Function()? aoSurpreender;
+
+  /// Opcional: a troca não juntou nada e voltou.
+  void Function()? aoTrocaInvalida;
+
   /// Jogadas que o placar mostra. Igual a [restantes], menos durante a festa
   /// de bônus da vitória, quando desce de uma em uma até zero.
   int get restantesNaTela =>
@@ -1094,6 +1104,16 @@ class _Cena extends PositionComponent
       }
     }
 
+    if (p.celas.isNotEmpty) {
+      final n = p.celas.length;
+      final c = p.celas.fold(0, (a, x) => a + x.pos.c) / n;
+      final r = p.celas.fold(0, (a, x) => a + x.pos.r) / n;
+      game.aoEstourar?.call(Offset(_x(c), _y(r)));
+    }
+    if (disparos.isNotEmpty || p.criadas.isNotEmpty) {
+      game.aoSurpreender?.call();
+    }
+
     // Antecipação: o especial incha e brilha antes de soltar.
     if (anima && especiais.isNotEmpty) {
       for (final s in especiais) {
@@ -1412,6 +1432,7 @@ class _Cena extends PositionComponent
     }
     _som('salvo.wav', 0.8);
     game.aoComemorar?.call();
+    game.aoSurpreender?.call();
     await _espera(380);
   }
 
@@ -1561,6 +1582,7 @@ class _Cena extends PositionComponent
         if (l.bloqueada(q.r, q.c)) _blocoTreme[q.r * _w + q.c] = 0.3;
       }
       _som('invalido.wav', 0.6);
+      game.aoTrocaInvalida?.call();
       ocupado = false;
       return;
     }
@@ -1589,6 +1611,7 @@ class _Cena extends PositionComponent
         ),
       ]);
       _som('invalido.wav', 0.6);
+      game.aoTrocaInvalida?.call();
       await Future.wait([
         _anima(
           sa,
@@ -2144,6 +2167,9 @@ class _Cena extends PositionComponent
           _dica = d;
           _dicaA = l.cel[d.a.r][d.a.c]?.id ?? -1;
           _dicaB = l.cel[d.b.r][d.b.c]?.id ?? -1;
+          game.aoDica?.call(
+            Offset(_x((d.a.c + d.b.c) / 2), _y((d.a.r + d.b.r) / 2)),
+          );
         }
       }
     }
