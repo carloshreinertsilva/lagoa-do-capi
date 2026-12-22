@@ -16,6 +16,7 @@ import '../services/sons.dart';
 import '../ui/kit.dart';
 import '../ui/palette.dart';
 import 'efeitos.dart';
+import 'elogios.dart';
 import 'pintura_bloqueios.dart';
 import 'pintura_tabuleiro.dart';
 
@@ -155,7 +156,7 @@ class LagoaGame extends FlameGame {
   void Function(Ferramenta)? aoUsarFerramenta;
 
   /// Opcional: cada combo (nível ≥ 2), com o nível, no instante do elogio.
-  void Function(int nivel)? aoCombo;
+  void Function(int nivel, String elogio)? aoCombo;
 
   /// Opcional: algo saiu do tabuleiro e conta para uma meta (fruta coletada,
   /// filhote salvo, lodo limpo) ou rendeu pontos de uma jogada.
@@ -164,6 +165,16 @@ class LagoaGame extends FlameGame {
   /// Opcional: impacto forte na cena (0 a 1), para a tela reagir (clarão,
   /// soco de zoom no cenário, vibração).
   void Function(double forca)? aoImpacto;
+
+  /// Opcionais, para o Capi reagir. Os pontos são em pixels dentro da área do
+  /// jogo: o meio de cada estouro e a jogada que a dica mostra.
+  void Function(Offset local)? aoEstourar, aoDica;
+
+  /// Opcional: peça especial criada ou usada, ferramenta ou filhote salvo.
+  void Function()? aoSurpreender;
+
+  /// Opcional: a troca não juntou nada e voltou.
+  void Function()? aoTrocaInvalida;
 
   /// Jogadas que o placar mostra. Igual a [restantes], menos durante a festa
   /// de bônus da vitória, quando desce de uma em uma até zero.
@@ -848,14 +859,16 @@ class _Cena extends PositionComponent
     );
   }
 
+  /// Vale para o app todo: trocar de fase não recomeça as palavras.
+  static final _elogios = Elogios();
+
   void _elogio(int nivel) {
     if (nivel < 2) return;
-    final (t, som) = switch (nivel) {
-      2 => (tr('Boa!'), 'praise2.wav'),
-      3 => (tr('Muito bem!'), 'praise3.wav'),
-      4 => (tr('Incrível!'), 'praise3.wav'),
-      5 => (tr('Espetacular!'), 'praise4.wav'),
-      _ => (tr('Capivástico!'), 'praise4.wav'),
+    final t = tr(_elogios.proxima(nivel));
+    final som = switch (nivel) {
+      2 => 'praise2.wav',
+      3 || 4 => 'praise3.wav',
+      _ => 'praise4.wav',
     };
     _mostraFaixa(
       t,
@@ -869,7 +882,7 @@ class _Cena extends PositionComponent
     }
     _som(som, 0.8);
     if (nivel >= 4) _impacto(0.5);
-    game.aoCombo?.call(nivel);
+    game.aoCombo?.call(nivel, t);
     game.aoComemorar?.call();
   }
 
@@ -1092,6 +1105,16 @@ class _Cena extends PositionComponent
         disparos.add((x.pos, e));
         especiais.add(s);
       }
+    }
+
+    if (p.celas.isNotEmpty) {
+      final n = p.celas.length;
+      final c = p.celas.fold(0, (a, x) => a + x.pos.c) / n;
+      final r = p.celas.fold(0, (a, x) => a + x.pos.r) / n;
+      game.aoEstourar?.call(Offset(_x(c), _y(r)));
+    }
+    if (disparos.isNotEmpty || p.criadas.isNotEmpty) {
+      game.aoSurpreender?.call();
     }
 
     // Antecipação: o especial incha e brilha antes de soltar.
@@ -1412,6 +1435,7 @@ class _Cena extends PositionComponent
     }
     _som('salvo.wav', 0.8);
     game.aoComemorar?.call();
+    game.aoSurpreender?.call();
     await _espera(380);
   }
 
@@ -1561,6 +1585,7 @@ class _Cena extends PositionComponent
         if (l.bloqueada(q.r, q.c)) _blocoTreme[q.r * _w + q.c] = 0.3;
       }
       _som('invalido.wav', 0.6);
+      game.aoTrocaInvalida?.call();
       ocupado = false;
       return;
     }
@@ -1589,6 +1614,7 @@ class _Cena extends PositionComponent
         ),
       ]);
       _som('invalido.wav', 0.6);
+      game.aoTrocaInvalida?.call();
       await Future.wait([
         _anima(
           sa,
@@ -2144,6 +2170,9 @@ class _Cena extends PositionComponent
           _dica = d;
           _dicaA = l.cel[d.a.r][d.a.c]?.id ?? -1;
           _dicaB = l.cel[d.b.r][d.b.c]?.id ?? -1;
+          game.aoDica?.call(
+            Offset(_x((d.a.c + d.b.c) / 2), _y((d.a.r + d.b.r) / 2)),
+          );
         }
       }
     }

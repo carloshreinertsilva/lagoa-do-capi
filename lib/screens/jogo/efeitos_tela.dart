@@ -365,62 +365,6 @@ class _FaiscasPainter extends CustomPainter {
 // Pequenos efeitos da tela
 // ---------------------------------------------------------------------------
 
-/// Pulo vertical (o Capi comemorando) sempre que [valor] muda.
-class Pulo extends StatefulWidget {
-  const Pulo({
-    super.key,
-    required this.valor,
-    required this.child,
-    this.altura = 18,
-  });
-  final Object? valor;
-  final Widget child;
-  final double altura;
-
-  @override
-  State<Pulo> createState() => _PuloState();
-}
-
-class _PuloState extends State<Pulo> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 460),
-  );
-
-  @override
-  void didUpdateWidget(Pulo old) {
-    super.didUpdateWidget(old);
-    if (old.valor != widget.valor && Kit.anima(context)) _c.forward(from: 0);
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    builder: (_, filho) {
-      final t = _c.value;
-      // Sobe, cai e amassa um pouquinho ao pousar.
-      final alto = sin(t * pi);
-      final amassa = t > 0.8 ? sin((t - 0.8) / 0.2 * pi) * 0.08 : 0.0;
-      return Transform.translate(
-        offset: Offset(0, -widget.altura * alto),
-        child: Transform.scale(
-          scaleX: 1 + amassa,
-          scaleY: 1 - amassa,
-          alignment: Alignment.bottomCenter,
-          child: filho,
-        ),
-      );
-    },
-    child: widget.child,
-  );
-}
-
 /// Treme de um lado para o outro por ~500 ms quando [ativo] liga.
 class Tremor extends StatelessWidget {
   const Tremor({super.key, required this.ativo, required this.child});

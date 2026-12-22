@@ -2,6 +2,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:capimatch/game/elogios.dart';
+import 'package:capimatch/l10n/textos.dart';
 import 'package:capimatch/core/fases.dart';
 import 'package:capimatch/game/lagoa_game.dart';
 import 'package:capimatch/l10n/idioma.dart';
@@ -156,11 +158,35 @@ void main() {
       1,
       extra: {'viu_tutorial_1': true, 'viu_tutorial_2': true},
     );
-    jogo.aoCombo!(4);
+    jogo.aoCombo!(4, 'Incrível!');
     await t.pump(const Duration(milliseconds: 100));
     expect(find.text('Incrível!'), findsOneWidget);
     await t.pump(const Duration(milliseconds: 1600));
     expect(find.text('Incrível!'), findsNothing);
+    await _fecha(t);
+  });
+
+  testWidgets('todo elogio cabe no balão numa tela estreita', (t) async {
+    final jogo = await _abre(
+      t,
+      1,
+      extra: {'viu_tutorial_1': true, 'viu_tutorial_2': true},
+    );
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pump();
+    for (final p in Elogios.palavras.values.expand((l) => l)) {
+      for (final s in [p, Textos.mapa[p]!['en']!, Textos.mapa[p]!['es']!]) {
+        jogo.aoCombo!(4, s);
+        await t.pump(const Duration(milliseconds: 100));
+        expect(find.text(s), findsOneWidget);
+        final r = t.getRect(find.text(s));
+        expect(r.left >= 0 && r.right <= 320, isTrue, reason: '$s: $r');
+        expect(t.takeException(), isNull, reason: s);
+      }
+    }
+    await t.pump(const Duration(milliseconds: 1600));
     await _fecha(t);
   });
 
@@ -223,7 +249,7 @@ void main() {
     }
     jogo.aoVoo!(const Voo(TipoVoo.filhote, Offset(100, 100)));
     jogo.aoImpacto!(1);
-    jogo.aoCombo!(6);
+    jogo.aoCombo!(6, 'Que cascata!');
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 80));
     }

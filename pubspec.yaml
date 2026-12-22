@@ -1,7 +1,7 @@
 name: capimatch
 description: "CapiMatch!: junte frutas e leve os filhotes até a superfície."
 publish_to: 'none'
-version: 1.2.0+3
+version: 1.4.0+5
 
 environment:
   sdk: ^3.13.5
@@ -37,6 +37,7 @@ flutter:
     - assets/audio/
     - assets/bichos/
     - assets/capi/
+    - assets/capi/gestos/
     - assets/capi/itens/
     - assets/frutas/
     - assets/fundos/
