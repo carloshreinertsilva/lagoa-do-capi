@@ -1050,7 +1050,8 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
         ),
         if (_incentivo != null)
           Positioned(
-            left: alt * 0.3,
+            // Ao lado da cabeça: em cima dela, tapava os olhos no pulo.
+            left: alt * 0.92,
             bottom: alt * 0.86,
             child: IgnorePointer(
               child: Semantics(

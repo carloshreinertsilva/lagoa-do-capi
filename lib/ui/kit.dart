@@ -525,7 +525,11 @@ class TextoContorno extends StatelessWidget {
 
   final String texto;
   final double tamanho;
-  final Color cor, contorno;
+  final Color cor;
+
+  /// Cor do traço e da sombra; nulo = só o preenchimento (texto escuro: uma
+  /// sombra da mesma cor engole o pingo do "i").
+  final Color? contorno;
 
   /// Largura do traço; padrão = tamanho * 0.16.
   final double? espessura;
@@ -546,6 +550,14 @@ class TextoContorno extends StatelessWidget {
         decoration: TextDecoration.none,
       ),
     );
+    final contorno = this.contorno;
+    final cheio = Text(
+      texto,
+      textAlign: alinhamento,
+      maxLines: maxLinhas,
+      style: base.copyWith(color: cor),
+    );
+    if (contorno == null) return cheio;
     final traco = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = espessura ?? tamanho * 0.16
@@ -572,12 +584,7 @@ class TextoContorno extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          texto,
-          textAlign: alinhamento,
-          maxLines: maxLinhas,
-          style: base.copyWith(color: cor),
-        ),
+        cheio,
       ],
     );
   }
@@ -716,8 +723,7 @@ class FaixaTitulo extends StatelessWidget {
                   texto,
                   tamanho: tamanho,
                   cor: tom.texto,
-                  contorno: tom.contorno ?? Cores.marrom,
-                  espessura: tom.contorno == null ? 0.01 : null,
+                  contorno: tom.contorno,
                   maxLinhas: 1,
                 ),
               ),
