@@ -21,6 +21,11 @@ com o "sim" dele.**
 
 O app é só para iPhone: não pede prints de iPad.
 
+O tamanho obrigatório no App Store Connect é o de 6,3" (1206x2622); o de 6,9" é
+opcional e também foi enviado. Para gerar o de 6,3":
+`python tool/loja/reduzir_apple.py <saida>`. Os dois vão pelo Gerenciador de
+mídia, um idioma por vez.
+
 Para refazer os prints: `ALTURA=846 node tool/loja/capturar.cjs …` e depois
 `python tool/loja/montar.py <telas> apple`.
 
