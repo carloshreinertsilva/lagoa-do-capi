@@ -23,15 +23,35 @@ void main() {
   test('os IDs são únicos e batem com o cadastro das lojas', () {
     expect(Produto.values.map((p) => p.id).toSet(), {
       'remover_anuncios',
+      'jogadas_5',
+      'martelos_3',
+      'kit_ferramentas',
+      'pacote_boas_vindas',
+      // Antigos, fora de venda (compras já feitas continuam valendo).
       'pacote_inicial',
       'continuacoes_5',
-      'kit_ferramentas',
       'estrelas_150',
       'estrelas_400',
       'estrelas_1000',
       'passe_capi',
     });
-    expect(Produto.values.length, 8);
+    expect(Produto.values.length, 11);
+  });
+
+  test('à venda: o catálogo novo, com os preços em reais', () {
+    expect(
+      {for (final p in Produto.vitrine) p.id: p.precoBase},
+      {
+        'remover_anuncios': r'R$ 9,90',
+        'jogadas_5': r'R$ 1,90',
+        'martelos_3': r'R$ 4,90',
+        'kit_ferramentas': r'R$ 9,90',
+        'pacote_boas_vindas': r'R$ 4,90',
+      },
+    );
+    for (final p in Produto.vitrine) {
+      expect(p.precoBase, contains('${p.centavos ~/ 100},'));
+    }
   });
 
   test('na App Store o ID leva o prefixo, e a volta acha o produto', () {
@@ -44,9 +64,13 @@ void main() {
     }
   });
 
-  test('só anúncios e Pacote Inicial são compra única', () {
+  test('anúncios e os pacotes de boas-vindas são compra única', () {
     final unicas = Produto.values.where((p) => !p.consumivel).toList();
-    expect(unicas, [Produto.removerAnuncios, Produto.pacoteInicial]);
+    expect(unicas, [
+      Produto.removerAnuncios,
+      Produto.pacoteBoasVindas,
+      Produto.pacoteInicial,
+    ]);
   });
 
   group('entrega idempotente', () {
@@ -70,6 +94,31 @@ void main() {
       for (final f in FerramentaLoja.values) {
         expect(m.c.ferramenta(f), 3);
       }
+    });
+
+    test('+5 jogadas e martelos entregam uma vez por compra', () async {
+      final m = _monta();
+      await Entrega.aplicar(m.c, Produto.jogadas5, compraId: 'j1');
+      await Entrega.aplicar(m.c, Produto.jogadas5, compraId: 'j1');
+      await Entrega.aplicar(m.c, Produto.jogadas5, compraId: 'j2');
+      expect(m.c.continuacoes, 2);
+      await Entrega.aplicar(m.c, Produto.martelos3, compraId: 'm');
+      await Entrega.aplicar(m.c, Produto.martelos3, compraId: 'm');
+      expect(m.c.ferramenta(FerramentaLoja.martelo), 3);
+      expect(m.c.ferramenta(FerramentaLoja.pa), 0);
+    });
+
+    test('boas-vindas: 3 de cada ferramenta e 3 usos, uma vez só', () async {
+      final m = _monta();
+      await Entrega.aplicar(m.c, Produto.pacoteBoasVindas, compraId: 'b1');
+      await Entrega.aplicar(m.c, Produto.pacoteBoasVindas, compraId: 'b2');
+      for (final f in FerramentaLoja.values) {
+        expect(m.c.ferramenta(f), ferramentasBoasVindas);
+      }
+      expect(m.c.continuacoes, jogadasBoasVindas);
+      expect(m.c.possui('pacote_boas_vindas'), isTrue);
+      // Não tira os anúncios: isso é outro produto.
+      expect(m.c.semAnuncios, isFalse);
     });
 
     test('o saldo da ferramenta usa a chave do jogo', () async {
@@ -109,40 +158,28 @@ void main() {
     });
   });
 
-  group('ofertas no tempo', () {
+  group('produtos antigos fora de venda', () {
     final inicio = DateTime(2026, 11, 1, 10);
 
-    test('Pacote Inicial só nos 3 primeiros dias', () async {
+    test('Pacote Inicial e pacotes de estrelas não aparecem mais', () async {
       final m = _monta();
       await m.c.registraPrimeiraAbertura(inicio);
-      await m.c.registraPrimeiraAbertura(inicio.add(const Duration(days: 9)));
-      expect(m.c.primeiraAbertura, inicio);
-      expect(Entrega.mostraPacoteInicial(m.c, inicio), isTrue);
-      expect(
-        Entrega.mostraPacoteInicial(m.c, inicio.add(const Duration(days: 3))),
-        isFalse,
-      );
-      await Entrega.aplicar(m.c, Produto.removerAnuncios);
       expect(Entrega.mostraPacoteInicial(m.c, inicio), isFalse);
-    });
-
-    test('pacotes de estrelas só depois da primeira semana', () async {
-      final m = _monta();
-      await m.c.registraPrimeiraAbertura(inicio);
       expect(
         Entrega.mostraPacotesDeEstrelas(
           m.c,
-          inicio.add(const Duration(days: 6, hours: 23)),
+          inicio.add(const Duration(days: 30)),
         ),
         isFalse,
       );
-      expect(
-        Entrega.mostraPacotesDeEstrelas(
-          m.c,
-          inicio.add(const Duration(days: 7)),
-        ),
-        isTrue,
-      );
+      for (final p in [
+        Produto.pacoteInicial,
+        Produto.continuacoes5,
+        Produto.estrelas150,
+        Produto.passeCapi,
+      ]) {
+        expect(Produto.vitrine, isNot(contains(p)));
+      }
     });
   });
 
@@ -188,5 +225,23 @@ void main() {
       await sem.comprar(Produto.estrelas150),
       ResultadoCompra.indisponivel,
     );
+  });
+
+  test('âncora do pacote de boas-vindas sai dos preços do catálogo', () {
+    // Kit (R$ 9,90) + 3 × +5 jogadas (R$ 1,90) = R$ 15,60.
+    expect(
+      AncoraBoasVindas.centavos,
+      Produto.kitFerramentas.centavos + 3 * Produto.jogadas5.centavos,
+    );
+    expect(AncoraBoasVindas.texto, r'R$ 15,60');
+    expect(AncoraBoasVindas.desconto, 69);
+    expect(AncoraBoasVindas.valeCom((p) => p.precoBase), isTrue);
+    // Com a loja respondendo o mesmo preço (com espaço especial), vale.
+    expect(
+      AncoraBoasVindas.valeCom((p) => p.precoBase.replaceAll(' ', '\u00a0')),
+      isTrue,
+    );
+    // Outra moeda ou outro preço: não mostra conta que não fecha.
+    expect(AncoraBoasVindas.valeCom((p) => r'US$ 0.99'), isFalse);
   });
 }

@@ -6,10 +6,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase (estatísticas de uso). O google-services.json fica fora do
+// repositório (docs/firebase.md): sem ele, o build segue sem o plugin e o jogo
+// apenas não envia nada.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // ID do app no AdMob (único lugar no Android; no iOS fica em
-// ios/Runner/Info.plist). Por enquanto é o ID de TESTE do Google: troque pelo
-// ID real antes da produção (docs/lojas.md).
-val admobAppId = "ca-app-pub-3940256099942544~3347511713"
+// ios/Runner/Info.plist). App "CapiMatch!" do AdMob, criado em 21/12/2026. Em
+// depuração os blocos continuam os de teste (lib/ads/ad_config.dart).
+val admobAppId = "ca-app-pub-2477171262502738~7624632000"
 
 // A chave de envio da Google Play fica fora do repositório: em
 // android/key.properties (no computador) ou em variáveis de ambiente (no CI,
@@ -25,10 +32,14 @@ val uploadStoreFile = signingValue("storeFile", "CAPI_KEYSTORE_PATH")
 
 android {
     namespace = "com.capimatch.app"
-    compileSdk = flutter.compileSdkVersion
+    // 37: o flutter_local_notifications (lembrete diário) exige; o alvo
+    // (targetSdk) continua o do Flutter.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications (lembrete diário) usa java.time.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -80,4 +91,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

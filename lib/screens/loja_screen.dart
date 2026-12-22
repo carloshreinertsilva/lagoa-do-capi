@@ -8,12 +8,14 @@ import '../core/passe.dart';
 import '../game/cartao_fim.dart' show imagemFerramenta;
 import '../l10n/idioma.dart';
 import '../l10n/textos_loja.dart';
+import '../recursos.dart';
 import '../services/colecao.dart';
 import '../shop/carteira.dart';
 import '../shop/dinheiro.dart';
 import '../shop/loja_service.dart';
 import '../shop/produtos.dart';
 import '../ui/kit.dart';
+import '../ui/painel_oferta.dart' show AncoraPreco, MedalhaJogadas, SeloOferta;
 import '../ui/palette.dart';
 import '../ui/tela_capi.dart';
 import 'rotas.dart';
@@ -88,6 +90,10 @@ class _LojaScreenState extends State<LojaScreen> {
   Carteira get _c => _d.carteira;
   LojaService get _loja => _d.loja;
   DateTime get _agora => (widget.relogio ?? DateTime.now)();
+
+  bool get _mostraBoasVindas =>
+      (widget.dados.vendas?.perfil.boasVindasOferecida ?? false) &&
+      !_c.possui(Produto.pacoteBoasVindas.id);
 
   Future<void> _comprar(Produto p) async {
     if (_comprando != null) return;
@@ -181,7 +187,9 @@ class _LojaScreenState extends State<LojaScreen> {
     builder: (context, _) => TelaCapi(
       titulo: trLoja('Loja do Capi'),
       escurecer: 0.32,
-      direita: SaldoEstrelas(saldo: _c.saldo),
+      direita: Recursos.compraComEstrelas
+          ? SaldoEstrelas(saldo: _c.saldo)
+          : null,
       corpo: _lista(),
     ),
   );
@@ -217,6 +225,28 @@ class _LojaScreenState extends State<LojaScreen> {
               destaque: true,
             ),
           ),
+        // O pacote de boas-vindas fica na loja depois de oferecido, até ser
+        // comprado. Sem prazo.
+        if (_mostraBoasVindas)
+          entra(
+            _item(
+              Produto.pacoteBoasVindas,
+              medalhao: Medalhao(
+                cor: Cores.ouroEscuro,
+                tamanho: 64,
+                imagem: _trioFerramentas(),
+              ),
+              destaque: true,
+              ancora: AncoraBoasVindas.valeCom(_loja.preco)
+                  ? AncoraPreco(
+                      antes: AncoraBoasVindas.texto,
+                      agora: _loja.preco(Produto.pacoteBoasVindas),
+                      desconto: AncoraBoasVindas.desconto,
+                      claro: true,
+                    )
+                  : null,
+            ),
+          ),
         if (_c.semAnuncios)
           entra(
             FichaOpcao(
@@ -238,19 +268,35 @@ class _LojaScreenState extends State<LojaScreen> {
               ),
             ),
           ),
-        entra(_linhaPasse(agora)),
+        if (Recursos.passe) entra(_linhaPasse(agora)),
         entra(TituloSecao(trLoja('Para levar à partida'))),
         entra(
           _item(
-            Produto.continuacoes5,
+            Produto.jogadas5,
             medalhao: const Medalhao(
-              icone: Icons.more_time_rounded,
               cor: Cores.azulBotao,
               tamanho: 56,
+              imagem: MedalhaJogadas(tamanho: 44),
             ),
-            etiqueta: trLoja('Você tem {n} usos guardados', {
-              'n': _c.continuacoes,
-            }),
+            etiqueta: _c.continuacoes > 0
+                ? trLoja('Você tem {n} usos guardados', {'n': _c.continuacoes})
+                : null,
+          ),
+        ),
+        entra(
+          _item(
+            Produto.martelos3,
+            medalhao: Medalhao(
+              cor: Cores.painel2,
+              tamanho: 56,
+              imagem: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Image.asset(
+                  imagemFerramentaLoja(FerramentaLoja.martelo),
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
           ),
         ),
         entra(
@@ -261,14 +307,17 @@ class _LojaScreenState extends State<LojaScreen> {
               tamanho: 56,
               imagem: _trioFerramentas(),
             ),
+            selo: tr('Melhor valor'),
           ),
         ),
-        entra(TituloSecao(trLoja('Gaste suas estrelas'))),
-        for (final f in FerramentaLoja.values) entra(_ferramenta(f)),
-        for (final c in Colecao.chapeus)
-          if (Economia.precoChapeu.containsKey(c.id) &&
-              !widget.dados.colecao.liberado(c))
-            entra(_chapeuAVenda(c)),
+        if (Recursos.compraComEstrelas) ...[
+          entra(TituloSecao(trLoja('Gaste suas estrelas'))),
+          for (final f in FerramentaLoja.values) entra(_ferramenta(f)),
+          for (final c in Colecao.chapeus)
+            if (Economia.precoChapeu.containsKey(c.id) &&
+                !widget.dados.colecao.liberado(c))
+              entra(_chapeuAVenda(c)),
+        ],
         if (Entrega.mostraPacotesDeEstrelas(_c, agora)) ...[
           entra(TituloSecao(trLoja('Estrelas'))),
           for (final (k, p) in [
@@ -347,27 +396,35 @@ class _LojaScreenState extends State<LojaScreen> {
         ],
       ),
     );
-    return PainelCapi(
-      raio: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      child: Wrap(
-        alignment: WrapAlignment.spaceEvenly,
-        spacing: 14,
-        runSpacing: 6,
-        children: [
-          for (final f in FerramentaLoja.values)
+    return Semantics(
+      container: true,
+      label: tr('Seu estoque'),
+      child: PainelCapi(
+        raio: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Wrap(
+          alignment: WrapAlignment.spaceEvenly,
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            for (final f in FerramentaLoja.values)
+              ficha(
+                Image.asset(
+                  imagemFerramentaLoja(f),
+                  excludeFromSemantics: true,
+                ),
+                _c.ferramenta(f),
+                '${nomeFerramentaLoja(f)}. '
+                '${trLoja('Você tem {n}', {'n': _c.ferramenta(f)})}',
+              ),
             ficha(
-              Image.asset(imagemFerramentaLoja(f), excludeFromSemantics: true),
-              _c.ferramenta(f),
-              '${nomeFerramentaLoja(f)}. '
-              '${trLoja('Você tem {n}', {'n': _c.ferramenta(f)})}',
+              const MedalhaJogadas(tamanho: 28),
+              _c.continuacoes,
+              '${tr('+5 jogadas')}. '
+              '${trLoja('Você tem {n} usos guardados', {'n': _c.continuacoes})}',
             ),
-          ficha(
-            const Icon(Icons.more_time_rounded, color: Cores.borda, size: 26),
-            _c.continuacoes,
-            trLoja('Você tem {n} usos guardados', {'n': _c.continuacoes}),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -416,6 +473,8 @@ class _LojaScreenState extends State<LojaScreen> {
     required Widget medalhao,
     String? etiqueta,
     bool destaque = false,
+    Widget? ancora,
+    String? selo,
   }) {
     final preco = _loja.preco(p);
     final comprando = _comprando == p;
@@ -430,6 +489,8 @@ class _LojaScreenState extends State<LojaScreen> {
         'preco': preco,
       }),
       destaque: destaque,
+      ancora: ancora,
+      selo: selo,
       aoTocar: comprando ? null : () => _comprar(p),
     );
   }
@@ -557,7 +618,15 @@ class _CartaoProduto extends StatelessWidget {
     this.etiqueta,
     this.destaque = false,
     this.estrelas = false,
+    this.ancora,
+    this.selo,
   });
+
+  /// Preço antigo riscado e desconto (pacote de boas-vindas).
+  final Widget? ancora;
+
+  /// Selo no canto ("Melhor valor").
+  final String? selo;
 
   final Widget medalhao;
   final String nome;
@@ -578,16 +647,26 @@ class _CartaoProduto extends StatelessWidget {
     // do cartão.
     final botao = Semantics(
       container: true,
-      child: BotaoCapi(
-        texto: preco,
-        rotulo: rotulo,
-        estilo: estrelas ? EstiloBotao.ouro : EstiloBotao.verde,
-        prefixo: estrelas ? const EstrelaCapi(tamanho: 22) : null,
-        altura: 46,
-        tamanhoTexto: 19,
-        pulsar: destaque,
-        aoTocar: aoTocar,
-      ),
+      child: estrelas
+          ? BotaoCapi(
+              texto: preco,
+              rotulo: rotulo,
+              estilo: EstiloBotao.ouro,
+              prefixo: const EstrelaCapi(tamanho: 22),
+              altura: 46,
+              tamanhoTexto: 19,
+              pulsar: destaque,
+              aoTocar: aoTocar,
+            )
+          // Dinheiro de verdade: o mesmo botão de compra das ofertas. Só o
+          // destaque pulsa, para a lista não virar um pisca-pisca.
+          : BotaoCompra(
+              texto: preco,
+              rotulo: rotulo,
+              altura: 50,
+              pulsa: destaque,
+              aoTocar: aoTocar,
+            ),
     );
     final info = Row(
       children: [
@@ -627,6 +706,7 @@ class _CartaoProduto extends StatelessWidget {
                   ).copyWith(shadows: destaque ? [] : null),
                 ),
               ],
+              if (ancora != null) ...[const SizedBox(height: 6), ancora!],
             ],
           ),
         ),
@@ -651,23 +731,36 @@ class _CartaoProduto extends StatelessWidget {
               ),
       ),
     );
+    final caixa = destaque
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Cores.ouro.withValues(alpha: 0.6),
+                  blurRadius: 18,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
+            child: painel,
+          )
+        : painel;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: destaque
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Cores.ouro.withValues(alpha: 0.6),
-                    blurRadius: 18,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-              child: painel,
-            )
-          : painel,
+      padding: EdgeInsets.only(bottom: 12, top: selo == null ? 0 : 8),
+      child: selo == null
+          ? caixa
+          : Stack(
+              clipBehavior: Clip.none,
+              children: [
+                caixa,
+                Positioned(
+                  top: -10,
+                  right: 10,
+                  child: SeloOferta(selo!, cor: const Color(0xFF2FA84F)),
+                ),
+              ],
+            ),
     );
   }
 }

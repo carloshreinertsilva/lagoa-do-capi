@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:capimatch/l10n/textos.dart';
+import 'package:capimatch/lembretes/lembrete.dart';
+import 'package:capimatch/promo/mais_jogos.dart';
 
 void main() {
   test('todo texto tem inglês e espanhol', () {
@@ -19,12 +21,17 @@ void main() {
       }
     }
     usados.addAll(['acerolas', 'cajus', 'jabuticabas', 'limões', 'cocos']);
+    // Lembretes e chamadas dos outros jogos, traduzidos com tr(variável).
+    usados.addAll(Lembrete.mensagens);
+    usados.addAll(jogosDoCapi.map((j) => j.frase));
     expect(usados.length, greaterThan(25));
-    for (final t in usados) {
-      final m = Textos.mapa[t];
-      expect(m, isNotNull, reason: 'sem tradução: $t');
-      expect(m!['en'], isNotEmpty, reason: 'sem inglês: $t');
-      expect(m['es'], isNotEmpty, reason: 'sem espanhol: $t');
-    }
+    // Lista tudo o que falta de uma vez.
+    final faltam = [
+      for (final t in usados)
+        if ((Textos.mapa[t]?['en'] ?? '').isEmpty ||
+            (Textos.mapa[t]?['es'] ?? '').isEmpty)
+          t,
+    ];
+    expect(faltam, isEmpty, reason: 'sem tradução:\n${faltam.join('\n')}');
   });
 }

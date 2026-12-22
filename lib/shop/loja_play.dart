@@ -116,6 +116,12 @@ class LojaPlay extends LojaService {
       case PurchaseStatus.purchased || PurchaseStatus.restored:
         final produto = Produto.porId(id);
         if (produto != null) {
+          final nova =
+              compra.status == PurchaseStatus.purchased &&
+              (produto.consumivel
+                  ? !carteira.compraEntregue(_idDaCompra(compra))
+                  : !carteira.possui(produto.id));
+          if (nova) aoComprar?.call(produto);
           await Entrega.aplicar(
             carteira,
             produto,

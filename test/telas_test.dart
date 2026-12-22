@@ -57,29 +57,40 @@ void main() {
             final sem = t.ensureSemantics();
             await _mostra(t, MenuScreen(dados: d));
             expect(t.takeException(), isNull);
-            for (final r in [
-              'Desafio do dia',
-              'Duelo',
-              'Loja',
-              'Guarda-roupa',
-              'Ajustes',
-            ]) {
+            // Menu simples: Jogar, Ajustes e a lojinha no canto.
+            for (final r in ['Loja', 'Ajustes']) {
               expect(find.bySemanticsLabel(tr(r)), findsOneWidget);
             }
-            expect(find.bySemanticsLabel(RegExp(tr('Jogar'))), findsOneWidget);
+            // O desafio vai para o mapa, o duelo para a vitória; missões e
+            // guarda-roupa ficam desligados (lib/recursos.dart).
+            for (final r in ['Desafio do dia', 'Duelo', 'Guarda-roupa']) {
+              expect(find.bySemanticsLabel(tr(r)), findsNothing);
+            }
+            expect(find.bySemanticsLabel(RegExp(tr('Missões'))), findsNothing);
+            expect(
+              find.bySemanticsLabel(RegExp('^${tr('Jogar')} ')),
+              findsOneWidget,
+            );
             sem.dispose();
           });
         }
       }
     }
 
-    testWidgets('atalho do Desafio abre a tela do modo', (t) async {
+    testWidgets('Ajustes abre a tela de ajustes', (t) async {
       _tamanho(t, 375, 700);
       await _mostra(t, MenuScreen(dados: _dados()));
-      await t.tap(find.text('Desafio do dia'));
+      await t.tap(find.text('Ajustes'));
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
-      expect(find.text('Começar desafio'), findsOneWidget);
+      expect(find.text('Idioma'), findsOneWidget);
+    });
+
+    testWidgets('mostra os outros jogos do Capi', (t) async {
+      _tamanho(t, 390, 844);
+      await _mostra(t, MenuScreen(dados: _dados()));
+      expect(find.text('Mais jogos do Capi'), findsOneWidget);
+      expect(find.text('CapiBlocks'), findsOneWidget);
     });
   });
 
@@ -169,10 +180,11 @@ void main() {
     });
 
     testWidgets('apagar pede confirmação na própria tela', (t) async {
-      _tamanho(t, 320, 800);
+      _tamanho(t, 320, 1100);
       final p = PreferenciasEmMemoria()..setInt('liberada', 9);
       final d = _dadosDe(p);
       await _mostra(t, AjustesScreen(dados: d));
+      await t.scrollUntilVisible(find.text('Apagar meus dados'), 100);
       await t.tap(find.text('Apagar meus dados'));
       await t.pump();
       expect(find.text('Apagar tudo'), findsOneWidget);
@@ -213,6 +225,21 @@ void main() {
         expect(t.takeException(), isNull);
       });
     }
+
+    testWidgets('lembrete e estatísticas vêm ligados e desligam', (t) async {
+      _tamanho(t, 320, 900);
+      final p = PreferenciasEmMemoria();
+      final d = _dadosDe(p);
+      await _mostra(t, AjustesScreen(dados: d));
+      expect(d.ajustes.lembrete, isTrue);
+      expect(d.ajustes.estatisticas, isTrue);
+      await t.tap(find.text('Estatísticas de uso'));
+      await t.pump();
+      expect(p.getBool('estatisticas'), isFalse);
+      await t.tap(find.text('Lembrete diário'));
+      await t.pump();
+      expect(p.getBool('lembrete'), isFalse);
+    });
 
     testWidgets('restaurar compras fica inativo sem callback', (t) async {
       _tamanho(t, 320, 800);

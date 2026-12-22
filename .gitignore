@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase: fica em D:\Claude\_chaves\capimatch (docs/firebase.md)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist

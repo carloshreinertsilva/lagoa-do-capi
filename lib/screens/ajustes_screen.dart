@@ -76,6 +76,16 @@ class _AjustesScreenState extends State<AjustesScreen> {
     Musica.atualiza();
   }
 
+  void _mudaLembrete(bool v) {
+    final l = widget.dados.lembretes;
+    unawaited(l != null ? l.define(v) : _a.defineLembrete(v));
+  }
+
+  void _mudaEstatisticas(bool v) {
+    unawaited(_a.defineEstatisticas(v));
+    widget.dados.analise.defineLigada(v);
+  }
+
   /// Mostra o cartão de confirmação e rola até ele.
   void _pedeConfirmacao() {
     setState(() => _confirmaApagar = true);
@@ -141,6 +151,28 @@ class _AjustesScreenState extends State<AjustesScreen> {
                 ligado: _a.musica,
                 direita: InterruptorCapi(ligado: _a.musica),
                 aoTocar: () => _mudaMusica(!_a.musica),
+              ),
+            ),
+            entra(
+              FichaOpcao(
+                icone: _a.lembrete
+                    ? Icons.notifications_active_rounded
+                    : Icons.notifications_off_rounded,
+                cor: const Color(0xFFFFB020),
+                titulo: tr('Lembrete diário'),
+                ligado: _a.lembrete,
+                direita: InterruptorCapi(ligado: _a.lembrete),
+                aoTocar: () => _mudaLembrete(!_a.lembrete),
+              ),
+            ),
+            entra(
+              FichaOpcao(
+                icone: Icons.insights_rounded,
+                cor: const Color(0xFF8E7BFF),
+                titulo: tr('Estatísticas de uso'),
+                ligado: _a.estatisticas,
+                direita: InterruptorCapi(ligado: _a.estatisticas),
+                aoTocar: () => _mudaEstatisticas(!_a.estatisticas),
               ),
             ),
             entra(TituloSecao(tr('Idioma'))),

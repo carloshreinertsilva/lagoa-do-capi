@@ -295,6 +295,7 @@ class Lote {
     double rot = 0,
     bool luz = false,
   }) {
+    if (luz) alfa *= NivelEfeitos.brilhos;
     if (alfa <= 0.004 || tam <= 0.3) return;
     final b = luz ? _luz : _normal;
     if (b.n >= capacidade) return;
@@ -346,6 +347,16 @@ class _Buffer {
   }
 }
 
+/// Quanto dos efeitos o aparelho aguenta, ajustado pela qualidade gráfica
+/// automática (`lib/desempenho/qualidade.dart`). 1 = tudo.
+abstract final class NivelEfeitos {
+  /// Fração do pool de partículas em uso.
+  static double particulas = 1;
+
+  /// Intensidade dos brilhos aditivos (0 = sem brilho).
+  static double brilhos = 1;
+}
+
 /// Partícula do pool: sem alocação depois de criada.
 class Particula {
   bool viva = false, luz = false;
@@ -391,11 +402,13 @@ class Particulas {
     double alfa = 1,
     bool luz = false,
   }) {
-    for (var k = 0; k < capacidade; k++) {
-      final i = (_cursor + k) % capacidade;
+    // Em aparelho que engasga, só uma parte do pool é usada.
+    final teto = max(1, (capacidade * NivelEfeitos.particulas).round());
+    for (var k = 0; k < teto; k++) {
+      final i = (_cursor + k) % teto;
       final p = _pool[i];
       if (p.viva) continue;
-      _cursor = (i + 1) % capacidade;
+      _cursor = (i + 1) % teto;
       return p
         ..viva = true
         ..spr = spr

@@ -1,5 +1,8 @@
-/// Pontos de ligação do jogo com anúncios e loja. Com todos nulos, o jogo
-/// funciona e o cartão de derrota só oferece "Tentar de novo".
+import '../analise/analise.dart';
+import '../ofertas/motor_ofertas.dart';
+
+/// Pontos de ligação do jogo com anúncios, loja e registro. Com todos nulos,
+/// o jogo funciona e o cartão de derrota só oferece "Tentar de novo".
 ///
 /// Em modo (desafio, duelo) nenhum destes é chamado.
 class Ganchos {
@@ -7,19 +10,71 @@ class Ganchos {
     this.videoContinuar,
     this.comprarContinuar,
     this.aoSairDaFase,
+    this.desafiarAmigo,
+    this.vendas,
   });
 
-  static const jogadasPorVideo = 3, jogadasPorPacote = 5;
+  static const jogadasPorVideo = 5, jogadasPorPacote = 5;
 
   /// Mostra o vídeo; true se foi assistido até o fim. Dá [jogadasPorVideo]
-  /// jogadas, uma vez por tentativa.
+  /// jogadas, uma vez por tentativa. Só vale sem [vendas].
   final Future<bool> Function()? videoContinuar;
 
-  /// Gasta um item de pacote (ou compra); true se deu certo. Dá
-  /// [jogadasPorPacote] jogadas a cada item.
+  /// Gasta um uso guardado; true se deu certo. Dá [jogadasPorPacote]
+  /// jogadas a cada uso. Só vale sem [vendas].
   final Future<bool> Function()? comprarContinuar;
 
   /// Chamado quando o jogador sai de uma fase terminada, antes de ir para a
-  /// próxima ou para o mapa: é a vez do intersticial.
-  final Future<void> Function(int fase)? aoSairDaFase;
+  /// próxima ou para o mapa: é a vez do intersticial (ou de outra coisa
+  /// depois de uma vitória).
+  final Future<void> Function(int fase, {bool venceu})? aoSairDaFase;
+
+  /// "Desafiar um amigo" na vitória.
+  final void Function()? desafiarAmigo;
+
+  /// Ofertas e registro da campanha. Com ela, o cartão de derrota usa as
+  /// ofertas do [MotorOfertas] no lugar de [videoContinuar] e
+  /// [comprarContinuar].
+  final VendasDoJogo? vendas;
+}
+
+/// Resultado de uma opção de oferta.
+enum Pagamento { ok, pendente, falhou }
+
+/// O que a tela de jogo precisa saber de ofertas e registro, sem conhecer a
+/// loja, os anúncios nem o Firebase.
+abstract class VendasDoJogo {
+  Analise get analise;
+
+  /// Começo de uma tentativa; devolve o número dela na fase.
+  int iniciaFase(int fase);
+
+  /// O tabuleiro terminou (vitória ou jogadas acabaram).
+  void terminaFase(
+    int fase, {
+    required bool venceu,
+    required int restantes,
+    required int faltou,
+    required int estrelas,
+    required bool continuou,
+  });
+
+  /// Saiu no meio da partida.
+  void desistiu(int fase, {required int restantes});
+
+  /// Oferta do cartão de derrota, ou null.
+  Oferta? ofertaDerrota(int fase, {required bool jaOfereceu});
+
+  void exibiu(Oferta oferta, int fase);
+  void recusou(Oferta oferta, int fase);
+
+  /// Executa a opção (compra, vídeo, uso guardado). O [Pagamento.ok] das
+  /// opções de jogadas já significa +5 jogadas para usar agora.
+  Future<Pagamento> executa(Opcao opcao, int fase);
+
+  /// Preço da opção, como a loja mostra ("R$ 1,90"); null se não é compra.
+  String? preco(Opcao opcao);
+
+  /// Usos de +5 jogadas guardados.
+  int get guardadas;
 }

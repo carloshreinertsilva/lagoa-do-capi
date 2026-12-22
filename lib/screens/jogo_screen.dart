@@ -12,9 +12,12 @@ import '../game/cartao_fim.dart';
 import '../game/ganchos.dart';
 import '../game/lagoa_game.dart';
 import '../l10n/idioma.dart';
+import '../ofertas/motor_ofertas.dart';
+import '../recursos.dart';
 import '../services/progresso.dart';
 import '../services/sons.dart';
 import '../ui/kit.dart';
+import '../ui/painel_oferta.dart';
 import '../ui/palette.dart';
 import 'jogo/efeitos_tela.dart';
 import 'jogo/hud_jogo.dart';
@@ -116,8 +119,18 @@ class JogoScreen extends StatefulWidget {
     this.titulo,
     this.avisoAoSair,
     this.aoPontos,
+    this.fimDeDemonstracao,
+    this.preparaDemonstracao,
   });
   final int numero;
+
+  /// Só para a demonstração e os testes: termina a partida assim que o
+  /// tabuleiro carrega (true = vitória).
+  final bool? fimDeDemonstracao;
+
+  /// Só para a demonstração: mexe no tabuleiro antes do fim (por exemplo,
+  /// deixar a meta quase cumprida).
+  final void Function(Fase fase, Lagoa lagoa)? preparaDemonstracao;
   final Progresso progresso;
   final Ganchos ganchos;
   final int? semente, movimentos;
@@ -206,7 +219,18 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   String? _incentivo;
   int? _ultimasJogadas;
 
+  /// Oferta do cartão de derrota (no máximo uma por tentativa).
+  Oferta? _oferta;
+  bool _ofertou = false;
+
   Progresso get _p => widget.progresso;
+
+  /// Ofertas e registro, só na campanha.
+  VendasDoJogo? get _v => _emModo ? null : widget.ganchos.vendas;
+
+  /// Já houve jogada nesta tentativa (para contar desistência).
+  bool get _jogouAlgo =>
+      _carregado && _resultado == null && _jogo.restantes < _fase.jogadas;
 
   bool get _emModo =>
       widget.faseDeModo != null ||
@@ -312,7 +336,17 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     _celebra = null;
     _vivo = PlacarVivo();
     _toques.clear();
+    _oferta = null;
+    _ofertou = false;
     _fase = _monta();
+    final v = _v;
+    if (v != null) {
+      final tentativa = v.iniciaFase(widget.numero);
+      v.analise.faseInicio(fase: widget.numero, tentativa: tentativa);
+      if (tentativa > 1) {
+        v.analise.tentouDeNovo(fase: widget.numero, tentativa: tentativa);
+      }
+    }
     _jogo = LagoaGame(fase: _fase, aoMudar: _mudou, aoFim: _fim)
       ..aoComemorar = _comemora
       ..aoCombo = _combo
@@ -328,6 +362,11 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       if (!mounted || jogo != _jogo) return;
       _vivo.alcanca(_fase, jogo.lagoa);
       setState(() => _carregado = true);
+      final demo = widget.fimDeDemonstracao;
+      if (demo != null && !_ofertou && _resultado == null && !_continuou) {
+        widget.preparaDemonstracao?.call(_fase, jogo.lagoa);
+        _fim(demo);
+      }
     });
     if (_especiaisDeInicio > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -591,6 +630,24 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       _premio = primeiraVez ? Fases.premio(widget.numero) : null;
       if (_premio != null) _p.somaFerramenta(_premio!);
     }
+    final v = _v;
+    if (v != null) {
+      v.terminaFase(
+        widget.numero,
+        venceu: venceu,
+        restantes: _jogo.restantes,
+        faltou: venceu ? 0 : quantoFaltou(_fase, _jogo.lagoa),
+        estrelas: venceu ? _estrelas : 0,
+        continuou: _continuou,
+      );
+      if (!venceu) {
+        _oferta = v.ofertaDerrota(widget.numero, jaOfereceu: _ofertou);
+        if (_oferta != null) {
+          _ofertou = true;
+          v.exibiu(_oferta!, widget.numero);
+        }
+      }
+    }
     setState(() {
       _resultado = venceu;
       _confirmaSair = false;
@@ -638,6 +695,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   }
 
   void _reinicia() {
+    _contaDesistencia();
     _contaDerrota();
     setState(() {
       _resultado = null;
@@ -678,6 +736,52 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     _continua(jogadas);
   }
 
+  /// Saiu (ou recomeçou) no meio da partida.
+  void _contaDesistencia() {
+    final v = _v;
+    if (v == null || !_jogouAlgo) return;
+    v.desistiu(widget.numero, restantes: _jogo.restantes);
+  }
+
+  /// Uma opção da oferta de derrota.
+  Future<void> _escolhe(Opcao o) async {
+    final v = _v;
+    if (v == null || _aguardando) return;
+    setState(() => _aguardando = true);
+    var r = Pagamento.falhou;
+    try {
+      r = await v.executa(o, widget.numero);
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _aguardando = false);
+    switch (r) {
+      case Pagamento.ok:
+        _oferta = null;
+        _continua(Ganchos.jogadasPorPacote);
+      case Pagamento.pendente:
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                tr(
+                  'Pagamento pendente. As jogadas ficam guardadas assim que ele for aprovado.',
+                ),
+              ),
+            ),
+          );
+      case Pagamento.falhou:
+        break;
+    }
+  }
+
+  void _recusaOferta() {
+    final o = _oferta;
+    if (o == null) return;
+    _v?.recusou(o, widget.numero);
+    setState(() => _oferta = null);
+  }
+
   /// Sai de uma fase terminada, dando a vez ao intersticial.
   Future<void> _sai(VoidCallback destino) async {
     if (_aguardando) return;
@@ -686,7 +790,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     if (gancho != null) {
       setState(() => _aguardando = true);
       try {
-        await gancho(widget.numero);
+        await gancho(widget.numero, venceu: _resultado == true);
       } catch (_) {
         // Anúncio que falha não pode prender o jogador na fase.
       }
@@ -740,6 +844,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _contaDesistencia();
     _contaDerrota();
     _timer?.cancel();
     _timerBanner?.cancel();
@@ -1263,9 +1368,30 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     final venceu = _resultado!;
     final g = widget.ganchos;
     final temProxima = !_emModo && widget.numero < Fases.total;
+    final v = _v;
     final video = g.videoContinuar, pacote = g.comprarContinuar;
-    final ofertas = !venceu && !_emModo;
+    // Com as vendas ligadas, quem decide é o motor de ofertas.
+    final ofertas = !venceu && !_emModo && v == null;
+    final oferta = _oferta;
+    final quase = !venceu && faltouPoucoNaFase(_fase, _jogo.lagoa);
     return CartaoFim(
+      quase: quase,
+      chamada: quase && oferta != null
+          ? chamadaDaDerrota(_fase, _jogo.lagoa)
+          : null,
+      oferta: !venceu && oferta != null && v != null
+          ? PainelOferta(
+              oferta: oferta,
+              preco: v.preco,
+              guardadas: v.guardadas,
+              aguardando: _aguardando,
+              aoEscolher: _escolhe,
+              aoRecusar: _recusaOferta,
+            )
+          : null,
+      aoDesafiar: venceu && !_emModo && widget.numero >= Recursos.faseDuelo
+          ? g.desafiarAmigo
+          : null,
       venceu: venceu,
       estrelas: _estrelas,
       filhotes: _jogo.lagoa.resgatados,
@@ -1286,6 +1412,92 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       aoSair: () => _sai(() => Navigator.of(context).pop()),
     );
   }
+}
+
+/// Quanto faltou na primeira meta não cumprida (pontos, filhotes, casas de
+/// lodo ou frutas), para o registro.
+int quantoFaltou(Fase f, Lagoa l) {
+  final mp = f.metaPontos;
+  if (mp != null && l.pontos < mp) return mp - l.pontos;
+  final mf = f.metaFilhotes;
+  if (mf != null && l.resgatados < mf) return mf - l.resgatados;
+  if (f.limparLodo && l.lodoRestante > 0) return l.lodoRestante;
+  final tipo = f.coletarTipo;
+  if (tipo != null) {
+    final n = f.coletarQtd! - l.coletadas[tipo];
+    if (n > 0) return n;
+  }
+  return 0;
+}
+
+/// Cada meta não cumprida: quanto faltou e o tamanho dela.
+List<({int faltou, int meta})> metasQueFaltaram(Fase f, Lagoa l) {
+  final out = <({int faltou, int meta})>[];
+  final mp = f.metaPontos;
+  if (mp != null && l.pontos < mp) out.add((faltou: mp - l.pontos, meta: mp));
+  final mf = f.metaFilhotes;
+  if (mf != null && l.resgatados < mf) {
+    out.add((faltou: mf - l.resgatados, meta: mf));
+  }
+  if (f.limparLodo && l.lodoRestante > 0) {
+    out.add((faltou: l.lodoRestante, meta: f.config.lodo.length));
+  }
+  final tipo = f.coletarTipo;
+  if (tipo != null) {
+    final n = f.coletarQtd! - l.coletadas[tipo];
+    if (n > 0) out.add((faltou: n, meta: f.coletarQtd!));
+  }
+  return out;
+}
+
+/// Faltou pouco de verdade: uma meta só, e perto dela
+/// ([MotorOfertas.faltouPouco]).
+bool faltouPoucoNaFase(Fase f, Lagoa l) {
+  final m = metasQueFaltaram(f, l);
+  return m.length == 1 &&
+      MotorOfertas.faltouPouco(faltou: m.single.faltou, meta: m.single.meta);
+}
+
+/// A frase grande da derrota com oferta, com o número real que faltou. Só
+/// usada quando [faltouPoucoNaFase].
+String chamadaDaDerrota(Fase f, Lagoa l) {
+  final faltas = <String>[];
+  final mp = f.metaPontos;
+  if (mp != null && l.pontos < mp) {
+    faltas.add(tr('Faltaram só {n} pontos!', {'n': milhar(mp - l.pontos)}));
+  }
+  final mf = f.metaFilhotes;
+  if (mf != null && l.resgatados < mf) {
+    final n = mf - l.resgatados;
+    faltas.add(
+      n == 1
+          ? tr('Faltou só 1 filhote!')
+          : tr('Faltaram só {n} filhotes!', {'n': n}),
+    );
+  }
+  if (f.limparLodo && l.lodoRestante > 0) {
+    final n = l.lodoRestante;
+    faltas.add(
+      n == 1
+          ? tr('Faltou só 1 casa de lodo!')
+          : tr('Faltaram só {n} casas de lodo!', {'n': n}),
+    );
+  }
+  final tipo = f.coletarTipo;
+  if (tipo != null) {
+    final n = f.coletarQtd! - l.coletadas[tipo];
+    if (n > 0) {
+      faltas.add(
+        n == 1
+            ? tr('Faltou só 1 {fruta}!', {'fruta': tr(_frutaSingular[tipo])})
+            : tr('Faltaram só {n} {fruta}!', {
+                'n': n,
+                'fruta': tr(_nomesFruta[tipo]),
+              }),
+      );
+    }
+  }
+  return faltas.length == 1 ? faltas.single : tr('Continue de onde parou!');
 }
 
 /// O que faltou para cada meta não cumprida (cartão de derrota).

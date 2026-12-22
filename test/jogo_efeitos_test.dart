@@ -185,10 +185,10 @@ void main() {
     final jogo = await _abre(t, 5, extra: {'viu_coleta': true});
     jogo.aoFim(false);
     await t.pump();
-    expect(find.text('Quase!'), findsNothing);
+    expect(find.text('Não foi dessa vez!'), findsNothing);
     await t.pump(const Duration(milliseconds: 600));
     await t.pump(const Duration(milliseconds: 400));
-    expect(find.text('Quase!'), findsOneWidget);
+    expect(find.text('Não foi dessa vez!'), findsOneWidget);
     await _fecha(t);
   });
 

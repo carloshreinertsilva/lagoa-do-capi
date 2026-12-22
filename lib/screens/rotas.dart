@@ -2,6 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../analise/analise.dart';
+import '../analise/analise_firebase.dart';
+import '../desempenho/monitor_quadros.dart';
+import '../lembretes/lembretes.dart';
+import '../lembretes/notificacoes.dart';
 import '../modos/desafio.dart';
 import '../modos/duelo.dart';
 import '../services/ajustes.dart';
@@ -9,6 +14,7 @@ import '../services/colecao.dart';
 import '../services/musica.dart';
 import '../services/progresso.dart';
 import '../services/sons.dart';
+import '../services/vendas.dart';
 import '../shop/colecao_loja.dart';
 import '../shop/dinheiro.dart';
 import '../shop/loja_service.dart';
@@ -27,11 +33,23 @@ class DadosApp {
     required this.colecao,
     this.dinheiro,
     this.convites,
-  });
+    this.vendas,
+    this.lembretes,
+    Analise? analise,
+  }) : analise = analise ?? const SemAnalise();
 
   final Progresso progresso;
   final Ajustes ajustes;
   final Colecao colecao;
+
+  /// Ofertas e perfil do jogador. Null nos testes que não usam.
+  final Vendas? vendas;
+
+  /// Lembrete diário. Null nos testes e sem notificações.
+  final Lembretes? lembretes;
+
+  /// Registro de comportamento (Firebase quando configurado).
+  final Analise analise;
 
   /// Anúncios, loja e carteira. [carrega] sempre preenche; só testes deixam
   /// nulo.
@@ -51,13 +69,71 @@ class DadosApp {
     if (dinheiro.loja is! SemLoja) {
       Rotas.restaurarCompras = dinheiro.loja.restaurar;
     }
+    // O Firebase inicia por trás; até lá os eventos esperam na fila.
+    final analise = AnaliseEncaminhada(ligada: ajustes.estatisticas);
+    unawaited(
+      AnaliseFirebase.tenta(ligada: ajustes.estatisticas)
+          .then((a) => analise.liga(a ?? const SemAnalise())),
+    );
+    final vendas = Vendas.carrega(prefs, analise: analise, dinheiro: dinheiro);
+    final lembretes = Lembretes(
+      notificacoes: Notificacoes.daPlataforma(),
+      ajustes: ajustes,
+      perfil: vendas.perfil,
+      analise: analise,
+    );
+    vendas.lembretes = lembretes;
+    _Sessoes(vendas, lembretes).comeca();
+    unawaited(lembretes.inicia().catchError((Object _) {}));
+    MonitorQuadros(analise: analise, prefs: prefs).inicia();
     return DadosApp(
       progresso: progresso,
       ajustes: ajustes,
       colecao: ColecaoLoja(progresso, prefs, dinheiro.carteira),
       dinheiro: dinheiro,
       convites: convitesDoAparelho,
+      vendas: vendas,
+      lembretes: lembretes,
+      analise: analise,
     );
+  }
+}
+
+/// Conta as sessões: a abertura e cada volta depois de 30 minutos fora.
+class _Sessoes {
+  _Sessoes(this.vendas, this.lembretes);
+
+  static const pausaLonga = Duration(minutes: 30);
+  static _Sessoes? _atual;
+
+  final Vendas vendas;
+  final Lembretes lembretes;
+  DateTime? _saiu;
+  AppLifecycleListener? _ouvinte;
+
+  void comeca() {
+    _atual?._ouvinte?.dispose();
+    _atual = this;
+    final p = vendas.perfil;
+    vendas.analise.aberturaApp(primeira: p.sessoes == 0);
+    _nova();
+    _ouvinte = AppLifecycleListener(
+      onHide: () => _saiu = DateTime.now(),
+      onShow: () {
+        final saiu = _saiu;
+        _saiu = null;
+        if (saiu != null && DateTime.now().difference(saiu) >= pausaLonga) {
+          _nova();
+          unawaited(lembretes.reagenda());
+        }
+      },
+    );
+  }
+
+  void _nova() {
+    final agora = DateTime.now();
+    vendas.perfil.novaSessao(agora);
+    vendas.analise.sessao(numero: vendas.perfil.sessoes, horaDoDia: agora.hour);
   }
 }
 

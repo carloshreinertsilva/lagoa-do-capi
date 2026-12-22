@@ -2,6 +2,7 @@ import 'textos_jogo.dart';
 import 'textos_loja.dart';
 import 'textos_modos.dart';
 import 'textos_telas.dart';
+import 'textos_vendas.dart';
 
 abstract final class Textos {
   static final mapa = <String, Map<String, String>>{
@@ -10,6 +11,7 @@ abstract final class Textos {
     ...textosTelas,
     ...textosLoja,
     ...textosModos,
+    ...textosVendas,
   };
 
   static const _base = <String, Map<String, String>>{

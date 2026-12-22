@@ -10,6 +10,10 @@ import '../services/progresso.dart';
 import 'carteira.dart';
 import 'loja_service.dart';
 
+/// Build de demonstração (`--dart-define=CAPI_DEMO=true`): a web usa a loja
+/// simulada e o anúncio de teste, para conferir as ofertas no navegador.
+const demonstracao = bool.fromEnvironment('CAPI_DEMO');
+
 /// Anúncios, loja e carteira, prontos para as telas.
 class Dinheiro {
   Dinheiro({
@@ -29,11 +33,11 @@ class Dinheiro {
     unawaited(carteira.registraPrimeiraAbertura());
     // Guarda o ponto de partida dos pontos da temporada.
     PasseDoCapi.pontos(carteira, DateTime.now());
+    final simula = kDebugMode || demonstracao;
     final loja =
         LojaService.daPlataforma(carteira) ??
-        (kDebugMode ? LojaSimulada(carteira) : SemLoja(carteira));
-    final servico =
-        criaAdMob() ?? (kDebugMode ? AnunciosDeTeste() : SemAnuncios());
+        (simula ? LojaSimulada(carteira) : SemLoja(carteira));
+    final servico = criaAdMob() ?? (simula ? AnunciosDeTeste() : SemAnuncios());
     return Dinheiro(
       carteira: carteira,
       loja: loja,

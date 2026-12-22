@@ -17,10 +17,11 @@ abstract final class AdConfig {
   static const testeVideoIos = 'ca-app-pub-3940256099942544/1712485313';
   static const testeIntersticialIos = 'ca-app-pub-3940256099942544/4411468910';
 
-  static const realVideoAndroid = '';
-  static const realIntersticialAndroid = '';
-  static const realVideoIos = '';
-  static const realIntersticialIos = '';
+  static const realVideoAndroid = 'ca-app-pub-2477171262502738/4148421424';
+  static const realIntersticialAndroid =
+      'ca-app-pub-2477171262502738/5397603113';
+  static const realVideoIos = 'ca-app-pub-2477171262502738/5057857614';
+  static const realIntersticialIos = 'ca-app-pub-2477171262502738/6750534033';
 
   static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
 

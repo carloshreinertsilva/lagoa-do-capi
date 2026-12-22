@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../core/lagoa.dart' show Ferramenta;
+import '../analise/analise.dart';
 import '../game/cartao_fim.dart';
+import '../ofertas/motor_ofertas.dart';
+import '../promo/mais_jogos.dart';
+import '../screens/mapa_screen.dart' show SeloDificil;
 import 'kit.dart';
+import 'painel_oferta.dart';
 import 'palette.dart';
 
 /// Vitrine do kit visual, para conferência. Só se abre pela rota `/vitrine`
@@ -114,6 +119,41 @@ class _VitrineKitState extends State<VitrineKit> {
                       ),
                   ],
                 ),
+                _secao('Compra e oferta'),
+                BotaoCompra(
+                  texto: '+5 jogadas',
+                  detalhe: 'Continue de onde parou',
+                  preco: r'R$ 1,90',
+                  icone: const MedalhaJogadas(tamanho: 52),
+                  aoTocar: _nada,
+                ),
+                const SizedBox(height: 10),
+                BotaoCompra(
+                  texto: '+5 jogadas',
+                  detalhe: 'Assista a um vídeo',
+                  icone: const MedalhaJogadas(tamanho: 52),
+                  estilo: EstiloCompra.video,
+                  aoTocar: _nada,
+                ),
+                BotaoNaoObrigado(texto: 'Não, obrigado', aoTocar: _nada),
+                const SizedBox(height: 8),
+                PainelCapi(
+                  child: PainelOferta(
+                    oferta: const Oferta(
+                      'pre_fase',
+                      Opcao.comprarMartelos,
+                      Opcao.videoMartelo,
+                    ),
+                    preco: (o) =>
+                        o == Opcao.comprarMartelos ? r'R$ 4,90' : null,
+                    aoEscolher: (_) {},
+                    aoRecusar: _nada,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Center(child: SeloDificil()),
+                const SizedBox(height: 10),
+                const CartaoMaisJogos(analise: SemAnalise(), onde: 'vitrine'),
                 _secao('Painéis'),
                 PainelCapi(
                   child: Text(

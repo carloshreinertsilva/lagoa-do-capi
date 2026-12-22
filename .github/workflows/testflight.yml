@@ -96,8 +96,19 @@ jobs:
           security find-identity -v -p codesigning "$KC"
       # A versão vem do pubspec.yaml; o número do build precisa crescer a cada
       # envio, então é o número da execução deste workflow.
+      # O Firebase do iPhone vem dos secrets FIREBASE_* (o plist fica fora do
+      # Git; veja lib/analise/analise_firebase.dart). Sem eles, o jogo segue
+      # sem estatísticas.
       - name: Flutter (configuração do iOS)
-        run: flutter build ios --release --config-only --build-number=${{ github.run_number }}
+        env:
+          FIREBASE_IOS_API_KEY: ${{ secrets.FIREBASE_IOS_API_KEY }}
+          FIREBASE_IOS_APP_ID: ${{ secrets.FIREBASE_IOS_APP_ID }}
+          FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
+        run: |
+          flutter build ios --release --config-only --build-number=${{ github.run_number }} \
+            --dart-define=FIREBASE_IOS_API_KEY="$FIREBASE_IOS_API_KEY" \
+            --dart-define=FIREBASE_IOS_APP_ID="$FIREBASE_IOS_APP_ID" \
+            --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID"
       - name: Arquivo do Xcode (assinado)
         run: |
           xcodebuild archive \
