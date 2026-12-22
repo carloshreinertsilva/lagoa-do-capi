@@ -138,9 +138,9 @@ void main() {
     final combos = <int>[];
     var surpresas = 0;
     final combo = jogo.aoCombo!, surpresa = jogo.aoSurpreender!;
-    jogo.aoCombo = (n) {
+    jogo.aoCombo = (n, elogio) {
       combos.add(n);
-      combo(n);
+      combo(n, elogio);
     };
     jogo.aoSurpreender = () {
       surpresas++;
