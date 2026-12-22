@@ -30,6 +30,13 @@ class Presente {
   final Especial especial;
 }
 
+/// Tronco caído na lagoa: ocupa a casa e aguenta [camadas] golpes.
+class Tronco {
+  const Tronco(this.pos, [this.camadas = 1]);
+  final Pos pos;
+  final int camadas;
+}
+
 class Peca {
   Peca(this.id, this.tipo, [this.especial]);
   final int id;
@@ -49,9 +56,15 @@ class ConfigLagoa {
     this.lodo = const [],
     this.tipos = Lagoa.tipos,
     this.presentes = const [],
+    this.troncos = const [],
+    this.aguape = const [],
   });
   final int seed;
   final List<Pos> filhotes, lodo;
+
+  /// Bloqueios: casas sem fruta que não trocam nem se movem (ver [Lagoa]).
+  final List<Tronco> troncos;
+  final List<Pos> aguape;
 
   /// Quantas frutas entram em jogo (4 nas primeiras fases).
   final int tipos;
@@ -78,6 +91,15 @@ class PecaCriada {
   final Peca peca;
 }
 
+/// Golpe num bloqueio. [restam] são as camadas que sobraram (0 = a casa
+/// ficou livre).
+class Dano {
+  const Dano(this.pos, this.restam, {this.aguape = false});
+  final Pos pos;
+  final int restam;
+  final bool aguape;
+}
+
 class Limpeza extends Passo {
   Limpeza(
     this.celas,
@@ -85,12 +107,16 @@ class Limpeza extends Passo {
     this.lodoLimpo,
     this.ganho,
     this.nivel,
-    this.disparos,
-  );
+    this.disparos, [
+    this.danos = const [],
+  ]);
   final List<CelaLimpa> celas;
   final List<PecaCriada> criadas;
   final List<Pos> lodoLimpo;
   final int ganho, nivel, disparos;
+
+  /// Troncos e aguapés atingidos nesta limpeza.
+  final List<Dano> danos;
 }
 
 class Movimento {
@@ -118,6 +144,13 @@ class Resgate extends Passo {
 
 class Embaralhada extends Passo {}
 
+/// O aguapé cresceu: a planta em [de] cobriu a fruta [id] em [para].
+class Espalha extends Passo {
+  Espalha(this.de, this.para, this.id);
+  final Pos de, para;
+  final int id;
+}
+
 class Resultado {
   Resultado(this.passos, this.ganho, this.niveis, this.grande, this.limpas);
   final List<Passo> passos;
@@ -140,14 +173,43 @@ class _Seq {
   final bool horizontal;
 }
 
+/// Troncos e aguapés ("bloqueios") ocupam uma casa: não são fruta, não
+/// trocam, não combinam e não se movem. Levam um golpe por limpeza quando uma
+/// combinação acontece numa casa vizinha (cima, baixo, lados) ou quando um
+/// especial ou ferramenta os atinge. Sem camadas, a casa fica livre.
+///
+/// Gravidade com bloqueios: as frutas continuam subindo pela coluna e passam
+/// por trás do bloqueio, que fica parado no lugar. É a regra mais simples de
+/// ler (a coluna nunca "trava" embaixo de um tronco) e não muda nada nas
+/// lagoas sem bloqueio. O filhote é salvo na primeira casa livre do alto da
+/// coluna: o tronco não segura ninguém embaixo dele.
+///
+/// O aguapé tem uma camada e cresce: ao fim de uma troca em que nenhum
+/// aguapé foi destruído, um deles cobre uma fruta comum vizinha (nunca
+/// filhote nem especial), até o teto de [maxAguape] casas. Quem cresce e para
+/// onde sai de um sorteio próprio da partida, separado do que escolhe as
+/// frutas.
 class Lagoa {
-  Lagoa._(this.seed, this.rng, this.cel, this.lodo, this.nTipos);
+  Lagoa._(
+    this.seed,
+    this.rng,
+    this.cel,
+    this.lodo,
+    this.nTipos,
+    this.tronco,
+    this.aguape,
+    this.rngAguape,
+  );
 
   static const w = 7, h = 8, tipos = 5, filhote = -1;
 
   /// Pontos: a sequência de combos multiplica devagar e tem teto, para a
   /// sorte das frutas que entram não decidir uma Corrida.
   static const _porFruta = 10, _porDisparo = 15, _porCriado = 20;
+  static const _porGolpe = 20;
+
+  /// O aguapé para de crescer quando cobre este tanto de casas.
+  static const maxAguape = 12;
   static const pontosFilhote = 100, _tetoMultiplicador = 6;
 
   static int _pontos(int base, int nivel) {
@@ -166,6 +228,13 @@ class Lagoa {
   final List<int> rng;
   final List<List<Peca?>> cel;
   final List<List<bool>> lodo;
+
+  /// Camadas de tronco em cada casa (0 = sem tronco) e casas com aguapé.
+  final List<List<int>> tronco;
+  final List<List<bool>> aguape;
+
+  /// Estado do sorteio do crescimento do aguapé.
+  int rngAguape;
   int nid = 1, pontos = 0, resgatados = 0;
   final List<int> coletadas = List.filled(tipos, 0);
 
@@ -184,16 +253,25 @@ class Lagoa {
         List.generate(h, (_) => List<Peca?>.filled(w, null)),
         List.generate(h, (_) => List<bool>.filled(w, false)),
         cfg.tipos,
+        List.generate(h, (_) => List<int>.filled(w, 0)),
+        List.generate(h, (_) => List<bool>.filled(w, false)),
+        Rng32.mult(seed, 2654435761),
       );
       for (final p in cfg.lodo) {
         l.lodo[p.r][p.c] = true;
+      }
+      for (final t in cfg.troncos) {
+        l.tronco[t.pos.r][t.pos.c] = t.camadas;
+      }
+      for (final p in cfg.aguape) {
+        l.aguape[p.r][p.c] = true;
       }
       for (final p in cfg.filhotes) {
         l.cel[p.r][p.c] = l._peca(filhote);
       }
       for (var r = 0; r < h; r++) {
         for (var c = 0; c < w; c++) {
-          if (l.cel[r][c] != null) continue;
+          if (l.cel[r][c] != null || l.bloqueada(r, c)) continue;
           int t;
           var guarda = 0;
           do {
@@ -248,6 +326,9 @@ class Lagoa {
       ],
       [for (final linha in lodo) List.of(linha)],
       nTipos,
+      [for (final linha in tronco) List.of(linha)],
+      [for (final linha in aguape) List.of(linha)],
+      rngAguape,
     );
     l.nid = nid;
     l.pontos = pontos;
@@ -258,6 +339,30 @@ class Lagoa {
   }
 
   int get lodoRestante => lodo.fold(0, (n, l) => n + l.where((x) => x).length);
+
+  /// Casa ocupada por tronco ou aguapé.
+  bool bloqueada(int r, int c) => tronco[r][c] > 0 || aguape[r][c];
+
+  /// Primeira casa livre do alto da coluna (onde o filhote é salvo); [h] se a
+  /// coluna inteira estiver bloqueada.
+  int topo(int c) {
+    var r = 0;
+    while (r < h && bloqueada(r, c)) {
+      r++;
+    }
+    return r;
+  }
+
+  /// Troncos que ainda estão no tabuleiro (qualquer camada).
+  int get troncosRestantes =>
+      tronco.fold(0, (n, l) => n + l.where((x) => x > 0).length);
+
+  /// Golpes que faltam para quebrar todos os troncos.
+  int get camadasTronco =>
+      tronco.fold(0, (n, l) => n + l.fold(0, (a, b) => a + b));
+
+  int get aguapeRestante =>
+      aguape.fold(0, (n, l) => n + l.where((x) => x).length);
 
   int get filhotesNoTabuleiro =>
       cel.fold(0, (n, l) => n + l.where((p) => p?.eFilhote ?? false).length);
@@ -341,19 +446,26 @@ class Lagoa {
     final mov = <Movimento>[];
     final ent = <Entrada>[];
     for (var c = 0; c < w; c++) {
+      // As casas bloqueadas ficam de fora: as frutas passam por trás delas.
+      final livres = [
+        for (var r = 0; r < h; r++)
+          if (!bloqueada(r, c)) r,
+      ];
       var escreve = 0;
-      for (var r = 0; r < h; r++) {
+      for (final r in livres) {
         final p = cel[r][c];
         if (p == null) continue;
-        if (r != escreve) {
-          mov.add(Movimento(p.id, c, r, escreve));
-          cel[escreve][c] = p;
+        final para = livres[escreve];
+        if (r != para) {
+          mov.add(Movimento(p.id, c, r, para));
+          cel[para][c] = p;
           cel[r][c] = null;
         }
         escreve++;
       }
       var fila = 0;
-      for (var r = escreve; r < h; r++) {
+      for (var i = escreve; i < livres.length; i++) {
+        final r = livres[i];
         final p = _peca(_sorteia(c) % nTipos);
         cel[r][c] = p;
         ent.add(Entrada(p.copia(), c, h + fila, r));
@@ -428,10 +540,11 @@ class Lagoa {
     List<Pos> preferidas = const [],
     Map<Pos, int> corDe = const {},
     bool checaTravada = true,
+    bool cresce = false,
   }) {
     final passos = <Passo>[];
     var nivel = 0, ganho = 0, limpasTotal = 0;
-    var grande = false;
+    var grande = false, aguapeQuebrado = false;
     var fogo = dispara, forca = forcadas;
 
     for (;;) {
@@ -441,11 +554,16 @@ class Lagoa {
 
       final limpar = <Pos, CelaLimpa>{};
       final fila = <(Pos, Peca)>[];
+      final golpes = <Pos>{};
       var disparos = 0;
       void adiciona(int r, int c) {
         if (!dentro(r, c)) return;
-        final p = cel[r][c];
         final pos = Pos(r, c);
+        if (bloqueada(r, c)) {
+          golpes.add(pos);
+          return;
+        }
+        final p = cel[r][c];
         if (p == null || p.eFilhote || limpar.containsKey(pos)) return;
         limpar[pos] = CelaLimpa(pos, p.id, p.tipo);
         if (p.especial != null) fila.add((pos, p));
@@ -456,6 +574,10 @@ class Lagoa {
         if (g.celas.length >= 4) grande = true;
         for (final p in g.celas) {
           adiciona(p.r, p.c);
+          for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
+            final r = p.r + dr, c = p.c + dc;
+            if (dentro(r, c) && bloqueada(r, c)) golpes.add(Pos(r, c));
+          }
         }
         final e = g.especial;
         if (e != null) {
@@ -517,6 +639,16 @@ class Lagoa {
           lodoLimpo.add(x.pos);
         }
       }
+      final danos = <Dano>[];
+      for (final q in golpes) {
+        if (aguape[q.r][q.c]) {
+          aguape[q.r][q.c] = false;
+          aguapeQuebrado = true;
+          danos.add(Dano(q, 0, aguape: true));
+        } else {
+          danos.add(Dano(q, --tronco[q.r][q.c]));
+        }
+      }
       final criadas = <PecaCriada>[];
       final usadas = <Pos>{};
       for (final (pos, tipo, e) in criar) {
@@ -528,22 +660,27 @@ class Lagoa {
       final ganhou = _pontos(
         lista.length * _porFruta +
             disparos * _porDisparo +
-            criadas.length * _porCriado,
+            criadas.length * _porCriado +
+            danos.length * _porGolpe,
         nivel,
       );
       ganho += ganhou;
       limpasTotal += lista.length;
-      passos.add(Limpeza(lista, criadas, lodoLimpo, ganhou, nivel, disparos));
+      passos.add(
+        Limpeza(lista, criadas, lodoLimpo, ganhou, nivel, disparos, danos),
+      );
       passos.add(_assenta());
 
       for (;;) {
         final colunas = <int>[], ids = <int>[];
         for (var c = 0; c < w; c++) {
-          final p = cel[0][c];
+          final t = topo(c);
+          if (t >= h) continue;
+          final p = cel[t][c];
           if (p != null && p.eFilhote) {
             colunas.add(c);
             ids.add(p.id);
-            cel[0][c] = null;
+            cel[t][c] = null;
             resgatados++;
           }
         }
@@ -555,12 +692,44 @@ class Lagoa {
       }
     }
 
+    if (cresce && !aguapeQuebrado) {
+      final e = _cresceAguape();
+      if (e != null) passos.add(e);
+    }
     if (checaTravada && trocasValidas().isEmpty) {
       _embaralha();
       passos.add(Embaralhada());
     }
     pontos += ganho;
     return Resultado(passos, ganho, nivel, grande, limpasTotal);
+  }
+
+  /// Um aguapé cobre uma fruta comum vizinha. Candidatos em ordem de leitura
+  /// (aguapé por linha e coluna; vizinho em cima, embaixo, esquerda, direita)
+  /// e um sorteio do gerador próprio do aguapé.
+  Espalha? _cresceAguape() {
+    if (aguapeRestante >= maxAguape) return null;
+    final opcoes = <(Pos, Pos)>[];
+    for (var r = 0; r < h; r++) {
+      for (var c = 0; c < w; c++) {
+        if (!aguape[r][c]) continue;
+        for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
+          final rr = r + dr, cc = c + dc;
+          if (!dentro(rr, cc)) continue;
+          final p = cel[rr][cc];
+          if (p == null || p.eFilhote || p.especial != null) continue;
+          opcoes.add((Pos(r, c), Pos(rr, cc)));
+        }
+      }
+    }
+    if (opcoes.isEmpty) return null;
+    final (s, v) = Rng32.proximo(rngAguape);
+    rngAguape = s;
+    final (de, para) = opcoes[v % opcoes.length];
+    final id = cel[para.r][para.c]!.id;
+    cel[para.r][para.c] = null;
+    aguape[para.r][para.c] = true;
+    return Espalha(de, para, id);
   }
 
   /// Faz a troca; null se ela não for válida.
@@ -589,6 +758,7 @@ class Lagoa {
       corDe: corDe,
       preferidas: [b, a],
       checaTravada: checaTravada,
+      cresce: true,
     );
   }
 
@@ -600,13 +770,15 @@ class Lagoa {
 
   /// Usa uma ferramenta na casa [p]; null se ali não houver fruta.
   /// Martelo limpa a linha, Pá limpa em volta e Redemoinho limpa todas as
-  /// frutas iguais à tocada. Filhotes nunca são atingidos.
+  /// frutas iguais à tocada. Filhotes nunca são atingidos. Martelo e Pá
+  /// também podem ser usados direto num tronco ou aguapé.
   Resultado? ferramenta(Ferramenta f, Pos p) {
     if (!dentro(p.r, p.c)) return null;
     final alvo = cel[p.r][p.c];
-    if (alvo == null || alvo.eFilhote) return null;
+    final bloqueio = bloqueada(p.r, p.c) && f != Ferramenta.redemoinho;
+    if (!bloqueio && (alvo == null || alvo.eFilhote)) return null;
     log.add([f.index, p.r, p.c]);
-    return _resolve(forcadas: _areaFerramenta(f, p, alvo.tipo));
+    return _resolve(forcadas: _areaFerramenta(f, p, alvo?.tipo ?? -2));
   }
 
   List<Pos> _areaFerramenta(Ferramenta f, Pos p, int tipo) => switch (f) {

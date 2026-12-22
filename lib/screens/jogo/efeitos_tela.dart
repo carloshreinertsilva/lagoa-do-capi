@@ -18,7 +18,8 @@ import '../../ui/palette.dart';
 /// enquanto os ícones voam do tabuleiro e solta quando eles pousam.
 ///
 /// O progresso é sempre crescente: frutas coletadas, filhotes salvos, casas
-/// de lodo limpas (o negativo do lodo restante) e pontos.
+/// de lodo limpas (o negativo do lodo restante), troncos e aguapés (idem) e
+/// pontos. O aguapé pode crescer: aí o placar acompanha o real na hora.
 class PlacarVivo {
   /// Tipos de voo que a cena já mandou nesta execução. Enquanto a cena não
   /// manda voos de um tipo, o placar desse tipo segue o valor real na hora.
@@ -36,6 +37,8 @@ class PlacarVivo {
     TipoVoo.fruta => f.coletarTipo == null ? 0 : l.coletadas[f.coletarTipo!],
     TipoVoo.filhote => l.resgatados,
     TipoVoo.lodo => -l.lodoRestante,
+    TipoVoo.tronco => -l.troncosRestantes,
+    TipoVoo.aguape => -l.aguapeRestante,
     TipoVoo.pontos => l.pontos,
   };
 

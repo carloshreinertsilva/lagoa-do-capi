@@ -1,0 +1,7244 @@
+[
+ {
+  "n": 1,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 7936,
+  "tipos": 4,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 4850,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   7936,
+   322123,
+   426852
+  ],
+  "robo": [
+   8566,
+   0,
+   0,
+   80,
+   98,
+   101,
+   83,
+   0
+  ],
+  "tabuleiro": [
+   "1020323",
+   "2211223",
+   "3003310",
+   "0201220",
+   "0310321",
+   "3302133",
+   "0020033",
+   "2121302"
+  ]
+ },
+ {
+  "n": 2,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 15855,
+  "tipos": 4,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3850,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   15855,
+   330042,
+   539500
+  ],
+  "robo": [
+   10754,
+   0,
+   0,
+   103,
+   115,
+   127,
+   111,
+   0
+  ],
+  "tabuleiro": [
+   "1313103",
+   "1221221",
+   "2030230",
+   "2310120",
+   "0102312",
+   "0103022",
+   "3021323",
+   "1030012"
+  ]
+ },
+ {
+  "n": 3,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 23774,
+  "tipos": 4,
+  "filhotes": [
+   [
+    5,
+    3
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 1,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   23774,
+   756877,
+   861606
+  ],
+  "robo": [
+   18213,
+   1,
+   0,
+   151,
+   181,
+   152,
+   153,
+   0
+  ],
+  "tabuleiro": [
+   "1121102",
+   "1102131",
+   "0030033",
+   "0200211",
+   "2323123",
+   "203-1313",
+   "3022302",
+   "1121023"
+  ]
+ },
+ {
+  "n": 4,
+  "jogadas": 18,
+  "dificuldade": "normal",
+  "seed": 31693,
+  "tipos": 4,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 7400,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   31693,
+   869525,
+   974254
+  ],
+  "robo": [
+   12517,
+   0,
+   0,
+   118,
+   125,
+   126,
+   111,
+   0
+  ],
+  "tabuleiro": [
+   "3122300",
+   "2210313",
+   "0332030",
+   "0022102",
+   "2331131",
+   "1013322",
+   "1312211",
+   "2030310"
+  ]
+ },
+ {
+  "n": 5,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 39612,
+  "tipos": 4,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 43,
+  "sementes": [
+   39612,
+   353799,
+   563257
+  ],
+  "robo": [
+   14823,
+   0,
+   0,
+   155,
+   120,
+   128,
+   155,
+   0
+  ],
+  "tabuleiro": [
+   "2131003",
+   "1102331",
+   "3202001",
+   "3110113",
+   "2112101",
+   "2232332",
+   "3320200",
+   "0023201"
+  ]
+ },
+ {
+  "n": 6,
+  "jogadas": 21,
+  "dificuldade": "alivio",
+  "seed": 47531,
+  "tipos": 4,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 19800,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   47531,
+   152260,
+   885363
+  ],
+  "robo": [
+   13746,
+   0,
+   0,
+   143,
+   156,
+   109,
+   115,
+   0
+  ],
+  "tabuleiro": [
+   "1331122",
+   "1201100",
+   "0210323",
+   "1011323",
+   "3301030",
+   "3033003",
+   "0010322",
+   "3122320"
+  ]
+ },
+ {
+  "n": 7,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 55450,
+  "tipos": 4,
+  "filhotes": [
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    6
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   55450,
+   369637,
+   998011
+  ],
+  "robo": [
+   8893,
+   1,
+   0,
+   99,
+   97,
+   89,
+   92,
+   0
+  ],
+  "tabuleiro": [
+   "1130030",
+   "1003302",
+   "0020223",
+   "1211031",
+   "3113-12-1",
+   "3301332",
+   "0021010",
+   "3010100"
+  ]
+ },
+ {
+  "n": 8,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 63369,
+  "tipos": 4,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   63369,
+   377556,
+   587014
+  ],
+  "robo": [
+   7204,
+   0,
+   0,
+   78,
+   79,
+   76,
+   74,
+   0
+  ],
+  "tabuleiro": [
+   "2110200",
+   "1010110",
+   "2133102",
+   "1002020",
+   "0303231",
+   "0031013",
+   "2303031",
+   "0223302"
+  ]
+ },
+ {
+  "n": 9,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 176017,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    5
+   ],
+   [
+    4,
+    2
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   176017,
+   288653,
+   79195
+  ],
+  "robo": [
+   1810,
+   1,
+   0,
+   26,
+   27,
+   22,
+   18,
+   18
+  ],
+  "tabuleiro": [
+   "1032300",
+   "4110202",
+   "2043011",
+   "3132112",
+   "21-14103",
+   "42004-11",
+   "4210403",
+   "3104311"
+  ]
+ },
+ {
+  "n": 10,
+  "jogadas": 17,
+  "dificuldade": "normal",
+  "seed": 79207,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3300,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   79207,
+   393394,
+   602852
+  ],
+  "robo": [
+   1537,
+   0,
+   0,
+   11,
+   15,
+   23,
+   28,
+   20
+  ],
+  "tabuleiro": [
+   "4320424",
+   "1140010",
+   "1311423",
+   "3404213",
+   "4100230",
+   "3423022",
+   "3142302",
+   "4331434"
+  ]
+ },
+ {
+  "n": 11,
+  "jogadas": 24,
+  "dificuldade": "dificil",
+  "seed": 87126,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    1
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   87126,
+   401313,
+   191855
+  ],
+  "robo": [
+   1950,
+   0,
+   0,
+   18,
+   19,
+   34,
+   20,
+   27
+  ],
+  "tabuleiro": [
+   "3004421",
+   "0042034",
+   "2232114",
+   "3410330",
+   "1-100-1-14",
+   "1123042",
+   "0034224",
+   "1410142"
+  ]
+ },
+ {
+  "n": 12,
+  "jogadas": 22,
+  "dificuldade": "alivio",
+  "seed": 95045,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   95045,
+   199774,
+   618690
+  ],
+  "robo": [
+   1990,
+   0,
+   4,
+   23,
+   26,
+   18,
+   32,
+   27
+  ],
+  "tabuleiro": [
+   "4432213",
+   "1144101",
+   "2010440",
+   "1400304",
+   "2244331",
+   "2131413",
+   "0040214",
+   "2112104"
+  ]
+ },
+ {
+  "n": 13,
+  "jogadas": 30,
+  "dificuldade": "normal",
+  "seed": 102964,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    0
+   ]
+  ],
+  "lodo": [
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   102964,
+   1045525,
+   836067
+  ],
+  "robo": [
+   4975,
+   1,
+   0,
+   45,
+   49,
+   38,
+   52,
+   48
+  ],
+  "tabuleiro": [
+   "0030024",
+   "0103320",
+   "2244112",
+   "1430011",
+   "4420103",
+   "-10-14230",
+   "4023410",
+   "4414323"
+  ]
+ },
+ {
+  "n": 14,
+  "jogadas": 26,
+  "dificuldade": "normal",
+  "seed": 110883,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    4
+   ],
+   [
+    4,
+    1
+   ]
+  ],
+  "lodo": [
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   110883,
+   642435,
+   328248
+  ],
+  "robo": [
+   1632,
+   0,
+   1,
+   17,
+   20,
+   34,
+   13,
+   25
+  ],
+  "tabuleiro": [
+   "2424112",
+   "2140432",
+   "0122324",
+   "4232012",
+   "4-140041",
+   "2403132",
+   "4403-143",
+   "2012043"
+  ]
+ },
+ {
+  "n": 15,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 537718,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    6
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    5,
+    4
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   537718,
+   231438,
+   440896
+  ],
+  "robo": [
+   1872,
+   2,
+   0,
+   22,
+   22,
+   22,
+   23,
+   15
+  ],
+  "tabuleiro": [
+   "4010344",
+   "2313324",
+   "2400233",
+   "0401431",
+   "2023021",
+   "1101-113",
+   "22-1401-1",
+   "4013134"
+  ]
+ },
+ {
+  "n": 16,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 126721,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    0
+   ]
+  ],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   126721,
+   545637,
+   650366
+  ],
+  "robo": [
+   2035,
+   0,
+   1,
+   28,
+   31,
+   15,
+   27,
+   23
+  ],
+  "tabuleiro": [
+   "3412323",
+   "2204030",
+   "2403303",
+   "1423001",
+   "1124331",
+   "4233442",
+   "-1-132410",
+   "1043031"
+  ]
+ },
+ {
+  "n": 17,
+  "jogadas": 28,
+  "dificuldade": "dificil",
+  "seed": 134640,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    6
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    6,
+    1
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   134640,
+   553556,
+   972472
+  ],
+  "robo": [
+   2032,
+   2,
+   0,
+   14,
+   21,
+   20,
+   22,
+   29
+  ],
+  "tabuleiro": [
+   "3431002",
+   "4033044",
+   "4304243",
+   "0041014",
+   "331133-1",
+   "1213443",
+   "4-1304-10",
+   "2020304"
+  ]
+ },
+ {
+  "n": 18,
+  "jogadas": 16,
+  "dificuldade": "alivio",
+  "seed": 142559,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 2,
+  "coletarQtd": 37,
+  "sementes": [
+   142559,
+   666204,
+   561475
+  ],
+  "robo": [
+   2690,
+   0,
+   0,
+   30,
+   22,
+   35,
+   37,
+   32
+  ],
+  "tabuleiro": [
+   "3100423",
+   "1302331",
+   "0434423",
+   "0010212",
+   "2404202",
+   "4203003",
+   "0013232",
+   "1124214"
+  ]
+ },
+ {
+  "n": 19,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 150478,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    5
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   150478,
+   778852,
+   464665
+  ],
+  "robo": [
+   570,
+   0,
+   0,
+   12,
+   9,
+   15,
+   3,
+   12
+  ],
+  "tabuleiro": [
+   "0013200",
+   "4014031",
+   "1224244",
+   "1021400",
+   "0334-124",
+   "410-1141",
+   "14042-13",
+   "1214402"
+  ]
+ },
+ {
+  "n": 20,
+  "jogadas": 17,
+  "dificuldade": "normal",
+  "seed": 158397,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3150,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   158397,
+   263126,
+   682042
+  ],
+  "robo": [
+   3157,
+   0,
+   0,
+   30,
+   44,
+   31,
+   35,
+   29
+  ],
+  "tabuleiro": [
+   "1003323",
+   "4032114",
+   "1421330",
+   "3404332",
+   "3044040",
+   "1243102",
+   "3121013",
+   "2031334"
+  ]
+ },
+ {
+  "n": 21,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 705775,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 4,
+  "coletarQtd": 46,
+  "sementes": [
+   705775,
+   166316
+  ],
+  "robo": [
+   2540,
+   0,
+   0,
+   31,
+   30,
+   28,
+   20,
+   44
+  ],
+  "tabuleiro": [
+   "1331230",
+   "4044233",
+   "1014314",
+   "0240020",
+   "0321424",
+   "1001104",
+   "0032422",
+   "2322042"
+  ]
+ },
+ {
+  "n": 22,
+  "jogadas": 12,
+  "dificuldade": "normal",
+  "seed": 174235,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   174235,
+   907338,
+   383693
+  ],
+  "robo": [
+   4874,
+   0,
+   0,
+   57,
+   42,
+   53,
+   48,
+   36
+  ],
+  "tabuleiro": [
+   "2400234",
+   "1044131",
+   "4301304",
+   "0323001",
+   "4221323",
+   "3001131",
+   "2124331",
+   "0013143"
+  ]
+ },
+ {
+  "n": 23,
+  "jogadas": 22,
+  "dificuldade": "dificil",
+  "seed": 182154,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 3,
+  "coletarQtd": 53,
+  "sementes": [
+   182154,
+   1019986,
+   496341
+  ],
+  "robo": [
+   3117,
+   0,
+   0,
+   35,
+   28,
+   40,
+   25,
+   39
+  ],
+  "tabuleiro": [
+   "2214411",
+   "4011432",
+   "4404040",
+   "2342044",
+   "3221334",
+   "3403302",
+   "4203010",
+   "2140404"
+  ]
+ },
+ {
+  "n": 24,
+  "jogadas": 17,
+  "dificuldade": "alivio",
+  "seed": 190073,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   190073,
+   399531,
+   713718
+  ],
+  "robo": [
+   2382,
+   0,
+   0,
+   31,
+   22,
+   19,
+   30,
+   31
+  ],
+  "tabuleiro": [
+   "4413341",
+   "0121102",
+   "1302424",
+   "3340340",
+   "4433240",
+   "4001003",
+   "0023434",
+   "0103312"
+  ]
+ },
+ {
+  "n": 25,
+  "jogadas": 23,
+  "dificuldade": "normal",
+  "seed": 197992,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    4,
+    5
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   197992,
+   931095
+  ],
+  "robo": [
+   3804,
+   3,
+   0,
+   30,
+   46,
+   25,
+   44,
+   33
+  ],
+  "tabuleiro": [
+   "1132430",
+   "1321220",
+   "4344114",
+   "1033134",
+   "23012-10",
+   "4-13-1320",
+   "3013104",
+   "1031430"
+  ]
+ },
+ {
+  "n": 26,
+  "jogadas": 19,
+  "dificuldade": "normal",
+  "seed": 205911,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 1,
+  "coletarQtd": 47,
+  "sementes": [
+   205911,
+   1148472,
+   520098
+  ],
+  "robo": [
+   1465,
+   0,
+   0,
+   12,
+   19,
+   21,
+   24,
+   17
+  ],
+  "tabuleiro": [
+   "0324432",
+   "3321323",
+   "0100133",
+   "1202300",
+   "3120440",
+   "4341343",
+   "3002023",
+   "4132012"
+  ]
+ },
+ {
+  "n": 27,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 213830,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   213830,
+   1156391,
+   632746
+  ],
+  "robo": [
+   5581,
+   0,
+   0,
+   51,
+   42,
+   59,
+   46,
+   54
+  ],
+  "tabuleiro": [
+   "1101330",
+   "0200230",
+   "0034201",
+   "3124422",
+   "4123044",
+   "2414040",
+   "4104422",
+   "2240334"
+  ]
+ },
+ {
+  "n": 28,
+  "jogadas": 16,
+  "dificuldade": "normal",
+  "seed": 221749,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3450,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   221749,
+   850123,
+   745394
+  ],
+  "robo": [
+   2415,
+   0,
+   0,
+   37,
+   27,
+   33,
+   31,
+   24
+  ],
+  "tabuleiro": [
+   "1320022",
+   "0031210",
+   "2041141",
+   "4403221",
+   "0133024",
+   "2001343",
+   "1330114",
+   "3003442"
+  ]
+ },
+ {
+  "n": 29,
+  "jogadas": 12,
+  "dificuldade": "dificil",
+  "seed": 229668,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    7,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   229668,
+   962771,
+   1067500
+  ],
+  "robo": [
+   3741,
+   0,
+   0,
+   33,
+   42,
+   38,
+   42,
+   36
+  ],
+  "tabuleiro": [
+   "3120134",
+   "4132032",
+   "4330214",
+   "3221104",
+   "2414220",
+   "3024433",
+   "3440310",
+   "2243241"
+  ]
+ },
+ {
+  "n": 30,
+  "jogadas": 25,
+  "dificuldade": "alivio",
+  "seed": 237587,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   237587,
+   342316,
+   865961
+  ],
+  "robo": [
+   3087,
+   0,
+   2,
+   26,
+   40,
+   45,
+   29,
+   32
+  ],
+  "tabuleiro": [
+   "4123213",
+   "0320014",
+   "4314224",
+   "0042442",
+   "2031213",
+   "3203313",
+   "1422001",
+   "1433212"
+  ]
+ },
+ {
+  "n": 31,
+  "jogadas": 31,
+  "dificuldade": "normal",
+  "seed": 245506,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    5
+   ],
+   [
+    7,
+    3
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 32,
+  "sementes": [
+   245506,
+   350235,
+   978609
+  ],
+  "robo": [
+   1165,
+   1,
+   0,
+   25,
+   13,
+   16,
+   5,
+   15
+  ],
+  "tabuleiro": [
+   "4320410",
+   "1234202",
+   "4314231",
+   "3431042",
+   "23104-12",
+   "0040431",
+   "1432113",
+   "310-1220"
+  ]
+ },
+ {
+  "n": 32,
+  "jogadas": 16,
+  "dificuldade": "normal",
+  "seed": 253425,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 4100,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   253425,
+   1195986,
+   777070
+  ],
+  "robo": [
+   7652,
+   0,
+   0,
+   78,
+   64,
+   57,
+   63,
+   75
+  ],
+  "tabuleiro": [
+   "2110202",
+   "0243021",
+   "1402003",
+   "1332203",
+   "0030014",
+   "4100323",
+   "0021011",
+   "4244223"
+  ]
+ },
+ {
+  "n": 33,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 261344,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    4
+   ]
+  ],
+  "lodo": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   261344,
+   1211812,
+   897625
+  ],
+  "robo": [
+   1785,
+   1,
+   0,
+   22,
+   24,
+   23,
+   14,
+   22
+  ],
+  "tabuleiro": [
+   "2011201",
+   "2431241",
+   "0433120",
+   "4243202",
+   "-1112-12-1",
+   "2411332",
+   "4344230",
+   "2340013"
+  ]
+ },
+ {
+  "n": 34,
+  "jogadas": 26,
+  "dificuldade": "normal",
+  "seed": 800815,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    0
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   800815,
+   897637
+  ],
+  "robo": [
+   2874,
+   3,
+   0,
+   24,
+   21,
+   31,
+   39,
+   30
+  ],
+  "tabuleiro": [
+   "1121224",
+   "4322400",
+   "2032342",
+   "4403241",
+   "4303214",
+   "343-1414",
+   "02-14301",
+   "-1423341"
+  ]
+ },
+ {
+  "n": 35,
+  "jogadas": 14,
+  "dificuldade": "dificil",
+  "seed": 1235557,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    3
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    4,
+    4
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   1235557,
+   277182
+  ],
+  "robo": [
+   4750,
+   3,
+   0,
+   47,
+   49,
+   33,
+   41,
+   55
+  ],
+  "tabuleiro": [
+   "1144143",
+   "1413112",
+   "3032420",
+   "2301410",
+   "2240-144",
+   "40-11140",
+   "300-1414",
+   "3304002"
+  ]
+ },
+ {
+  "n": 36,
+  "jogadas": 19,
+  "dificuldade": "alivio",
+  "seed": 285101,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 2900,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   285101,
+   1227662,
+   913475
+  ],
+  "robo": [
+   2340,
+   0,
+   0,
+   34,
+   21,
+   26,
+   34,
+   27
+  ],
+  "tabuleiro": [
+   "2210304",
+   "4430241",
+   "1403140",
+   "1100413",
+   "0224404",
+   "4204134",
+   "1123302",
+   "2410334"
+  ]
+ },
+ {
+  "n": 37,
+  "jogadas": 32,
+  "dificuldade": "normal",
+  "seed": 623021,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    5
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    7,
+    2
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   623021,
+   293020
+  ],
+  "robo": [
+   2115,
+   1,
+   0,
+   23,
+   20,
+   20,
+   38,
+   15
+  ],
+  "tabuleiro": [
+   "0313220",
+   "0104030",
+   "4043321",
+   "3110213",
+   "4312323",
+   "-1331420",
+   "32332-11",
+   "24-14430"
+  ]
+ },
+ {
+  "n": 38,
+  "jogadas": 17,
+  "dificuldade": "normal",
+  "seed": 300939,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 2,
+  "coletarQtd": 49,
+  "sementes": [
+   300939,
+   1049856
+  ],
+  "robo": [
+   5264,
+   0,
+   0,
+   62,
+   49,
+   53,
+   48,
+   56
+  ],
+  "tabuleiro": [
+   "3101212",
+   "1431004",
+   "0124400",
+   "4024044",
+   "4231342",
+   "1220013",
+   "0434402",
+   "0321042"
+  ]
+ },
+ {
+  "n": 39,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 308858,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    0
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   308858,
+   1251419,
+   1041961
+  ],
+  "robo": [
+   2569,
+   1,
+   0,
+   19,
+   25,
+   37,
+   28,
+   25
+  ],
+  "tabuleiro": [
+   "1310121",
+   "3141300",
+   "0414330",
+   "0302231",
+   "311221-1",
+   "-1110-102",
+   "2330420",
+   "0341321"
+  ]
+ },
+ {
+  "n": 40,
+  "jogadas": 12,
+  "dificuldade": "normal",
+  "seed": 316777,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    3
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   316777,
+   421506
+  ],
+  "robo": [
+   2005,
+   0,
+   1,
+   28,
+   32,
+   13,
+   34,
+   17
+  ],
+  "tabuleiro": [
+   "3430334",
+   "1033021",
+   "4303011",
+   "1230142",
+   "4100441",
+   "2102203",
+   "3011431",
+   "3123313"
+  ]
+ },
+ {
+  "n": 41,
+  "jogadas": 22,
+  "dificuldade": "dificil",
+  "seed": 324696,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    0
+   ],
+   [
+    5,
+    1
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": false,
+  "coletarTipo": 4,
+  "coletarQtd": 38,
+  "sementes": [
+   324696,
+   534154,
+   1057799
+  ],
+  "robo": [
+   1885,
+   1,
+   0,
+   17,
+   20,
+   27,
+   12,
+   35
+  ],
+  "tabuleiro": [
+   "2412232",
+   "3420431",
+   "4142011",
+   "3341202",
+   "2414431",
+   "2-134203",
+   "-1412313",
+   "1202211"
+  ]
+ },
+ {
+  "n": 42,
+  "jogadas": 19,
+  "dificuldade": "alivio",
+  "seed": 332615,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3300,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   332615,
+   1275176,
+   437344
+  ],
+  "robo": [
+   3090,
+   0,
+   0,
+   30,
+   37,
+   31,
+   23,
+   34
+  ],
+  "tabuleiro": [
+   "3434020",
+   "0023314",
+   "0210232",
+   "4140112",
+   "3302103",
+   "3103403",
+   "4233121",
+   "4214414"
+  ]
+ },
+ {
+  "n": 43,
+  "jogadas": 22,
+  "dificuldade": "normal",
+  "seed": 340534,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    4
+   ],
+   [
+    7,
+    5
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 34,
+  "sementes": [
+   340534,
+   759450,
+   654721
+  ],
+  "robo": [
+   3819,
+   1,
+   0,
+   44,
+   50,
+   22,
+   27,
+   53
+  ],
+  "tabuleiro": [
+   "0101310",
+   "0032112",
+   "2100432",
+   "0102234",
+   "1321201",
+   "4211-104",
+   "4404141",
+   "10300-13"
+  ]
+ },
+ {
+  "n": 44,
+  "jogadas": 19,
+  "dificuldade": "normal",
+  "seed": 348453,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 4,
+  "coletarQtd": 51,
+  "sementes": [
+   348453,
+   872098,
+   1081556
+  ],
+  "robo": [
+   3457,
+   0,
+   0,
+   32,
+   35,
+   39,
+   39,
+   33
+  ],
+  "tabuleiro": [
+   "0234434",
+   "0301041",
+   "1431242",
+   "0100201",
+   "3221002",
+   "4340211",
+   "3423442",
+   "4303410"
+  ]
+ },
+ {
+  "n": 45,
+  "jogadas": 15,
+  "dificuldade": "normal",
+  "seed": 356372,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3200,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   356372,
+   565830,
+   1298933
+  ],
+  "robo": [
+   1045,
+   0,
+   0,
+   9,
+   14,
+   22,
+   15,
+   11
+  ],
+  "tabuleiro": [
+   "3221342",
+   "0204214",
+   "0331431",
+   "3423110",
+   "1101210",
+   "2010024",
+   "1223223",
+   "1213400"
+  ]
+ },
+ {
+  "n": 46,
+  "jogadas": 15,
+  "dificuldade": "normal",
+  "seed": 364291,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3350,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   364291,
+   992665,
+   887936
+  ],
+  "robo": [
+   3180,
+   0,
+   0,
+   29,
+   34,
+   43,
+   28,
+   25
+  ],
+  "tabuleiro": [
+   "2310134",
+   "1432311",
+   "2021232",
+   "2233201",
+   "4031014",
+   "0243100",
+   "1441131",
+   "3412003"
+  ]
+ },
+ {
+  "n": 47,
+  "jogadas": 17,
+  "dificuldade": "dificil",
+  "seed": 372210,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 58,
+  "sementes": [
+   372210,
+   1210042,
+   581668
+  ],
+  "robo": [
+   6670,
+   0,
+   0,
+   61,
+   69,
+   61,
+   68,
+   53
+  ],
+  "tabuleiro": [
+   "1133442",
+   "4101032",
+   "3240311",
+   "0110431",
+   "1331434",
+   "1040043",
+   "0400300",
+   "2304311"
+  ]
+ },
+ {
+  "n": 48,
+  "jogadas": 32,
+  "dificuldade": "alivio",
+  "seed": 380129,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    3
+   ],
+   [
+    5,
+    2
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 28,
+  "sementes": [
+   380129,
+   1008503
+  ],
+  "robo": [
+   1165,
+   2,
+   0,
+   13,
+   5,
+   18,
+   18,
+   16
+  ],
+  "tabuleiro": [
+   "4244041",
+   "2143001",
+   "2033133",
+   "4334032",
+   "030-1142",
+   "14-10044",
+   "3404430",
+   "0314223"
+  ]
+ },
+ {
+  "n": 49,
+  "jogadas": 32,
+  "dificuldade": "normal",
+  "seed": 388048,
+  "tipos": 5,
+  "filhotes": [
+   [
+    7,
+    4
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "lodo": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   388048,
+   911693,
+   1121151
+  ],
+  "robo": [
+   1595,
+   2,
+   3,
+   20,
+   19,
+   16,
+   23,
+   18
+  ],
+  "tabuleiro": [
+   "0331330",
+   "0042302",
+   "1313212",
+   "1102021",
+   "213-1314",
+   "2304214",
+   "3112101",
+   "2-120-122"
+  ]
+ },
+ {
+  "n": 50,
+  "jogadas": 15,
+  "dificuldade": "normal",
+  "seed": 395967,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 4,
+  "coletarQtd": 52,
+  "sementes": [
+   395967,
+   1241706,
+   1346435
+  ],
+  "robo": [
+   3147,
+   0,
+   0,
+   43,
+   39,
+   26,
+   27,
+   46
+  ],
+  "tabuleiro": [
+   "0224143",
+   "1044310",
+   "1311033",
+   "4341201",
+   "4423303",
+   "1120220",
+   "1340240",
+   "0243003"
+  ]
+ },
+ {
+  "n": 51,
+  "jogadas": 15,
+  "dificuldade": "normal",
+  "seed": 403886,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 2700,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   403886,
+   718073,
+   508615
+  ],
+  "robo": [
+   2110,
+   0,
+   0,
+   21,
+   32,
+   27,
+   18,
+   23
+  ],
+  "tabuleiro": [
+   "2232141",
+   "4144010",
+   "3341020",
+   "2311334",
+   "2114402",
+   "3342421",
+   "1021303",
+   "2024114"
+  ]
+ },
+ {
+  "n": 52,
+  "jogadas": 13,
+  "dificuldade": "normal",
+  "seed": 411805,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   411805,
+   621263,
+   1354366
+  ],
+  "robo": [
+   4065,
+   0,
+   0,
+   33,
+   50,
+   47,
+   51,
+   41
+  ],
+  "tabuleiro": [
+   "0104021",
+   "2244340",
+   "0112142",
+   "4421430",
+   "1241121",
+   "3312411",
+   "0120123",
+   "0143113"
+  ]
+ },
+ {
+  "n": 53,
+  "jogadas": 18,
+  "dificuldade": "dificil",
+  "seed": 846547,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    6
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 41,
+  "sementes": [
+   846547,
+   419724
+  ],
+  "robo": [
+   2702,
+   2,
+   0,
+   36,
+   22,
+   27,
+   27,
+   34
+  ],
+  "tabuleiro": [
+   "3041411",
+   "1142212",
+   "2314001",
+   "4403411",
+   "302044-1",
+   "30020-11",
+   "223-1043",
+   "0103212"
+  ]
+ },
+ {
+  "n": 54,
+  "jogadas": 34,
+  "dificuldade": "alivio",
+  "seed": 427643,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    5
+   ],
+   [
+    4,
+    2
+   ]
+  ],
+  "lodo": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    3
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   427643,
+   846559,
+   532372
+  ],
+  "robo": [
+   1265,
+   1,
+   1,
+   18,
+   17,
+   25,
+   10,
+   13
+  ],
+  "tabuleiro": [
+   "1243220",
+   "2114402",
+   "2130314",
+   "3211243",
+   "10-10032",
+   "0032041",
+   "23302-12",
+   "4012442"
+  ]
+ },
+ {
+  "n": 55,
+  "jogadas": 28,
+  "dificuldade": "normal",
+  "seed": 435562,
+  "tipos": 5,
+  "filhotes": [
+   [
+    7,
+    3
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    4,
+    4
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   435562,
+   1378123,
+   1063936
+  ],
+  "robo": [
+   3682,
+   2,
+   0,
+   46,
+   40,
+   27,
+   34,
+   32
+  ],
+  "tabuleiro": [
+   "4001030",
+   "1041031",
+   "0240223",
+   "1231330",
+   "0114-143",
+   "0224232",
+   "34114-14",
+   "330-1331"
+  ]
+ },
+ {
+  "n": 56,
+  "jogadas": 28,
+  "dificuldade": "normal",
+  "seed": 652939,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    5
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "lodo": [
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   652939,
+   878211
+  ],
+  "robo": [
+   2050,
+   2,
+   6,
+   22,
+   23,
+   25,
+   20,
+   21
+  ],
+  "tabuleiro": [
+   "3033441",
+   "1031241",
+   "1442330",
+   "0142241",
+   "342-1312",
+   "02430-1-1",
+   "0330413",
+   "4002110"
+  ]
+ },
+ {
+  "n": 57,
+  "jogadas": 15,
+  "dificuldade": "normal",
+  "seed": 451400,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   451400,
+   556129
+  ],
+  "robo": [
+   2957,
+   0,
+   2,
+   32,
+   30,
+   36,
+   37,
+   28
+  ],
+  "tabuleiro": [
+   "3032234",
+   "4212210",
+   "1321122",
+   "3230134",
+   "0242231",
+   "4024223",
+   "0303040",
+   "3133011"
+  ]
+ },
+ {
+  "n": 58,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 459319,
+  "tipos": 5,
+  "filhotes": [
+   [
+    7,
+    2
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   459319,
+   676684
+  ],
+  "robo": [
+   1675,
+   1,
+   0,
+   21,
+   19,
+   13,
+   25,
+   22
+  ],
+  "tabuleiro": [
+   "2313102",
+   "3002143",
+   "1041023",
+   "4144230",
+   "3413011",
+   "33441-14",
+   "-1313321",
+   "44-10341"
+  ]
+ },
+ {
+  "n": 59,
+  "jogadas": 22,
+  "dificuldade": "dificil",
+  "seed": 467238,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    6,
+    1
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 42,
+  "sementes": [
+   467238,
+   1200341,
+   571967
+  ],
+  "robo": [
+   1915,
+   3,
+   0,
+   24,
+   29,
+   15,
+   16,
+   16
+  ],
+  "tabuleiro": [
+   "1003130",
+   "1140244",
+   "4234213",
+   "4010124",
+   "2141121",
+   "3113443",
+   "3-11-1212",
+   "01-11100"
+  ]
+ },
+ {
+  "n": 60,
+  "jogadas": 15,
+  "dificuldade": "alivio",
+  "seed": 700429,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 2,
+  "coletarQtd": 44,
+  "sementes": [
+   700429,
+   475157
+  ],
+  "robo": [
+   3707,
+   0,
+   0,
+   52,
+   22,
+   38,
+   39,
+   46
+  ],
+  "tabuleiro": [
+   "2334244",
+   "4020120",
+   "0024212",
+   "3131320",
+   "4014032",
+   "3033133",
+   "2131403",
+   "2243310"
+  ]
+ },
+ {
+  "n": 61,
+  "jogadas": 25,
+  "dificuldade": "normal",
+  "seed": 483076,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 3,
+  "coletarQtd": 54,
+  "sementes": [
+   483076,
+   901992,
+   1320908
+  ],
+  "robo": [
+   2775,
+   0,
+   0,
+   30,
+   27,
+   33,
+   18,
+   35
+  ],
+  "tabuleiro": [
+   "0143134",
+   "4413024",
+   "3220121",
+   "2441002",
+   "4411334",
+   "4013340",
+   "1220130",
+   "4010442"
+  ]
+ },
+ {
+  "n": 62,
+  "jogadas": 16,
+  "dificuldade": "normal",
+  "seed": 490995,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   490995,
+   700453,
+   909911
+  ],
+  "robo": [
+   7171,
+   0,
+   0,
+   49,
+   57,
+   50,
+   55,
+   71
+  ],
+  "tabuleiro": [
+   "3210244",
+   "4411203",
+   "2420402",
+   "1130332",
+   "4332214",
+   "2242143",
+   "4204432",
+   "4401142"
+  ]
+ },
+ {
+  "n": 63,
+  "jogadas": 28,
+  "dificuldade": "normal",
+  "seed": 917830,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    4
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 4,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   917830,
+   603643,
+   1127288
+  ],
+  "robo": [
+   6295,
+   4,
+   0,
+   55,
+   66,
+   65,
+   64,
+   50
+  ],
+  "tabuleiro": [
+   "4421422",
+   "2210034",
+   "4421143",
+   "0322404",
+   "110-1-142",
+   "224112-1",
+   "4313314",
+   "14-10324"
+  ]
+ },
+ {
+  "n": 64,
+  "jogadas": 23,
+  "dificuldade": "normal",
+  "seed": 506833,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    2
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    7,
+    3
+   ]
+  ],
+  "lodo": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    7,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   506833,
+   821020
+  ],
+  "robo": [
+   1000,
+   1,
+   4,
+   13,
+   6,
+   19,
+   14,
+   15
+  ],
+  "tabuleiro": [
+   "1300200",
+   "4003103",
+   "4330244",
+   "2140403",
+   "3221244",
+   "3421-121",
+   "04-10220",
+   "331-1342"
+  ]
+ },
+ {
+  "n": 65,
+  "jogadas": 33,
+  "dificuldade": "dificil",
+  "seed": 514752,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 4,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   514752,
+   1038397,
+   828939
+  ],
+  "robo": [
+   2015,
+   3,
+   0,
+   24,
+   23,
+   21,
+   12,
+   24
+  ],
+  "tabuleiro": [
+   "0203034",
+   "3412302",
+   "3110101",
+   "4322021",
+   "4200410",
+   "122-1113",
+   "0341-103",
+   "-10-13432"
+  ]
+ },
+ {
+  "n": 66,
+  "jogadas": 34,
+  "dificuldade": "alivio",
+  "seed": 836858,
+  "tipos": 5,
+  "filhotes": [
+   [
+    7,
+    1
+   ],
+   [
+    6,
+    0
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   836858,
+   1263681,
+   1368410
+  ],
+  "robo": [
+   6012,
+   2,
+   0,
+   51,
+   58,
+   51,
+   42,
+   61
+  ],
+  "tabuleiro": [
+   "1242012",
+   "2413131",
+   "1031144",
+   "3013422",
+   "0334323",
+   "2010010",
+   "-1140134",
+   "3-124101"
+  ]
+ },
+ {
+  "n": 67,
+  "jogadas": 22,
+  "dificuldade": "normal",
+  "seed": 530590,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 3,
+  "coletarQtd": 55,
+  "sementes": [
+   530590,
+   740048,
+   1158964
+  ],
+  "robo": [
+   2680,
+   0,
+   0,
+   35,
+   38,
+   22,
+   37,
+   28
+  ],
+  "tabuleiro": [
+   "4014014",
+   "4211233",
+   "1131131",
+   "4122443",
+   "0411230",
+   "1400142",
+   "0303430",
+   "3014143"
+  ]
+ },
+ {
+  "n": 68,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 1166883,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    2
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    7,
+    3
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 4,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   1166883,
+   1279519
+  ],
+  "robo": [
+   3612,
+   3,
+   0,
+   28,
+   26,
+   33,
+   38,
+   34
+  ],
+  "tabuleiro": [
+   "4341103",
+   "0434124",
+   "3134311",
+   "4301120",
+   "-10-10044",
+   "3-111023",
+   "1141244",
+   "441-1133"
+  ]
+ },
+ {
+  "n": 69,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 546428,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 2600,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   546428,
+   965344,
+   755886
+  ],
+  "robo": [
+   1635,
+   0,
+   0,
+   10,
+   25,
+   29,
+   20,
+   22
+  ],
+  "tabuleiro": [
+   "2212142",
+   "3344001",
+   "2322024",
+   "4402322",
+   "2120201",
+   "2041224",
+   "1233402",
+   "1023012"
+  ]
+ },
+ {
+  "n": 70,
+  "jogadas": 26,
+  "dificuldade": "normal",
+  "seed": 554347,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    6
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 39,
+  "sementes": [
+   554347,
+   1392179
+  ],
+  "robo": [
+   1330,
+   2,
+   0,
+   11,
+   21,
+   8,
+   27,
+   12
+  ],
+  "tabuleiro": [
+   "2241133",
+   "4314423",
+   "1211302",
+   "0331342",
+   "422403-1",
+   "2020433",
+   "4130-104",
+   "13-12303"
+  ]
+ },
+ {
+  "n": 71,
+  "jogadas": 22,
+  "dificuldade": "dificil",
+  "seed": 562266,
+  "tipos": 5,
+  "filhotes": [
+   [
+    7,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 4,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   562266,
+   981182
+  ],
+  "robo": [
+   2152,
+   2,
+   0,
+   22,
+   20,
+   23,
+   33,
+   14
+  ],
+  "tabuleiro": [
+   "3311311",
+   "2020343",
+   "2204101",
+   "1434121",
+   "-1-1012-14",
+   "3322140",
+   "3042331",
+   "2230-103"
+  ]
+ },
+ {
+  "n": 72,
+  "jogadas": 34,
+  "dificuldade": "alivio",
+  "seed": 570185,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    1
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 2,
+  "limparLodo": false,
+  "coletarTipo": 3,
+  "coletarQtd": 32,
+  "sementes": [
+   570185,
+   1198559,
+   1303288
+  ],
+  "robo": [
+   1975,
+   1,
+   0,
+   21,
+   25,
+   19,
+   27,
+   31
+  ],
+  "tabuleiro": [
+   "1440432",
+   "2340303",
+   "4434040",
+   "0441341",
+   "32030-13",
+   "4103411",
+   "2-111031",
+   "2043230"
+  ]
+ },
+ {
+  "n": 73,
+  "jogadas": 10,
+  "dificuldade": "normal",
+  "seed": 578104,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    7,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   578104,
+   1319114
+  ],
+  "robo": [
+   3842,
+   0,
+   0,
+   40,
+   40,
+   47,
+   38,
+   32
+  ],
+  "tabuleiro": [
+   "4104341",
+   "2404013",
+   "3120024",
+   "0423242",
+   "3033240",
+   "1440332",
+   "1442014",
+   "3322300"
+  ]
+ },
+ {
+  "n": 74,
+  "jogadas": 12,
+  "dificuldade": "normal",
+  "seed": 586023,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   586023,
+   1004939
+  ],
+  "robo": [
+   3605,
+   0,
+   1,
+   39,
+   52,
+   33,
+   25,
+   34
+  ],
+  "tabuleiro": [
+   "0101240",
+   "0214422",
+   "4404210",
+   "0010024",
+   "4102113",
+   "4331223",
+   "3230410",
+   "1101020"
+  ]
+ },
+ {
+  "n": 75,
+  "jogadas": 14,
+  "dificuldade": "normal",
+  "seed": 593942,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 2350,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   593942,
+   1222316,
+   1327045
+  ],
+  "robo": [
+   925,
+   0,
+   0,
+   23,
+   6,
+   16,
+   11,
+   10
+  ],
+  "tabuleiro": [
+   "0242232",
+   "0330101",
+   "2130414",
+   "4201424",
+   "1224002",
+   "0040033",
+   "0424420",
+   "1300314"
+  ]
+ },
+ {
+  "n": 76,
+  "jogadas": 32,
+  "dificuldade": "normal",
+  "seed": 706590,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 40,
+  "sementes": [
+   706590,
+   1230235
+  ],
+  "robo": [
+   1230,
+   0,
+   0,
+   17,
+   13,
+   19,
+   13,
+   22
+  ],
+  "tabuleiro": [
+   "3202211",
+   "2443231",
+   "3311023",
+   "2420011",
+   "0130201",
+   "0-1140-1-1",
+   "2441432",
+   "2244224"
+  ]
+ },
+ {
+  "n": 77,
+  "jogadas": 34,
+  "dificuldade": "dificil",
+  "seed": 609780,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    0
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    7,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   609780,
+   1133425,
+   1342883
+  ],
+  "robo": [
+   1310,
+   1,
+   5,
+   14,
+   8,
+   17,
+   14,
+   20
+  ],
+  "tabuleiro": [
+   "0042403",
+   "4230244",
+   "4241324",
+   "2002413",
+   "-1030212",
+   "1142431",
+   "030-1-111",
+   "0341033"
+  ]
+ },
+ {
+  "n": 78,
+  "jogadas": 16,
+  "dificuldade": "alivio",
+  "seed": 1246073,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 1,
+  "coletarQtd": 48,
+  "sementes": [
+   1246073,
+   617699
+  ],
+  "robo": [
+   2210,
+   0,
+   0,
+   20,
+   30,
+   21,
+   30,
+   32
+  ],
+  "tabuleiro": [
+   "3344244",
+   "4431100",
+   "1441331",
+   "4332313",
+   "4343032",
+   "2440334",
+   "1431040",
+   "0341401"
+  ]
+ },
+ {
+  "n": 79,
+  "jogadas": 13,
+  "dificuldade": "normal",
+  "seed": 625618,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3350,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   625618,
+   1157170,
+   1471357
+  ],
+  "robo": [
+   3092,
+   0,
+   0,
+   22,
+   36,
+   20,
+   43,
+   51
+  ],
+  "tabuleiro": [
+   "1144201",
+   "3433403",
+   "1323143",
+   "3304130",
+   "4103441",
+   "1332231",
+   "1233124",
+   "4140141"
+  ]
+ },
+ {
+  "n": 80,
+  "jogadas": 18,
+  "dificuldade": "normal",
+  "seed": 633537,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   633537,
+   1157182,
+   1471369
+  ],
+  "robo": [
+   1962,
+   0,
+   3,
+   30,
+   31,
+   19,
+   22,
+   19
+  ],
+  "tabuleiro": [
+   "4003210",
+   "2321433",
+   "3400400",
+   "4124334",
+   "3033100",
+   "3100221",
+   "4011440",
+   "0421314"
+  ]
+ },
+ {
+  "n": 81,
+  "jogadas": 33,
+  "dificuldade": "normal",
+  "seed": 746185,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    3
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    5,
+    2
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 4,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   746185,
+   1173008,
+   1382466
+  ],
+  "robo": [
+   1425,
+   2,
+   0,
+   20,
+   14,
+   21,
+   12,
+   15
+  ],
+  "tabuleiro": [
+   "4424420",
+   "0331103",
+   "2041140",
+   "0423403",
+   "224-1041",
+   "-12-11434",
+   "0432023",
+   "4-113004"
+  ]
+ },
+ {
+  "n": 82,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 649375,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    2
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": 2,
+  "coletarQtd": 41,
+  "sementes": [
+   649375,
+   1487207,
+   754104
+  ],
+  "robo": [
+   1697,
+   0,
+   0,
+   19,
+   23,
+   27,
+   16,
+   16
+  ],
+  "tabuleiro": [
+   "1244214",
+   "4002401",
+   "0112233",
+   "0140021",
+   "3004203",
+   "-1-1-13342",
+   "1212200",
+   "1141422"
+  ]
+ },
+ {
+  "n": 83,
+  "jogadas": 14,
+  "dificuldade": "dificil",
+  "seed": 657294,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    6,
+    6
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    7,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   657294,
+   1076210,
+   1599855
+  ],
+  "robo": [
+   3059,
+   0,
+   0,
+   30,
+   42,
+   44,
+   28,
+   32
+  ],
+  "tabuleiro": [
+   "4124224",
+   "2043002",
+   "2243323",
+   "0224132",
+   "4421323",
+   "1101433",
+   "2002441",
+   "2124311"
+  ]
+ },
+ {
+  "n": 84,
+  "jogadas": 17,
+  "dificuldade": "alivio",
+  "seed": 665213,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   665213,
+   1084129,
+   1503045
+  ],
+  "robo": [
+   5235,
+   0,
+   0,
+   55,
+   39,
+   56,
+   47,
+   48
+  ],
+  "tabuleiro": [
+   "1210112",
+   "2003010",
+   "0023424",
+   "4130040",
+   "2310414",
+   "4334300",
+   "2144302",
+   "0221044"
+  ]
+ },
+ {
+  "n": 85,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 673132,
+  "tipos": 5,
+  "filhotes": [
+   [
+    4,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    4,
+    6
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": 4,
+  "coletarQtd": 41,
+  "sementes": [
+   673132,
+   1196777,
+   777861
+  ],
+  "robo": [
+   1685,
+   0,
+   0,
+   25,
+   23,
+   21,
+   11,
+   28
+  ],
+  "tabuleiro": [
+   "3320014",
+   "4410210",
+   "2131102",
+   "4002014",
+   "0-11233-1",
+   "11-11421",
+   "1220100",
+   "4242412"
+  ]
+ },
+ {
+  "n": 86,
+  "jogadas": 13,
+  "dificuldade": "normal",
+  "seed": 681051,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 2200,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   681051,
+   890509,
+   1518883
+  ],
+  "robo": [
+   1680,
+   0,
+   0,
+   16,
+   16,
+   16,
+   23,
+   29
+  ],
+  "tabuleiro": [
+   "2431220",
+   "0123044",
+   "3140331",
+   "3013140",
+   "2302310",
+   "1143443",
+   "3214003",
+   "2434414"
+  ]
+ },
+ {
+  "n": 87,
+  "jogadas": 30,
+  "dificuldade": "normal",
+  "seed": 688970,
+  "tipos": 5,
+  "filhotes": [
+   [
+    5,
+    0
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "lodo": [
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   688970,
+   1631531
+  ],
+  "robo": [
+   1892,
+   1,
+   3,
+   29,
+   9,
+   22,
+   18,
+   33
+  ],
+  "tabuleiro": [
+   "0104003",
+   "3442323",
+   "3400224",
+   "0223302",
+   "032-1144",
+   "-1010200",
+   "4342-143",
+   "4024242"
+  ]
+ },
+ {
+  "n": 88,
+  "jogadas": 13,
+  "dificuldade": "normal",
+  "seed": 696889,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3100,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   696889,
+   1220534,
+   801618
+  ],
+  "robo": [
+   4980,
+   0,
+   0,
+   48,
+   44,
+   56,
+   53,
+   51
+  ],
+  "tabuleiro": [
+   "3131430",
+   "2230240",
+   "1120341",
+   "3434433",
+   "2202030",
+   "2122114",
+   "0100234",
+   "2424403"
+  ]
+ },
+ {
+  "n": 89,
+  "jogadas": 31,
+  "dificuldade": "dificil",
+  "seed": 704808,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 4,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   704808,
+   914266,
+   1018995
+  ],
+  "robo": [
+   2032,
+   2,
+   0,
+   26,
+   11,
+   30,
+   20,
+   23
+  ],
+  "tabuleiro": [
+   "1243303",
+   "0110412",
+   "0204024",
+   "1024200",
+   "3133442",
+   "-12234-14",
+   "23-11202",
+   "224-1104"
+  ]
+ },
+ {
+  "n": 90,
+  "jogadas": 15,
+  "dificuldade": "alivio",
+  "seed": 712727,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 2,
+  "coletarQtd": 50,
+  "sementes": [
+   712727,
+   1671102
+  ],
+  "robo": [
+   5084,
+   0,
+   0,
+   52,
+   44,
+   53,
+   37,
+   61
+  ],
+  "tabuleiro": [
+   "1422132",
+   "2134404",
+   "1441102",
+   "1411014",
+   "3002204",
+   "1312040",
+   "4114004",
+   "4232324"
+  ]
+ },
+ {
+  "n": 91,
+  "jogadas": 18,
+  "dificuldade": "normal",
+  "seed": 720646,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    7,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   720646,
+   825375,
+   1139562
+  ],
+  "robo": [
+   2710,
+   0,
+   1,
+   37,
+   35,
+   24,
+   22,
+   36
+  ],
+  "tabuleiro": [
+   "4020132",
+   "4131340",
+   "1121022",
+   "4430230",
+   "0110013",
+   "0332100",
+   "1413424",
+   "3220221"
+  ]
+ },
+ {
+  "n": 92,
+  "jogadas": 20,
+  "dificuldade": "normal",
+  "seed": 728565,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   728565,
+   1147481,
+   1042752
+  ],
+  "robo": [
+   2470,
+   0,
+   1,
+   22,
+   31,
+   35,
+   21,
+   38
+  ],
+  "tabuleiro": [
+   "2020330",
+   "3420040",
+   "4312142",
+   "3242412",
+   "3414213",
+   "0140023",
+   "0121412",
+   "4010311"
+  ]
+ },
+ {
+  "n": 93,
+  "jogadas": 32,
+  "dificuldade": "normal",
+  "seed": 1372765,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    6
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    4,
+    1
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 4,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   1372765,
+   1260129
+  ],
+  "robo": [
+   2592,
+   0,
+   0,
+   26,
+   27,
+   28,
+   28,
+   38
+  ],
+  "tabuleiro": [
+   "2412314",
+   "3323100",
+   "3313344",
+   "4032440",
+   "0-133110",
+   "0244323",
+   "2040-12-1",
+   "230-1012"
+  ]
+ },
+ {
+  "n": 94,
+  "jogadas": 33,
+  "dificuldade": "normal",
+  "seed": 1372777,
+  "tipos": 5,
+  "filhotes": [
+   [
+    7,
+    1
+   ],
+   [
+    7,
+    6
+   ],
+   [
+    4,
+    0
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": 0,
+  "coletarQtd": 43,
+  "sementes": [
+   1372777,
+   760217
+  ],
+  "robo": [
+   2362,
+   2,
+   0,
+   22,
+   25,
+   30,
+   30,
+   20
+  ],
+  "tabuleiro": [
+   "1241101",
+   "1021340",
+   "2214013",
+   "2031300",
+   "-1224134",
+   "3101121",
+   "3043034",
+   "1-11003-1"
+  ]
+ },
+ {
+  "n": 95,
+  "jogadas": 14,
+  "dificuldade": "dificil",
+  "seed": 752322,
+  "tipos": 5,
+  "filhotes": [
+   [
+    7,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    1
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 4,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   752322,
+   961780
+  ],
+  "robo": [
+   3260,
+   3,
+   0,
+   42,
+   28,
+   35,
+   21,
+   27
+  ],
+  "tabuleiro": [
+   "4231124",
+   "1443324",
+   "0033002",
+   "3012113",
+   "0243244",
+   "1023200",
+   "2-12-1-110",
+   "22-10433"
+  ]
+ },
+ {
+  "n": 96,
+  "jogadas": 23,
+  "dificuldade": "alivio",
+  "seed": 760241,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": 2,
+  "coletarQtd": 51,
+  "sementes": [
+   760241,
+   1074428,
+   1702802
+  ],
+  "robo": [
+   2949,
+   0,
+   0,
+   33,
+   45,
+   28,
+   20,
+   33
+  ],
+  "tabuleiro": [
+   "4343110",
+   "0034343",
+   "1021323",
+   "2210130",
+   "4130141",
+   "2401300",
+   "1214144",
+   "1411411"
+  ]
+ },
+ {
+  "n": 97,
+  "jogadas": 12,
+  "dificuldade": "normal",
+  "seed": 768160,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 2050,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   768160,
+   1082347,
+   1291805
+  ],
+  "robo": [
+   2799,
+   0,
+   0,
+   29,
+   28,
+   39,
+   16,
+   34
+  ],
+  "tabuleiro": [
+   "4102002",
+   "1143321",
+   "2430413",
+   "3242040",
+   "2021023",
+   "0232231",
+   "0102241",
+   "2243422"
+  ]
+ },
+ {
+  "n": 98,
+  "jogadas": 34,
+  "dificuldade": "normal",
+  "seed": 776079,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    0
+   ]
+  ],
+  "lodo": [],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": false,
+  "coletarTipo": 3,
+  "coletarQtd": 44,
+  "sementes": [
+   776079,
+   1509182,
+   1194995
+  ],
+  "robo": [
+   1295,
+   0,
+   0,
+   11,
+   15,
+   18,
+   24,
+   20
+  ],
+  "tabuleiro": [
+   "1121134",
+   "3340343",
+   "4113014",
+   "3412201",
+   "44002-14",
+   "-1021300",
+   "3324-140",
+   "4332341"
+  ]
+ },
+ {
+  "n": 99,
+  "jogadas": 31,
+  "dificuldade": "normal",
+  "seed": 783998,
+  "tipos": 5,
+  "filhotes": [
+   [
+    6,
+    2
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "lodo": [
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    7,
+    5
+   ]
+  ],
+  "metaPontos": null,
+  "metaFilhotes": 3,
+  "limparLodo": true,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   783998,
+   1315550,
+   1525008
+  ],
+  "robo": [
+   1932,
+   1,
+   3,
+   22,
+   20,
+   20,
+   16,
+   31
+  ],
+  "tabuleiro": [
+   "0434032",
+   "0244143",
+   "2213143",
+   "4340021",
+   "0212-131",
+   "2010424",
+   "04-1-1430",
+   "2403012"
+  ]
+ },
+ {
+  "n": 100,
+  "jogadas": 12,
+  "dificuldade": "normal",
+  "seed": 791917,
+  "tipos": 5,
+  "filhotes": [],
+  "lodo": [],
+  "metaPontos": 3150,
+  "metaFilhotes": null,
+  "limparLodo": false,
+  "coletarTipo": null,
+  "coletarQtd": null,
+  "sementes": [
+   791917,
+   1106104,
+   1315562
+  ],
+  "robo": [
+   2045,
+   0,
+   0,
+   23,
+   19,
+   32,
+   22,
+   22
+  ],
+  "tabuleiro": [
+   "4430413",
+   "2131140",
+   "2003423",
+   "1122123",
+   "2032440",
+   "3401301",
+   "2044321",
+   "2123144"
+  ]
+ }
+]

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -332,6 +333,55 @@ void main() {
       ..dicaImediata = true
       ..armada = Ferramenta.martelo;
     await _quadros(t, 60);
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('troncos e aguapé: golpes, crescimento e voos para a meta', (
+    t,
+  ) async {
+    final f = Fase(
+      numero: 160,
+      config: const ConfigLagoa(
+        seed: 777,
+        troncos: [Tronco(Pos(3, 3), 2), Tronco(Pos(4, 1)), Tronco(Pos(2, 5))],
+        aguape: [Pos(7, 0), Pos(7, 6)],
+      ),
+      jogadas: 30,
+      dificuldade: Dificuldade.normal,
+      quebrarTroncos: true,
+      limparAguape: true,
+    );
+    final voos = <Voo>[];
+    final g = await _monta(t, f);
+    g.aoVoo = voos.add;
+    // Arrastar um tronco não gasta jogada nem trava a cena.
+    await g.trocaDeTeste(const Pos(3, 3), const Pos(3, 4));
+    expect(g.usadas, 0);
+    expect(g.ocupado, isFalse);
+    // Martelo direto no tronco de 2 camadas.
+    unawaited(g.ferramentaDeTeste(Ferramenta.martelo, const Pos(3, 3)));
+    await t.pump(_quadro);
+    await _assenta(t, g);
+    expect(g.lagoa.tronco[3][3], lessThan(2));
+    for (var i = 0; i < 8 && !f.venceu(g.lagoa); i++) {
+      final tr = g.lagoa.trocasValidas().first;
+      unawaited(g.trocaDeTeste(tr.a, tr.b));
+      await t.pump(_quadro);
+      await _assenta(t, g);
+      expect(g.ocupado, isFalse);
+    }
+    await _quadros(t, 30);
+    final quebrados = 3 - g.lagoa.troncosRestantes;
+    expect(
+      voos.where((v) => v.tipo == TipoVoo.tronco).length,
+      min(quebrados, 4),
+    );
+    for (var r = 0; r < Lagoa.h; r++) {
+      for (var c = 0; c < Lagoa.w; c++) {
+        expect(g.lagoa.cel[r][c] == null, g.lagoa.bloqueada(r, c));
+      }
+    }
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
   });

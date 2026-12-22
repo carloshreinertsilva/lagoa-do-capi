@@ -32,8 +32,11 @@ Eventos (`Eventos` em `lib/analise/analise.dart`): `abertura_app`, `sessao`,
 estrelas), `desistiu`, `tentou_de_novo`, `oferta_exibida`, `oferta_aceita`,
 `oferta_recusada` (tipo e fase), `compra` (produto e valor em reais),
 `anuncio` (tipo e se foi até o fim), `notificacao_aberta`, `promo_clicada`
-(jogo), `quadros_lentos` (porcentagem e modelo do aparelho) e
-`qualidade_grafica`.
+(jogo), `quadros_lentos` (porcentagem e modelo do aparelho),
+`qualidade_grafica`, `sequencia_dia` (dia fechado e prêmio),
+`sequencia_perdida` (tamanho), `colheita_degrau` (degrau e frutas),
+`colheita_resgate` (degrau, prêmio e se foi automático na virada) e
+`colheita_fim` (frutas no cesto e degraus ao fechar a semana).
 
 - As estatísticas vêm ligadas; o jogador desliga em Ajustes, "Estatísticas de
   uso". Desligado, nada é guardado nem enviado.

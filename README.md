@@ -15,7 +15,7 @@ flutter test
 
 | Pasta | O que tem |
 |---|---|
-| `lib/core/` | Regras puras: lagoa, gerador de 32 bits, 100 fases e robô |
+| `lib/core/` | Regras puras: lagoa, gerador de 32 bits, 300 fases e robô |
 | `lib/game/` | Cena Flame: desenho, animação e toque |
 | `lib/screens/` | Mapa de fases e tela de jogo |
 | `lib/services/` | Progresso no aparelho e sons |
@@ -34,21 +34,42 @@ Mudou as fases? Confira a curva:
 
 ```sh
 dart run tool/simulate.dart 1 100 40
+dart run tool/simulate.dart 101 300 40
 ```
 
-Referência atual do robô nas 100 fases (40 partidas por fase):
+Referência atual do robô (40 partidas por fase):
 
-| Medida | Vitória do robô |
-|---|---|
-| Fases normais | 76% (de 55% a 100%) |
-| Fases difíceis | 51% (de 40% a 70%) |
-| Fases de alívio | 91% (de 80% a 100%) |
-| Banco de sementes, ajuda 1 (2 derrotas seguidas) | 81% |
-| Banco de sementes, ajuda 2 (4 derrotas seguidas) | 88% |
+| Medida | Fases 1 a 100 | Fases 101 a 300 |
+|---|---|---|
+| Fases normais | 76% (de 55% a 100%) | 76% (de 53% a 100%) |
+| Fases difíceis | 51% (de 40% a 70%) | 51% (de 40% a 70%) |
+| Fases de alívio | 91% (de 80% a 100%) | 92% (de 78% a 100%) |
+| Banco de sementes, ajuda 1 (2 derrotas seguidas) | 81% | 82% |
+| Banco de sementes, ajuda 2 (4 derrotas seguidas) | 88% | 88% |
 
-Estrelas nas vitórias: 16% com 1, 27% com 2 e 56% com 3. Jogadas e sementes
-ficam em `lib/core/fases_calibradas.dart`, gerado por
-`dart run tool/simulate.dart calibra 120`.
+Estrelas nas vitórias: 16% com 1, 27% com 2 e 56% com 3 (1 a 100); 17%, 23%
+e 58% (101 a 300). Jogadas e sementes ficam em
+`lib/core/fases_calibradas.dart`, gerado por
+`dart run tool/simulate.dart calibra 120`. Para refazer só um trecho sem mexer
+no resto da tabela: `dart run tool/simulate.dart calibra 120 101 300`. O teste
+`test/bloqueios_test.dart` confere que as fases 1 a 100 continuam iguais à foto
+em `test/fases_1a100.json` (gerada por `dart run tool/fases_foto.dart`).
+
+### Bloqueios (fase 101 em diante)
+
+- **Tronco** (101+; com 2 camadas a partir da 130): ocupa a casa, não troca,
+  não combina e não se move. Perde uma camada quando há combinação numa casa
+  vizinha (cima, baixo, lados) ou quando um especial ou ferramenta o atinge;
+  no máximo uma camada por limpeza. Martelo e Pá podem ser usados direto nele.
+- **Aguapé** (151+): ocupa a casa como o tronco, com 1 camada. Ao fim de uma
+  troca em que nenhum aguapé foi destruído, um aguapé cobre uma fruta comum
+  vizinha (nunca filhote nem especial), escolhida por um sorteio próprio da
+  partida; para de crescer com 12 casas.
+- **Gravidade:** as frutas continuam subindo pela coluna e passam por trás do
+  bloqueio. O filhote é salvo na primeira casa livre do alto da coluna.
+- Metas novas: "quebrar todos os troncos" (sozinha ou com filhotes) e "limpar
+  todo o aguapé" (sozinha ou com troncos). Nas outras metas, metade das fases
+  ganha de 2 a 4 troncos de enfeite.
 
 ## Refazer a arte
 

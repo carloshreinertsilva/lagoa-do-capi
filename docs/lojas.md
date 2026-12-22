@@ -73,3 +73,13 @@ iOS e web e o de 512 px da ficha da loja.
 
 Na Vercel, importe o repositório: `vercel.json` já aponta para
 `tool/vercel_build.sh`. A política fica em `/privacidade`.
+
+## Site (capimatch.vercel.app)
+
+Publicado à mão em 21/12/2026 (projeto Vercel `capimatch`). O site não sai
+sozinho com a `main`. Para publicar de novo:
+`flutter build web --release --wasm --no-web-resources-cdn`, copiar
+`build/web` para uma pasta fora do repositório, copiar `index.html` para
+`duelo.html`, pôr o `vercel.json` sem `buildCommand`/`installCommand`/
+`outputDirectory`, e rodar `npx vercel link --project capimatch` e
+`npx vercel deploy --prod` de lá.

@@ -18,7 +18,8 @@ Jogo de juntar frutas em Flutter + Flame. Visão geral: `README.md`.
 
 - O motor em `lib/core/` é determinístico. Mudar `Rng32` ou a ordem das regras
   quebra as partidas gravadas, e `test/motor_test.dart` acusa.
-- Mudou `lib/core/fases.dart`? Rode `dart run tool/simulate.dart 1 100 40` e
+- Mudou `lib/core/fases.dart`? Rode `dart run tool/simulate.dart 1 100 40` (e
+  `101 300 40`) e
   compare com os números do README.
 - Todo texto que o jogador vê passa por `tr('texto em português')`, com a
   tradução em `lib/l10n/textos.dart`. O teste `test/traducoes_test.dart` falha

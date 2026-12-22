@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../game/ganchos.dart';
 import '../ofertas/motor_ofertas.dart';
 import '../promo/mais_jogos.dart';
+import '../retencao/retencao.dart';
 import '../screens/ofertas_telas.dart';
 import '../screens/rotas.dart';
 import '../services/vendas.dart';
@@ -24,6 +25,7 @@ Ganchos ganchosDoApp(BuildContext context, DadosApp dados) {
     anuncios: d.anuncios,
     carteira: d.carteira,
     vendas: vendas,
+    retencao: dados.retencao,
     desafiarAmigo: () {
       if (context.mounted) Rotas.abre(context, Rotas.duelo, dados);
     },
@@ -36,6 +38,7 @@ Ganchos montaGanchos(
   required Anuncios anuncios,
   required Carteira carteira,
   Vendas? vendas,
+  Retencao? retencao,
   void Function()? desafiarAmigo,
 }) => Ganchos(
   videoContinuar: anuncios.temVideo
@@ -62,6 +65,7 @@ Ganchos montaGanchos(
   },
   desafiarAmigo: desafiarAmigo,
   vendas: vendas,
+  aoFimDaPartida: retencao?.fimDePartida,
 );
 
 /// O único aviso depois de uma vitória. Sem vendas (testes, web sem loja),

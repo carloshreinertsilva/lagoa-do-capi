@@ -21,8 +21,8 @@ int vitorias(Fase f, int partidas, {int base = 1}) {
 }
 
 void main() {
-  test('são 100 fases, todas com lagoa jogável e meta', () {
-    expect(Fases.total, 100);
+  test('são 300 fases, todas com lagoa jogável e meta', () {
+    expect(Fases.total, 300);
     for (var n = 1; n <= Fases.total; n++) {
       final f = Fases.numero(n);
       final l = Lagoa.nova(f.config);
@@ -31,6 +31,8 @@ void main() {
         f.metaPontos != null ||
             f.metaFilhotes != null ||
             f.limparLodo ||
+            f.quebrarTroncos ||
+            f.limparAguape ||
             f.coletarTipo != null,
         isTrue,
         reason: 'fase $n',
@@ -87,8 +89,19 @@ void main() {
       fases.any((f) => f.coletarTipo != null && f.metaFilhotes != null),
       isTrue,
     );
+    expect(
+      fases.any((f) => f.quebrarTroncos && f.metaFilhotes != null),
+      isTrue,
+    );
+    expect(fases.any((f) => f.limparAguape && !f.quebrarTroncos), isTrue);
+    expect(fases.any((f) => f.limparAguape && f.quebrarTroncos), isTrue);
     expect(fases[10].dificuldade, Dificuldade.dificil);
     expect(fases[11].dificuldade, Dificuldade.alivio);
+    // O dente de serra segue depois da 100 (a 101 apresenta os troncos).
+    expect(fases[106].dificuldade, Dificuldade.dificil);
+    expect(fases[107].dificuldade, Dificuldade.alivio);
+    expect(fases[298].dificuldade, Dificuldade.dificil);
+    expect(fases[299].dificuldade, Dificuldade.alivio);
   });
 
   group('banco de sementes', () {
@@ -141,9 +154,30 @@ void main() {
         final g = Fases.numero(n);
         for (final p in Fases.presentes(g, 3)) {
           expect(g.config.filhotes, isNot(contains(p.pos)), reason: 'fase $n');
+          expect(
+            [for (final t in g.config.troncos) t.pos, ...g.config.aguape],
+            isNot(contains(p.pos)),
+            reason: 'fase $n',
+          );
         }
       }
     });
+  });
+
+  test('fases 101 a 300: jogadas e metas sem estourar', () {
+    for (var n = 101; n <= Fases.total; n++) {
+      final f = Fases.numero(n);
+      expect(f.jogadas, inInclusiveRange(9, 34), reason: 'fase $n');
+      expect(f.sementes.first, f.config.seed, reason: 'fase $n');
+      if (f.metaPontos != null) {
+        expect(f.metaPontos, lessThan(15000), reason: 'fase $n');
+      }
+      if (f.coletarQtd != null) {
+        expect(f.coletarQtd, lessThanOrEqualTo(80), reason: 'fase $n');
+      }
+      expect(f.config.troncos.length, lessThanOrEqualTo(15), reason: 'fase $n');
+      expect(f.config.aguape.length, lessThanOrEqualTo(8), reason: 'fase $n');
+    }
   });
 
   test('ferramentas são prêmio fixo a cada 5 fases', () {

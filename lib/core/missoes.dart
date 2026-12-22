@@ -57,7 +57,7 @@ class EventoJogada {
           especiais += p.criadas.length;
         case Resgate():
           filhotes += p.ids.length;
-        case Subida() || Embaralhada():
+        case Subida() || Embaralhada() || Espalha():
           break;
       }
     }

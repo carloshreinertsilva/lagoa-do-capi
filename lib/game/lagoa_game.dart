@@ -16,6 +16,7 @@ import '../services/sons.dart';
 import '../ui/kit.dart';
 import '../ui/palette.dart';
 import 'efeitos.dart';
+import 'pintura_bloqueios.dart';
 import 'pintura_tabuleiro.dart';
 
 const _frutas = ['acerola', 'caju', 'jabuticaba', 'limao', 'coco'];
@@ -119,7 +120,7 @@ class _Espera {
 }
 
 /// O que voa do tabuleiro até o placar quando conta para uma meta.
-enum TipoVoo { fruta, filhote, lodo, pontos }
+enum TipoVoo { fruta, filhote, lodo, tronco, aguape, pontos }
 
 /// Algo que saiu do tabuleiro e conta para o placar. [local] é o ponto de
 /// partida em pixels dentro da área do jogo (o widget do jogo), para a tela
@@ -132,7 +133,7 @@ class Voo {
   /// Tipo da fruta (índice de 0 a 4) quando [tipo] é fruta.
   final int? fruta;
 
-  /// Quantidade (frutas, casas de lodo) ou pontos.
+  /// Quantidade (frutas, casas de lodo, troncos, aguapés) ou pontos.
   final int valor;
 }
 
@@ -228,6 +229,16 @@ class LagoaGame extends FlameGame {
       _cena._usaFerramenta(f, p);
 }
 
+/// Lasca de madeira ou folha de aguapé voando de um bloqueio atingido.
+class _Lasca {
+  _Lasca(this.x, this.y, this.vx, this.vy, this.vrot, this.tam, this.folha)
+    : rot = vx * 0.01;
+  double x, y, vx, vy, rot, t = 0;
+  final double vrot, tam;
+  final bool folha;
+  static const dur = 0.7;
+}
+
 class _Cena extends PositionComponent
     with HasGameReference<LagoaGame>, DragCallbacks, TapCallbacks {
   _Cena(this.img, this.atlas, List<List<bool>> lodo)
@@ -242,6 +253,22 @@ class _Cena extends PositionComponent
   static const _w = Lagoa.w, _h = Lagoa.h;
 
   final _pin = PinturaTabuleiro();
+  final _bloq = PinturaBloqueios();
+
+  /// Bloqueios que a cena mostra: camadas do tronco (1 ou 2), [_ag] para
+  /// aguapé e 0 para casa livre. Seguem o motor passo a passo.
+  final _blocoVisto = List.generate(_h, (_) => List<int>.filled(_w, 0));
+  static const _ag = -1;
+
+  /// Tremida (s) de cada bloqueio golpeado e crescimento (0 a 1) do aguapé
+  /// que acabou de cobrir uma fruta, por casa (r * w + c).
+  final _blocoTreme = <int, double>{};
+  final _blocoCresce = <int, double>{};
+
+  /// Troncos grossos que já perderam a primeira camada (desenho rachado).
+  final _rachados = <int>{};
+  final _lascas = <_Lasca>[];
+  final _pLasca = Paint();
   final Lote _atras, _frente;
   final _parts = Particulas(260);
   final _spr = <int, _Spr>{};
@@ -388,6 +415,11 @@ class _Cena extends PositionComponent
       }
     }
     if (mudouLodo) _pin.refaz(_lodoVisto);
+    for (var r = 0; r < _h; r++) {
+      for (var c = 0; c < _w; c++) {
+        _blocoVisto[r][c] = l.aguape[r][c] ? _ag : l.tronco[r][c];
+      }
+    }
   }
 
   @override
@@ -398,6 +430,7 @@ class _Cena extends PositionComponent
     _pin
       ..ajusta(tam.x, tam.y)
       ..refaz(_lodoVisto);
+    _bloq.ajusta(_pin.cs);
     _pLinha.strokeWidth = max(2.0, cs * 0.06);
     _pBrilhoLinha.strokeWidth = max(4.0, cs * 0.15);
     _pRaio.strokeWidth = max(2.0, cs * 0.07);
@@ -410,6 +443,7 @@ class _Cena extends PositionComponent
   @override
   void onRemove() {
     _pin.dispose();
+    _bloq.dispose();
     _faixa?.dispose();
     _faixa = null;
     for (final t in _textos) {
@@ -1029,6 +1063,8 @@ class _Cena extends PositionComponent
           await _resgate(p);
         case Embaralhada():
           await _embaralhada();
+        case Espalha():
+          await _espalha(p);
       }
       game.aoMudar();
     }
@@ -1172,6 +1208,7 @@ class _Cena extends PositionComponent
       }
       _pin.refaz(_lodoVisto);
     }
+    _golpes(p.danos);
     if (p.celas.isNotEmpty) {
       var tipo = 0;
       for (var i = 1; i < conta.length; i++) {
@@ -1378,6 +1415,92 @@ class _Cena extends PositionComponent
     await _espera(380);
   }
 
+  /// Troncos e aguapés atingidos: tremem, soltam lascas ou folhas e, se
+  /// saírem do tabuleiro, voam para a meta.
+  void _golpes(List<Dano> danos) {
+    if (danos.isEmpty) return;
+    var voos = 0;
+    for (final d in danos) {
+      final k = d.pos.r * _w + d.pos.c;
+      final px = _x(d.pos.c.toDouble()), py = _y(d.pos.r.toDouble());
+      _blocoVisto[d.pos.r][d.pos.c] = d.aguape ? 0 : d.restam;
+      if (!d.aguape && d.restam == 1) _rachados.add(k);
+      _blocoTreme[k] = 0.3;
+      _quebra(px, py, folha: d.aguape, forte: d.restam == 0);
+      if (d.restam > 0) continue;
+      _blocoTreme.remove(k);
+      final conta = d.aguape
+          ? game.fase.limparAguape
+          : game.fase.quebrarTroncos;
+      if (conta && voos < 4) {
+        voos++;
+        _voo(
+          Voo(d.aguape ? TipoVoo.aguape : TipoVoo.tronco, Offset(px, py)),
+          0.05,
+        );
+      }
+    }
+    _som(danos.any((d) => d.restam == 0) ? 'explosao.wav' : 'place.wav', 0.5);
+  }
+
+  /// Lascas de madeira (ou folhas) voando de um bloqueio golpeado.
+  void _quebra(double x, double y, {required bool folha, required bool forte}) {
+    if (!_animado) return;
+    final n = forte ? 9 : 5;
+    for (var i = 0; i < n; i++) {
+      final ang = -pi / 2 + _sorte(-1.3, 1.3);
+      final v = cs * _sorte(2.0, forte ? 4.2 : 3.0);
+      _lascas.add(
+        _Lasca(
+          x + _sorte(-0.2, 0.2) * cs,
+          y + _sorte(-0.2, 0.2) * cs,
+          cos(ang) * v,
+          sin(ang) * v,
+          _sorte(-9, 9),
+          cs * _sorte(0.09, 0.16),
+          folha,
+        ),
+      );
+    }
+    _parts.emite(
+      Spr.anel,
+      x,
+      y,
+      tam: cs * 0.5,
+      tamFim: cs * (forte ? 1.6 : 1.1),
+      dur: 0.3,
+      cor: folha ? 0xB6F07A : 0xF6D49A,
+      luz: true,
+    );
+    if (forte) _respingo(x, y, folha ? 0x9BE86A : 0xBFF4FF, 6);
+  }
+
+  /// O aguapé cobriu uma fruta: ela afunda e a planta brota no lugar.
+  Future<void> _espalha(Espalha p) async {
+    final s = _spr.remove(p.id);
+    if (s != null) {
+      _soltos.add(s);
+      _anima(
+        s,
+        esc: 0.2,
+        alfa: 0,
+        dur: 0.3,
+        curva: _Curva.entra,
+      ).then((_) => _soltos.remove(s));
+    }
+    final k = p.para.r * _w + p.para.c;
+    _blocoVisto[p.para.r][p.para.c] = _ag;
+    _blocoCresce[k] = _animado ? 0 : 1;
+    _blocoTreme[p.de.r * _w + p.de.c] = 0.25;
+    final px = _x(p.para.c.toDouble()), py = _y(p.para.r.toDouble());
+    _respingo(px, py, 0x9BE86A, 5);
+    _som('place.wav', 0.45);
+    if (game.fase.limparAguape) {
+      _texto(px, py, tr('Cresceu!'), cs * 0.42, Cores.verde);
+    }
+    await _espera(_animado ? 360 : 60);
+  }
+
   Future<void> _embaralhada() async {
     _mostraFaixa(
       tr('A lagoa se mexeu'),
@@ -1431,7 +1554,17 @@ class _Cena extends PositionComponent
     _seleciona(null);
     _limpaDica();
     _parado = 0;
-    final pa = l.cel[a.r][a.c]!, pb = l.cel[b.r][b.c]!;
+    final pa0 = l.cel[a.r][a.c], pb0 = l.cel[b.r][b.c];
+    if (pa0 == null || pb0 == null) {
+      // Tronco e aguapé não saem do lugar: só balançam.
+      for (final q in [a, b]) {
+        if (l.bloqueada(q.r, q.c)) _blocoTreme[q.r * _w + q.c] = 0.3;
+      }
+      _som('invalido.wav', 0.6);
+      ocupado = false;
+      return;
+    }
+    final pa = pa0, pb = pb0;
     final sa = _spr[pa.id]!, sb_ = _spr[pb.id]!;
     final dr = (b.r - a.r).toDouble(), dc = (b.c - a.c).toDouble();
     sa.frente = true;
@@ -1823,6 +1956,9 @@ class _Cena extends PositionComponent
     final s = _sel;
     if (s != null && (s.r - p.r).abs() + (s.c - p.c).abs() == 1) {
       _joga(s, p);
+    } else if (l.bloqueada(p.r, p.c)) {
+      _seleciona(null);
+      _blocoTreme[p.r * _w + p.c] = 0.3;
     } else {
       _seleciona(s == p ? null : p);
       if (_sel != null) _som('click.wav', 0.4);
@@ -1905,6 +2041,19 @@ class _Cena extends PositionComponent
     _esperas.length = j;
 
     _parts.atualiza(dt);
+    _blocoTreme.updateAll((_, v) => v - dt);
+    _blocoTreme.removeWhere((_, v) => v <= 0);
+    _blocoCresce.updateAll((_, v) => v + dt / 0.35);
+    _blocoCresce.removeWhere((_, v) => v >= 1);
+    for (final x in _lascas) {
+      x
+        ..t += dt
+        ..vy += cs * 9 * dt
+        ..x += x.vx * dt
+        ..y += x.vy * dt
+        ..rot += x.vrot * dt;
+    }
+    _lascas.removeWhere((x) => x.t >= _Lasca.dur);
     final sel = _sel;
     final idSel = sel == null ? -1 : (l.cel[sel.r][sel.c]?.id ?? -1);
     if (!congelado) {
@@ -2476,6 +2625,65 @@ class _Cena extends PositionComponent
     }
   }
 
+  /// Troncos e aguapés por cima das frutas (que passam por trás deles) e as
+  /// lascas dos golpes.
+  void _desenhaBloqueios(Canvas c) {
+    for (var r = 0; r < _h; r++) {
+      for (var k = 0; k < _w; k++) {
+        final v = _blocoVisto[r][k];
+        if (v == 0) continue;
+        final i = r * _w + k;
+        final tr_ = _blocoTreme[i] ?? 0;
+        final dx = tr_ > 0 ? sin(_tempo * 70) * cs * 0.06 * (tr_ / 0.3) : 0.0;
+        final x = _x(k.toDouble()) + dx, y = _y(r.toDouble());
+        if (v == _ag) {
+          final g = _blocoCresce[i];
+          final esc = g == null ? 1.0 : Curves.easeOutBack.transform(g);
+          _bloq.aguape(c, x, y, _animado ? _tempo : 0, esc: esc);
+        } else {
+          _bloq.tronco(
+            c,
+            x,
+            y,
+            v,
+            rachado: _rachados.contains(i),
+            esc: 1 + (tr_ > 0 ? 0.06 * tr_ / 0.3 : 0),
+          );
+        }
+      }
+    }
+    for (final x in _lascas) {
+      final a = (1 - x.t / _Lasca.dur).clamp(0.0, 1.0);
+      _pLasca.color = x.folha
+          ? Color.fromRGBO(110, 200, 70, a)
+          : Color.fromRGBO(160, 96, 42, a);
+      c
+        ..save()
+        ..translate(x.x, x.y)
+        ..rotate(x.rot);
+      if (x.folha) {
+        c.drawOval(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: x.tam,
+            height: x.tam * 0.7,
+          ),
+          _pLasca,
+        );
+      } else {
+        c.drawRect(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: x.tam * 1.3,
+            height: x.tam * 0.45,
+          ),
+          _pLasca,
+        );
+      }
+      c.restore();
+    }
+  }
+
   @override
   void render(Canvas c) {
     if (!_pronto) return;
@@ -2516,6 +2724,7 @@ class _Cena extends PositionComponent
     for (final s in _soltos) {
       if (!s.frente) _desenhaPeca(c, s);
     }
+    _desenhaBloqueios(c);
     if (_reflexoT >= 0) {
       _pin.desenhaReflexo(c, Curves.easeInOut.transform(_reflexoT));
     }

@@ -10,6 +10,7 @@ import '../l10n/idioma.dart';
 import '../modos/duelo.dart';
 import '../promo/mais_jogos.dart';
 import '../recursos.dart';
+import '../retencao/visual.dart' show mostraAvisosDeAbertura;
 import '../services/colecao.dart';
 import '../services/sons.dart';
 import '../ui/ambiente.dart';
@@ -42,6 +43,14 @@ class _MenuScreenState extends State<MenuScreen> {
       _abreConvite,
       onError: (Object e) => debugPrint('Link de duelo: $e'),
     );
+    // Entrega da virada da semana e, uma vez por dia, a sequência de dias.
+    final r = _d.retencao;
+    if (r != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        mostraAvisosDeAbertura(context, r).then((_) => _atualiza());
+      });
+    }
   }
 
   @override
