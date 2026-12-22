@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../analise/analise.dart';
@@ -6,24 +7,37 @@ import '../ui/abrir_link.dart';
 import '../ui/kit.dart';
 import '../ui/palette.dart';
 
-/// Um jogo do Capi na Play Store.
+/// Um jogo do Capi nas lojas.
 class JogoCapi {
-  const JogoCapi(this.id, this.nome, this.pacote, this.frase);
+  const JogoCapi(
+    this.id,
+    this.nome,
+    this.pacote,
+    this.frase, {
+    this.idAppStore,
+  });
 
   /// Nome curto para o registro e para o ícone em `assets/promo/`.
   final String id;
   final String nome;
   final String pacote;
 
+  /// O número do jogo na App Store; nulo enquanto ele não estiver lá (e
+  /// então o jogo não aparece no iPhone).
+  final String? idAppStore;
+
   /// Chamada em português (chave do `tr`).
   final String frase;
 
   String get icone => 'assets/promo/$id.webp';
 
-  /// Ficha da Play com a origem marcada, para saber quantos vieram daqui.
-  String get link =>
-      'https://play.google.com/store/apps/details?id=$pacote'
-      '&referrer=utm_source%3Dcapimatch%26utm_medium%3Dpromo';
+  /// A ficha na loja do aparelho: App Store no iPhone (a Apple recusa link
+  /// para a Play); na Play, com a origem marcada, para saber quantos vieram
+  /// daqui.
+  String get link => _noIPhone
+      ? 'https://apps.apple.com/app/id$idAppStore'
+      : 'https://play.google.com/store/apps/details?id=$pacote'
+            '&referrer=utm_source%3Dcapimatch%26utm_medium%3Dpromo';
 }
 
 const jogosDoCapi = [
@@ -38,14 +52,36 @@ const jogosDoCapi = [
     'CapiWisp!',
     'br.dev.chstech.wisp',
     'Guie o Capi pelo rio',
+    idAppStore: '6844103334',
   ),
   JogoCapi(
     'capifind',
     'CapiFind!',
     'com.capifind.app',
     'Ache as capivaras escondidas',
+    idAppStore: '6845125037',
+  ),
+  JogoCapi(
+    'capihard',
+    'CapiHard',
+    'com.capihard.app',
+    '200 fases de desviar',
+    idAppStore: '6845837345',
   ),
 ];
+
+bool get _noIPhone => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+/// Os três primeiros jogos que estão na loja do aparelho (cabem três no
+/// cartão).
+List<JogoCapi> get jogosNaLoja => [
+  for (final j in jogosDoCapi)
+    if (!_noIPhone || j.idAppStore != null) j,
+].take(3).toList();
+
+String _verNaLoja(JogoCapi j) => _noIPhone
+    ? tr('Ver {n} na App Store', {'n': j.nome})
+    : tr('Ver {n} na Play Store', {'n': j.nome});
 
 Future<void> abreJogo(
   BuildContext context,
@@ -57,7 +93,13 @@ Future<void> abreJogo(
   final ok = await abrirLink(j.link);
   if (!ok && context.mounted) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(tr('Procure {n} na Play Store.', {'n': j.nome}))),
+      SnackBar(
+        content: Text(
+          _noIPhone
+              ? tr('Procure {n} na App Store.', {'n': j.nome})
+              : tr('Procure {n} na Play Store.', {'n': j.nome}),
+        ),
+      ),
     );
   }
 }
@@ -97,7 +139,7 @@ class CartaoMaisJogos extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final (i, j) in jogosDoCapi.indexed) ...[
+              for (final (i, j) in jogosNaLoja.indexed) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: _JogoNoCartao(
@@ -151,7 +193,7 @@ class _JogoNoCartao extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      label: tr('Ver {n} na Play Store', {'n': jogo.nome}),
+      label: _verNaLoja(jogo),
       excludeSemantics: true,
       onTap: aoTocar,
       child: GestureDetector(
@@ -182,7 +224,7 @@ class _JogoNoCartao extends StatelessWidget {
               estilo: EstiloBotao.azul,
               altura: compacto ? 30 : 34,
               tamanhoTexto: compacto ? 14 : 16,
-              rotulo: tr('Ver {n} na Play Store', {'n': jogo.nome}),
+              rotulo: _verNaLoja(jogo),
               aoTocar: aoTocar,
             ),
           ],

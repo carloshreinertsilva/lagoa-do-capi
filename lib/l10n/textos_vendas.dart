@@ -192,6 +192,18 @@ const textosVendas = <String, Map<String, String>>{
     'en': 'Look for {n} on the Play Store.',
     'es': 'Busca {n} en Play Store.',
   },
+  'Ver {n} na App Store': {
+    'en': 'See {n} on the App Store',
+    'es': 'Ver {n} en App Store',
+  },
+  'Procure {n} na App Store.': {
+    'en': 'Look for {n} on the App Store.',
+    'es': 'Busca {n} en App Store.',
+  },
+  '200 fases de desviar': {
+    'en': '200 dodging levels',
+    'es': '200 niveles de esquivar',
+  },
   'Encaixe blocos e faça combos': {
     'en': 'Fit blocks and make combos',
     'es': 'Encaja bloques y haz combos',
