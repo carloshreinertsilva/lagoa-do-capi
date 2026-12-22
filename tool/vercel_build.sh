@@ -18,3 +18,6 @@ flutter config --no-analytics >/dev/null
 flutter --version
 flutter pub get
 flutter build web --release --wasm --no-web-resources-cdn
+# O rewrite de /duelo no vercel.json não funciona com cleanUrls numa
+# publicação estática: uma cópia do index serve /duelo direto.
+cp build/web/index.html build/web/duelo.html
