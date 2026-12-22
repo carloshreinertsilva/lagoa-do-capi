@@ -4,9 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/fases.dart';
-import '../core/lagoa.dart';
+import '../core/lagoa.dart' hide Entrada;
+import '../game/cartao_fim.dart' show BotaoJogo;
 import '../l10n/idioma.dart';
+import '../ui/kit.dart';
 import '../ui/palette.dart';
+import '../ui/tela_capi.dart';
 
 /// Endereço público do jogo, usado nos textos de compartilhar.
 const urlDoJogo = 'https://capimatch.vercel.app';
@@ -71,83 +74,160 @@ Future<void> compartilhar(
 }
 
 Future<void> _mostraTexto(BuildContext context, String texto) =>
-    showDialog<void>(
-      context: context,
-      builder: (d) => AlertDialog(
-        backgroundColor: Cores.painel,
-        title: Text(tr('Copie a mensagem'), style: titulo(24, Cores.ouro)),
-        content: SelectableText(texto, style: corpo(16)),
-        actions: [
-          Semantics(
-            button: true,
-            label: tr('Entendi'),
-            excludeSemantics: true,
-            child: TextButton(
-              onPressed: () => Navigator.of(d).pop(),
-              child: Text(tr('Entendi'), style: corpo(16, Cores.ouro)),
-            ),
+    mostraCartao<void>(
+      context,
+      construtor: (d) => CartaoCapi(
+        titulo: tr('Copie a mensagem'),
+        estiloTitulo: EstiloBotao.azul,
+        filhos: [
+          SelectableText(texto, style: corpo(16)),
+          const SizedBox(height: 12),
+          BotaoCapi(
+            texto: tr('Entendi'),
+            altura: 48,
+            tamanhoTexto: 19,
+            aoTocar: () => Navigator.of(d).pop(),
           ),
         ],
       ),
     );
 
-/// A moldura das telas de modo: voltar, título e conteúdo que rola.
+/// A moldura das telas de modo: cenário da lagoa, voltar, título e o
+/// conteúdo centralizado, entrando em cascata.
 class TelaDeModo extends StatelessWidget {
-  const TelaDeModo({super.key, required this.nome, required this.filhos});
+  const TelaDeModo({
+    super.key,
+    required this.nome,
+    required this.filhos,
+    this.sobre,
+  });
   final String nome;
   final List<Widget> filhos;
 
+  /// Camada por cima de tudo, sem toque (ex.: confete).
+  final Widget? sobre;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Container(
-      decoration: fundoJogo,
-      child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 16, 4),
-              child: Row(
+  Widget build(BuildContext context) => TelaCapi(
+    titulo: nome,
+    escurecer: 0.2,
+    corpo: Stack(
+      children: [
+        Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Semantics(
-                    button: true,
-                    label: tr('Voltar'),
-                    excludeSemantics: true,
-                    child: IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
-                        Icons.arrow_back_rounded,
-                        color: Cores.texto,
-                        size: 28,
-                      ),
+                  for (var i = 0; i < filhos.length; i++)
+                    Entrada(
+                      atraso: Duration(milliseconds: 70 * i),
+                      child: filhos[i],
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      nome,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: titulo(30),
-                    ),
-                  ),
                 ],
               ),
             ),
-            Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: ListView(
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                    children: filhos,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
+        if (sobre != null) Positioned.fill(child: IgnorePointer(child: sobre)),
+      ],
+    ),
+  );
+}
+
+/// O Capi do modo, flutuando sobre uma luz.
+class CapiDoModo extends StatelessWidget {
+  const CapiDoModo({super.key, required this.asset, this.altura = 130});
+  final String asset;
+  final double altura;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: altura + 16,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: altura * 1.3,
+          height: altura * 1.3,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                const Color(0xFFFFF3CF).withValues(alpha: 0.5),
+                const Color(0xFFFFF3CF).withValues(alpha: 0),
+              ],
+            ),
+          ),
+        ),
+        Flutuar(
+          child: Image.asset(
+            asset,
+            height: altura,
+            gaplessPlayback: true,
+            excludeFromSemantics: true,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Botão de compartilhar em destaque: grande, com ícone e respiro.
+class BotaoCompartilhar extends StatelessWidget {
+  const BotaoCompartilhar({
+    super.key,
+    required this.texto,
+    required this.aoTocar,
+    this.estilo = EstiloBotao.verde,
+  });
+  final String texto;
+  final VoidCallback? aoTocar;
+  final EstiloBotao estilo;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Semantics(
+      container: true,
+      child: BotaoCapi(
+        texto: texto,
+        icone: Icons.ios_share_rounded,
+        estilo: estilo,
+        altura: 56,
+        tamanhoTexto: 21,
+        pulsar: aoTocar != null,
+        aoTocar: aoTocar,
       ),
+    ),
+  );
+}
+
+/// [BotaoJogo] num nó de acessibilidade próprio, para o rótulo não se
+/// juntar aos textos do cartão.
+class BotaoDeModo extends StatelessWidget {
+  const BotaoDeModo({
+    super.key,
+    required this.texto,
+    required this.aoTocar,
+    this.principal = false,
+    this.pulsar = false,
+  });
+  final String texto;
+  final VoidCallback? aoTocar;
+  final bool principal, pulsar;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: BotaoJogo(
+      texto: texto,
+      aoTocar: aoTocar,
+      principal: principal,
+      pulsar: pulsar,
     ),
   );
 }

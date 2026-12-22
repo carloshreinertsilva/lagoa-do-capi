@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/fases.dart';
-import '../core/lagoa.dart';
+import '../core/lagoa.dart' hide Entrada;
 import '../core/missoes.dart';
 import '../game/cartao_fim.dart';
 import '../game/ganchos.dart';
@@ -12,10 +14,24 @@ import '../game/lagoa_game.dart';
 import '../l10n/idioma.dart';
 import '../services/progresso.dart';
 import '../services/sons.dart';
+import '../ui/kit.dart';
 import '../ui/palette.dart';
+import 'jogo/efeitos_tela.dart';
+import 'jogo/hud_jogo.dart';
 
-const _nomesFruta = ['acerolas', 'cajus', 'jabuticabas', 'limões', 'cocos'];
-const _arqFruta = ['acerola', 'caju', 'jabuticaba', 'limao', 'coco'];
+const _nomesFruta = nomesFruta;
+const _imgCapiTriste = 'assets/capi/triste.webp';
+const _imgCapiFeliz = 'assets/capi/feliz.webp';
+const _imgFilhote = 'assets/capi/filhote.webp';
+
+/// Pílula escura atrás de textos pequenos sobre o cenário (contraste).
+const _pilula = BoxDecoration(
+  color: Color(0xA60B2A5C),
+  borderRadius: BorderRadius.all(Radius.circular(12)),
+);
+
+/// Nomes no singular, para "Faltou 1 limão".
+const _frutaSingular = ['acerola', 'caju', 'jabuticaba', 'limão', 'coco'];
 
 String objetivo(Fase f) {
   if (f.livre) return tr('Faça o máximo de pontos');
@@ -127,7 +143,7 @@ class JogoScreen extends StatefulWidget {
   State<JogoScreen> createState() => _JogoScreenState();
 }
 
-class _JogoScreenState extends State<JogoScreen> {
+class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   late LagoaGame _jogo;
   late Fase _fase;
   bool _carregado = false, _continuou = false, _capiFeliz = false;
@@ -140,7 +156,55 @@ class _JogoScreenState extends State<JogoScreen> {
   String? _banner;
   int? _passoTutorial;
   bool _tutorialPulavel = false;
-  Timer? _timer, _timerBanner;
+  Timer? _timer, _timerBanner, _timerIncentivo, _timerCartao;
+
+  // Voos até o placar: a caixa do jogo (origem dos voos), a camada que
+  // desenha os voos e uma chave por destino no placar.
+  final _chaveJogo = GlobalKey();
+  final _chaveCamada = GlobalKey<CamadaVooState>();
+  final _alvos = {for (final t in TipoVoo.values) t: GlobalKey()};
+
+  /// Chegadas de voo por destino (quique e brilho na ficha).
+  final _toques = <TipoVoo, int>{};
+
+  /// O que o placar já mostra de cada meta (fica atrás enquanto há voos).
+  PlacarVivo _vivo = PlacarVivo();
+
+  /// Revisão do placar: muda a cada chegada, sem reconstruir a tela toda.
+  final _placar = ValueNotifier<int>(0);
+
+  /// Golpe forte na cena: clarão e soco de zoom (um controle só).
+  late final AnimationController _soco = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+  double _forca = 0;
+
+  /// Vinheta colorida dos combos grandes.
+  late final AnimationController _vinheta = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  );
+  int _corVinheta = 0;
+
+  /// Pulos do Capi nos combos grandes.
+  int _pulosCapi = 0;
+
+  /// Fim de fase: o cartão espera as fichas reagirem (derrota: tremem
+  /// vermelhas; vitória: os selos estalam em sequência).
+  bool _cartaoVisivel = false, _alerta = false;
+  int? _celebra;
+
+  /// Cartão "Fase N" de abertura visível (ignora toques no tabuleiro).
+  bool _abertura = false;
+
+  /// Conta as comemorações, para o Capi dar um pulinho a cada uma.
+  int _comemoracoes = 0;
+  Widget? _bannerIcone;
+
+  /// Balãozinho de incentivo do Capi nas últimas jogadas.
+  String? _incentivo;
+  int? _ultimasJogadas;
 
   Progresso get _p => widget.progresso;
 
@@ -240,33 +304,222 @@ class _JogoScreenState extends State<JogoScreen> {
     _carregado = false;
     _derrotaContada = false;
     _premio = null;
+    _ultimasJogadas = null;
+    _incentivo = null;
+    _timerCartao?.cancel();
+    _cartaoVisivel = false;
+    _alerta = false;
+    _celebra = null;
+    _vivo = PlacarVivo();
+    _toques.clear();
     _fase = _monta();
     _jogo = LagoaGame(fase: _fase, aoMudar: _mudou, aoFim: _fim)
       ..aoComemorar = _comemora
+      ..aoCombo = _combo
+      ..aoVoo = _voo
+      ..aoImpacto = _impacto
       ..aoUsarFerramenta = _p.usaFerramenta
       ..dicaImediata = _dicaDoTutorial
       ..aoJogar = _emModo
           ? (_) => widget.aoPontos?.call(_jogo.lagoa.pontos)
           : _jogou;
-    _jogo.loaded.then((_) {
-      if (mounted) setState(() => _carregado = true);
+    final jogo = _jogo;
+    jogo.loaded.then((_) {
+      if (!mounted || jogo != _jogo) return;
+      _vivo.alcanca(_fase, jogo.lagoa);
+      setState(() => _carregado = true);
     });
     if (_especiaisDeInicio > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _mostraBanner(tr('Vitórias seguidas! Ferramentas no tabuleiro.'));
+          _mostraBanner(
+            tr('Vitórias seguidas! Ferramentas no tabuleiro.'),
+            icone: const Icon(
+              Icons.local_fire_department_rounded,
+              color: Color(0xFFFF8A3D),
+              size: 30,
+            ),
+          );
         }
       });
     }
+    // Cartão de abertura: só com animações (os testes as desligam) e nunca
+    // por cima de uma novidade.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _aviso != null || !Kit.anima(context)) return;
+      setState(() => _abertura = true);
+    });
   }
 
   void _mudou() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final r = _jogo.restantes;
+    if (_carregado &&
+        _resultado == null &&
+        r != _ultimasJogadas &&
+        r > 0 &&
+        r <= 3) {
+      _mostraIncentivo(
+        r == 1
+            ? tr('Última jogada!')
+            : tr('Só mais {n} jogadas, capricha!', {'n': r}),
+      );
+    }
+    _ultimasJogadas = r;
+    if (_carregado) {
+      _vivo.acerta(
+        _fase,
+        _jogo.lagoa,
+        anima: Kit.anima(context),
+        segura: _segura,
+      );
+    }
+    setState(() {});
+  }
+
+  /// A jogada (ou a festa de bônus) ainda está acontecendo: mais voos podem
+  /// chegar, então o placar segura os números.
+  bool get _segura => _jogo.ocupado || _festa;
+
+  /// Festa de bônus da vitória: as jogadas que sobraram descem na tela.
+  bool get _festa => _carregado && _jogo.restantesNaTela < _jogo.restantes;
+
+  void _mostraIncentivo(String texto, {int ms = 2400}) {
+    _timerIncentivo?.cancel();
+    _incentivo = texto;
+    _timerIncentivo = Timer(Duration(milliseconds: ms), () {
+      if (mounted) setState(() => _incentivo = null);
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Efeitos de tela
+  // -------------------------------------------------------------------------
+
+  Widget _iconeVoo(Voo v) => switch (v.tipo) {
+    TipoVoo.fruta => Image.asset(
+      imagemFruta(v.fruta ?? _fase.coletarTipo ?? 0),
+      excludeFromSemantics: true,
+    ),
+    TipoVoo.filhote => Image.asset(_imgFilhote, excludeFromSemantics: true),
+    TipoVoo.lodo => const IconeLodo(tamanho: 30),
+    TipoVoo.pontos => const EstrelaCapi(tamanho: 26),
+  };
+
+  static Color _brilhoVoo(TipoVoo t) => switch (t) {
+    TipoVoo.lodo => const Color(0xFFB6F07A),
+    TipoVoo.filhote => const Color(0xFF9BE7FF),
+    _ => Cores.ouro,
+  };
+
+  /// Centro do destino de [t] no placar, na tela.
+  Offset? _destino(TipoVoo t) {
+    final caixa = _alvos[t]?.currentContext?.findRenderObject();
+    if (caixa is! RenderBox || !caixa.attached || !caixa.hasSize) return null;
+    return caixa.localToGlobal(caixa.size.center(Offset.zero));
+  }
+
+  /// Algo saiu do tabuleiro e conta para o placar: voa até a ficha e só
+  /// então o número avança. Sem voo possível, o placar segue o valor real.
+  void _voo(Voo v) {
+    if (!mounted || !_carregado || !Kit.anima(context)) return;
+    final camada = _chaveCamada.currentState;
+    final jogo = _chaveJogo.currentContext?.findRenderObject();
+    final para = _destino(v.tipo);
+    if (camada == null || jogo is! RenderBox || para == null) return;
+    final vivo = _vivo, lagoa = _jogo.lagoa;
+    vivo.decolou(v.tipo);
+    camada.lanca(
+      icone: _iconeVoo(v),
+      de: jogo.localToGlobal(v.local),
+      para: para,
+      tamanho: v.tipo == TipoVoo.pontos ? 30 : 40,
+      brilho: _brilhoVoo(v.tipo),
+      aoChegar: () {
+        if (!mounted || vivo != _vivo) return;
+        vivo.pousou(
+          v.tipo,
+          v.valor,
+          _fase,
+          lagoa,
+          anima: Kit.anima(context),
+          segura: _segura,
+        );
+        _toques[v.tipo] = (_toques[v.tipo] ?? 0) + 1;
+        _placar.value++;
+      },
+    );
+  }
+
+  /// Os ícones do cartão de abertura voam para as fichas do placar.
+  void _voosAbertura(List<VooAbertura> voos) {
+    final camada = _chaveCamada.currentState;
+    if (!mounted || camada == null) return;
+    for (final v in voos) {
+      final para = _destino(v.tipo);
+      if (para == null) continue;
+      camada.lanca(
+        icone: v.icone,
+        de: v.de,
+        para: para,
+        tamanho: 42,
+        brilho: _brilhoVoo(v.tipo),
+        aoChegar: () {
+          if (!mounted) return;
+          _toques[v.tipo] = (_toques[v.tipo] ?? 0) + 1;
+          _placar.value++;
+        },
+      );
+    }
+  }
+
+  /// Golpe forte (0 a 1): clarão, soco de zoom e vibração proporcionais.
+  void _impacto(double forca) {
+    if (!mounted) return;
+    final f = forca.clamp(0.0, 1.0);
+    if (f < 0.4) {
+      HapticFeedback.selectionClick();
+    } else if (f < 0.7) {
+      HapticFeedback.lightImpact();
+    } else {
+      HapticFeedback.mediumImpact();
+    }
+    if (!Kit.anima(context)) return;
+    _forca = f;
+    _soco.forward(from: 0);
+  }
+
+  /// Escala do soco: sobe rápido e assenta com um rebote elástico.
+  double get _escalaSoco {
+    final t = _soco.value;
+    if (t <= 0 || t >= 1) return 1;
+    return 1 + 0.018 * _forca * exp(-5 * t) * sin(3 * pi * t) / 0.45;
+  }
+
+  /// Combo grande: o Capi pula e elogia, e a borda da tela pulsa.
+  void _combo(int nivel) {
+    if (!mounted || nivel < 3 || _resultado != null) return;
+    final elogio = switch (nivel) {
+      3 => tr('Muito bem!'),
+      4 => tr('Incrível!'),
+      5 => tr('Espetacular!'),
+      _ => tr('Capivástico!'),
+    };
+    setState(() {
+      _pulosCapi++;
+      _corVinheta = min(nivel, 5) - 3;
+      _mostraIncentivo(elogio, ms: 1400);
+    });
+    if (Kit.anima(context)) _vinheta.forward(from: 0);
   }
 
   void _comemora() {
     _timer?.cancel();
-    setState(() => _capiFeliz = true);
+    HapticFeedback.lightImpact();
+    setState(() {
+      _capiFeliz = true;
+      _comemoracoes++;
+    });
     _timer = Timer(const Duration(milliseconds: 1300), () {
       if (mounted) setState(() => _capiFeliz = false);
     });
@@ -294,15 +547,26 @@ class _JogoScreenState extends State<JogoScreen> {
           'n': r.sequencia,
           'e': r.estrelas,
         }),
+        icone: const EstrelaCapi(tamanho: 32),
       );
     } else if (r.novas > 0) {
-      _mostraBanner(tr('Missão concluída!'));
+      _mostraBanner(
+        tr('Missão concluída!'),
+        icone: const Icon(
+          Icons.emoji_events_rounded,
+          color: Cores.ouro,
+          size: 30,
+        ),
+      );
     }
   }
 
-  void _mostraBanner(String texto) {
+  void _mostraBanner(String texto, {Widget? icone}) {
     _timerBanner?.cancel();
-    setState(() => _banner = texto);
+    setState(() {
+      _banner = texto;
+      _bannerIcone = icone;
+    });
     _timerBanner = Timer(const Duration(milliseconds: 2600), () {
       if (mounted) setState(() => _banner = null);
     });
@@ -310,7 +574,11 @@ class _JogoScreenState extends State<JogoScreen> {
 
   void _fim(bool venceu) {
     if (!mounted) return;
+    // O placar nunca fica para trás no fim.
+    _vivo.alcanca(_fase, _jogo.lagoa);
+    _placar.value++;
     Sons.toca(venceu || _fase.livre ? 'win.wav' : 'lose.wav');
+    if (venceu) HapticFeedback.mediumImpact();
     if (venceu) {
       _estrelas = _continuou
           ? 1
@@ -326,6 +594,7 @@ class _JogoScreenState extends State<JogoScreen> {
     setState(() {
       _resultado = venceu;
       _confirmaSair = false;
+      _preparaCartao(venceu);
     });
     if (_emModo) {
       widget.aoTerminar?.call(
@@ -334,6 +603,31 @@ class _JogoScreenState extends State<JogoScreen> {
         _jogo.lagoa.resgatados,
       );
     }
+  }
+
+  /// Antes do cartão de fim, as fichas reagem: na derrota as metas que
+  /// faltaram tremem vermelhas (~500 ms); na vitória os selos ✓ estalam em
+  /// sequência (≤ 400 ms).
+  void _preparaCartao(bool venceu) {
+    _timerCartao?.cancel();
+    if (!Kit.anima(context)) {
+      _cartaoVisivel = true;
+      return;
+    }
+    _cartaoVisivel = false;
+    final int espera;
+    if (venceu) {
+      final fichas =
+          metasDaFase(_fase, null).length + (_fase.metaPontos != null ? 1 : 0);
+      _celebra = (_celebra ?? 0) + 1;
+      espera = min(400, 160 + 80 * fichas);
+    } else {
+      _alerta = true;
+      espera = 520;
+    }
+    _timerCartao = Timer(Duration(milliseconds: espera), () {
+      if (mounted) setState(() => _cartaoVisivel = true);
+    });
   }
 
   /// A derrota só vale quando o jogador desiste de continuar.
@@ -354,9 +648,12 @@ class _JogoScreenState extends State<JogoScreen> {
   }
 
   void _continua(int jogadas) {
+    _timerCartao?.cancel();
     setState(() {
       _continuou = true;
       _resultado = null;
+      _cartaoVisivel = false;
+      _alerta = false;
     });
     _jogo.continuar(jogadas);
   }
@@ -400,8 +697,8 @@ class _JogoScreenState extends State<JogoScreen> {
 
   void _proxima() => _sai(() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => JogoScreen(
+      rotaCapi<void>(
+        (_) => JogoScreen(
           numero: widget.numero + 1,
           progresso: _p,
           ganchos: widget.ganchos,
@@ -411,25 +708,34 @@ class _JogoScreenState extends State<JogoScreen> {
   });
 
   void _alternaFerramenta(Ferramenta f) {
-    if (!_carregado || _jogo.ocupado || _resultado != null) return;
+    if (!_carregado || _jogo.ocupado || _resultado != null || _abertura) {
+      return;
+    }
     if (_jogo.armada == f) {
       setState(() => _jogo.armada = null);
       return;
     }
     if (_p.ferramenta(f) <= 0) {
-      _mostraBanner(tr('Vença fases novas para ganhar mais ferramentas.'));
+      _mostraBanner(
+        tr('Vença fases novas para ganhar mais ferramentas.'),
+        icone: Image.asset(imagemFerramenta(f), width: 30, height: 30),
+      );
       return;
     }
+    HapticFeedback.lightImpact();
     setState(() => _jogo.armada = f);
-    _mostraBanner(switch (f) {
-      Ferramenta.martelo => tr(
-        'Toque numa fruta: o Martelo limpa a linha dela.',
-      ),
-      Ferramenta.pa => tr('Toque numa fruta: a Pá limpa as casas em volta.'),
-      Ferramenta.redemoinho => tr(
-        'Toque numa fruta: o Redemoinho limpa todas iguais a ela.',
-      ),
-    });
+    _mostraBanner(
+      icone: Image.asset(imagemFerramenta(f), width: 30, height: 30),
+      switch (f) {
+        Ferramenta.martelo => tr(
+          'Toque numa fruta: o Martelo limpa a linha dela.',
+        ),
+        Ferramenta.pa => tr('Toque numa fruta: a Pá limpa as casas em volta.'),
+        Ferramenta.redemoinho => tr(
+          'Toque numa fruta: o Redemoinho limpa todas iguais a ela.',
+        ),
+      },
+    );
   }
 
   @override
@@ -437,131 +743,173 @@ class _JogoScreenState extends State<JogoScreen> {
     _contaDerrota();
     _timer?.cancel();
     _timerBanner?.cancel();
+    _timerIncentivo?.cancel();
+    _timerCartao?.cancel();
+    _soco.dispose();
+    _vinheta.dispose();
+    _placar.dispose();
     super.dispose();
   }
 
-  Widget _chip(String rotulo, String valor, {Widget? icone}) => Expanded(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Cores.painel2,
-        borderRadius: BorderRadius.circular(12),
+  // -------------------------------------------------------------------------
+  // Apresentação
+  // -------------------------------------------------------------------------
+
+  String get _tituloFase =>
+      widget.titulo ?? tr('Fase {n}', {'n': widget.numero});
+
+  /// O objetivo aparece no balão do Capi quando o rodapé não tem ferramentas
+  /// nem tutorial; senão, pequeno sob o título. Sempre num lugar só.
+  bool get _objetivoNoBalao => !_temFerramentas && _passoTutorial == null;
+
+  Widget _topo(bool baixo) => Row(
+    children: [
+      BotaoRedondo(
+        icone: Icons.arrow_back_rounded,
+        rotulo: tr('Voltar'),
+        tamanho: baixo ? 40 : 44,
+        aoTocar: () => Navigator.of(context).maybePop(),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(rotulo, style: corpo(12, Cores.suave), maxLines: 1),
-          Row(
-            children: [
-              if (icone != null) ...[icone, const SizedBox(width: 4)],
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(valor, style: titulo(19)),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: TextoContorno(
+                _tituloFase,
+                tamanho: baixo ? 24 : 28,
+                maxLinhas: 1,
+              ),
+            ),
+            if (!_objetivoNoBalao)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: DecoratedBox(
+                  decoration: _pilula,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      objetivo(_fase),
+                      style: corpo(12.5).copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
+      const SizedBox(width: 8),
+      if (_temBarra)
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: BarraVitorias(vitorias: _p.vitoriasSeguidas, compacta: true),
+        )
+      else
+        SizedBox(width: baixo ? 40 : 44),
+    ],
   );
 
-  List<Widget> _chips() {
-    final f = _fase;
-    final l = _carregado ? _jogo.lagoa : null;
-    return [
-      _chip(tr('Jogadas'), '${_carregado ? _jogo.restantes : f.jogadas}'),
-      const SizedBox(width: 6),
-      _chip(
-        tr('Pontos'),
-        f.metaPontos == null
-            ? milhar(l?.pontos ?? 0)
-            : '${milhar(l?.pontos ?? 0)} / ${milhar(f.metaPontos!)}',
-      ),
-      if (f.metaFilhotes != null) ...[
-        const SizedBox(width: 6),
-        _chip(tr('Filhotes'), '${l?.resgatados ?? 0} / ${f.metaFilhotes}'),
-      ],
-      if (f.limparLodo) ...[
-        const SizedBox(width: 6),
-        _chip(tr('Lodo'), '${l?.lodoRestante ?? f.config.lodo.length}'),
-      ],
-      if (f.coletarTipo != null) ...[
-        const SizedBox(width: 6),
-        _chip(
-          tr(_nomesFruta[f.coletarTipo!]),
-          '${l == null ? 0 : _min(l.coletadas[f.coletarTipo!], f.coletarQtd!)} / ${f.coletarQtd}',
-          icone: Image.asset(
-            'assets/frutas/${_arqFruta[f.coletarTipo!]}.webp',
-            width: 20,
-            height: 20,
-          ),
-        ),
-      ],
-    ];
-  }
+  String get _arquivoCapi => _resultado == false && !_fase.livre
+      ? 'triste'
+      : (_capiFeliz || _resultado == true ? 'comemora' : 'feliz');
 
-  int _min(int a, int b) => a < b ? a : b;
-
-  Widget _botaoFerramenta(Ferramenta f) {
-    final saldo = _p.ferramenta(f);
-    final armada = _carregado && _jogo.armada == f;
-    final nome = nomeFerramenta(f);
-    return Expanded(
-      child: Semantics(
-        button: true,
-        enabled: saldo > 0,
-        selected: armada,
-        excludeSemantics: true,
-        label: armada
-            ? tr('Cancelar {f}', {'f': nome})
-            : tr('Usar {f}. Disponíveis: {n}', {'f': nome, 'n': saldo}),
-        child: Material(
-          color: armada ? Cores.ouro : Cores.painel2,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () => _alternaFerramenta(f),
-            child: Opacity(
-              opacity: saldo > 0 || armada ? 1 : 0.45,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(imagemFerramenta(f), width: 34, height: 34),
-                    const SizedBox(width: 6),
-                    Text(
-                      '$saldo',
-                      style: titulo(
-                        20,
-                        armada ? const Color(0xFF3A2300) : Cores.texto,
-                      ),
-                    ),
-                  ],
+  Widget _capi(double alt) => SizedBox(
+    width: alt * 0.95,
+    height: alt,
+    child: Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.bottomCenter,
+      children: [
+        Positioned.fill(
+          child: Flutuar(
+            amplitude: 4,
+            child: Pulo(
+              valor: _pulosCapi,
+              child: Quique(
+                valor: _comemoracoes,
+                escala: 0.14,
+                child: Image.asset(
+                  'assets/capi/$_arquivoCapi.webp',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.bottomCenter,
+                  gaplessPlayback: true,
+                  excludeFromSemantics: true,
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _barraFerramentas() => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Row(
-      children: [
-        for (final f in Ferramenta.values) ...[
-          if (f.index > 0) const SizedBox(width: 8),
-          _botaoFerramenta(f),
-        ],
+        if (_incentivo != null)
+          Positioned(
+            left: alt * 0.3,
+            bottom: alt * 0.86,
+            child: IgnorePointer(
+              child: Semantics(
+                liveRegion: true,
+                child: Pop(
+                  key: ValueKey(_incentivo),
+                  child: PainelCapi(
+                    claro: true,
+                    raio: 14,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    child: Text(
+                      _incentivo!,
+                      style: corpo(
+                        13,
+                        Cores.marrom,
+                      ).copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     ),
   );
 
-  Widget _baloaoTutorial() {
+  Widget _bandeja() => PainelCapi(
+    raio: 22,
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+    child: LayoutBuilder(
+      builder: (_, c) {
+        final t = (c.maxWidth / 3 - 14).clamp(40.0, 60.0);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            for (final f in Ferramenta.values)
+              BotaoFerramenta(
+                ferramenta: f,
+                saldo: _p.ferramenta(f),
+                armada: _carregado && _jogo.armada == f,
+                aoTocar: () => _alternaFerramenta(f),
+                tamanho: t,
+              ),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _balaoObjetivo() => BalaoFala(
+    child: Text(
+      objetivo(_fase),
+      style: corpo(15, Cores.marrom).copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  Widget _balaoTutorial() {
     final passo = _passoTutorial!;
     final texto = switch (passo) {
       1 => tr(
@@ -575,155 +923,260 @@ class _JogoScreenState extends State<JogoScreen> {
       ),
     };
     final botoes = <Widget>[
-      if (passo > 1) _botaoTutorial(tr('Entendi'), () => _concluiPasso(passo)),
-      if (_tutorialPulavel) _botaoTutorial(tr('Pular tutorial'), _pulaTutorial),
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Cores.painel,
-          border: Border.all(color: Cores.ouro, width: 2),
-          borderRadius: BorderRadius.circular(16),
+      if (passo > 1)
+        BotaoCapi(
+          texto: tr('Entendi'),
+          aoTocar: () => _concluiPasso(passo),
+          altura: 34,
+          tamanhoTexto: 16,
         ),
-        child: Row(
+      if (_tutorialPulavel)
+        BotaoCapi(
+          texto: tr('Pular tutorial'),
+          aoTocar: _pulaTutorial,
+          estilo: EstiloBotao.neutro,
+          altura: 34,
+          tamanhoTexto: 16,
+        ),
+    ];
+    return BalaoFala(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      child: Semantics(
+        liveRegion: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/capi/feliz.webp', height: 60),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      tr('Passo {n} de 3', {'n': passo}),
-                      style: corpo(12, Cores.ouro),
-                    ),
-                    Text(texto, style: corpo(14)),
-                    if (botoes.isNotEmpty) Row(children: botoes),
-                  ],
-                ),
-              ),
+            Text(
+              tr('Passo {n} de 3', {'n': passo}),
+              style: corpo(
+                12,
+                Cores.ouroEscuro,
+              ).copyWith(fontWeight: FontWeight.w700),
             ),
+            Text(texto, style: corpo(13.5, Cores.marrom)),
+            if (botoes.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  for (final (i, b) in botoes.indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: b),
+                  ],
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _botaoTutorial(String texto, VoidCallback aoTocar) => Semantics(
-    button: true,
-    label: texto,
-    excludeSemantics: true,
-    child: TextButton(
-      onPressed: aoTocar,
-      child: Text(texto, style: corpo(14, Cores.ouro)),
-    ),
-  );
+  Widget _rodape(double alturaCapi) {
+    final Widget direita;
+    if (_passoTutorial != null) {
+      direita = _balaoTutorial();
+    } else if (_temFerramentas) {
+      direita = _bandeja();
+    } else {
+      direita = _balaoObjetivo();
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _capi(alturaCapi),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: direita,
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final capi = _resultado == false && !_fase.livre
-        ? 'triste'
-        : (_capiFeliz || _resultado == true ? 'comemora' : 'feliz');
     return PopScope(
       canPop: !_pedeConfirmacao,
       onPopInvokedWithResult: (saiu, _) {
         if (!saiu) setState(() => _confirmaSair = true);
       },
       child: Scaffold(
-        body: Container(
-          decoration: fundoJogo,
-          child: SafeArea(
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        backgroundColor: Cores.fundoMeio,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            // O cenário leva o soco de zoom dos golpes fortes.
+            AnimatedBuilder(
+              animation: _soco,
+              builder: (_, filho) =>
+                  Transform.scale(scale: _escalaSoco, child: filho),
+              child: const FundoCena(
+                cena: Cena.submersa,
+                child: SizedBox.shrink(),
+              ),
+            ),
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  // Telas baixas: Capi e placar menores, tabuleiro grande.
+                  final baixo = c.maxHeight < 620;
+                  final alturaCapi = baixo
+                      ? (c.maxHeight * 0.13).clamp(62.0, 84.0)
+                      : (c.maxHeight * 0.14).clamp(96.0, 120.0);
+                  return Stack(
                     children: [
-                      Row(
-                        children: [
-                          Semantics(
-                            button: true,
-                            label: tr('Voltar'),
-                            excludeSemantics: true,
-                            child: IconButton(
-                              onPressed: () => Navigator.of(context).maybePop(),
-                              icon: const Icon(
-                                Icons.arrow_back_rounded,
-                                color: Cores.texto,
-                              ),
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 620),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              10,
+                              baixo ? 4 : 8,
+                              10,
+                              baixo ? 2 : 6,
                             ),
-                          ),
-                          Expanded(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(
-                                  widget.titulo ??
-                                      tr('Fase {n}', {'n': widget.numero}),
-                                  style: titulo(22, Cores.ouro),
+                                RepaintBoundary(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _topo(baixo),
+                                      SizedBox(height: baixo ? 4 : 8),
+                                      _placarVivo(baixo),
+                                    ],
+                                  ),
                                 ),
-                                Text(
-                                  objetivo(_fase),
-                                  style: corpo(14, Cores.suave),
-                                ),
+                                SizedBox(height: baixo ? 4 : 6),
+                                Expanded(child: _tabuleiro()),
+                                const SizedBox(height: 2),
+                                _rodape(alturaCapi),
                               ],
                             ),
                           ),
-                          Image.asset(
-                            'assets/capi/$capi.webp',
-                            height: 58,
-                            gaplessPlayback: true,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(children: _chips()),
-                      if (_temBarra) ...[
-                        const SizedBox(height: 6),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: BarraVitorias(vitorias: _p.vitoriasSeguidas),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: Semantics(
-                          label: tr(
-                            'Lagoa: arraste uma fruta para trocar com a vizinha',
-                          ),
-                          child: GameWidget(key: ObjectKey(_jogo), game: _jogo),
                         ),
                       ),
-                      if (_temFerramentas) _barraFerramentas(),
-                      if (_passoTutorial != null) _baloaoTutorial(),
+                      if (_banner != null) _bannerMissao(baixo),
+                      if (_abertura && _aviso == null && _resultado == null)
+                        CartaoAbertura(
+                          titulo: _tituloFase,
+                          fase: _fase,
+                          objetivo: objetivo(_fase),
+                          aoVoar: _voosAbertura,
+                          aoFechar: () {
+                            if (mounted) setState(() => _abertura = false);
+                          },
+                        ),
+                      if (_aviso != null) _cartaoAviso(),
+                      if (_resultado != null &&
+                          _cartaoVisivel &&
+                          widget.aoTerminar == null)
+                        _cartaoFim(),
+                      if (_confirmaSair) _cartaoSair(),
                     ],
-                  ),
-                ),
-                if (_banner != null) _bannerMissao(),
-                if (_aviso != null) _cartaoAviso(),
-                if (_resultado != null && widget.aoTerminar == null)
-                  _cartaoFim(),
-                if (_confirmaSair) _cartaoSair(),
-              ],
+                  );
+                },
+              ),
             ),
-          ),
+            ..._camadasDeEfeito(),
+          ],
         ),
       ),
     );
   }
 
+  /// O placar, reconstruído sozinho a cada voo que chega.
+  Widget _placarVivo(bool baixo) => ValueListenableBuilder<int>(
+    valueListenable: _placar,
+    builder: (_, _, _) {
+      final rn = _carregado ? _jogo.restantesNaTela : _fase.jogadas;
+      return Semantics(
+        label: objetivo(_fase),
+        child: PlacarJogo(
+          fase: _fase,
+          lagoa: _carregado ? _jogo.lagoa : null,
+          restantes: rn,
+          compacto: baixo,
+          festa: _festa,
+          alerta: _alerta,
+          celebra: _celebra,
+          alvos: _alvos,
+          toques: Map.of(_toques),
+          atras: _carregado ? _vivo.atrasos(_fase, _jogo.lagoa) : const {},
+        ),
+      );
+    },
+  );
+
+  /// O tabuleiro, com o soco de zoom dos golpes fortes.
+  Widget _tabuleiro() => AnimatedBuilder(
+    animation: _soco,
+    builder: (_, filho) => Transform.scale(scale: _escalaSoco, child: filho),
+    child: Semantics(
+      label: tr('Lagoa: arraste uma fruta para trocar com a vizinha'),
+      child: IgnorePointer(
+        ignoring: _abertura,
+        child: KeyedSubtree(
+          key: _chaveJogo,
+          child: GameWidget(key: ObjectKey(_jogo), game: _jogo),
+        ),
+      ),
+    ),
+  );
+
+  /// Por cima de tudo e sem receber toques: batimento das últimas jogadas,
+  /// vinheta dos combos, voos até o placar e o clarão dos golpes.
+  List<Widget> _camadasDeEfeito() {
+    final rn = _carregado ? _jogo.restantesNaTela : _fase.jogadas;
+    return [
+      BatimentoBorda(
+        ligado:
+            _carregado && _resultado == null && !_festa && rn > 0 && rn <= 3,
+      ),
+      RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _vinheta,
+          builder: (_, _) {
+            if (!_vinheta.isAnimating) return const SizedBox.shrink();
+            return IgnorePointer(
+              child: Opacity(
+                opacity: sin(_vinheta.value * pi),
+                child: DecoratedBox(decoration: vinhetasCombo[_corVinheta]),
+              ),
+            );
+          },
+        ),
+      ),
+      CamadaVoo(key: _chaveCamada),
+      RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _soco,
+          builder: (_, _) {
+            final t = _soco.value / 0.846;
+            if (!_soco.isAnimating || t >= 1) return const SizedBox.shrink();
+            final a = (0.10 + 0.25 * _forca) * (1 - t);
+            return IgnorePointer(
+              child: ColoredBox(color: Colors.white.withValues(alpha: a)),
+            );
+          },
+        ),
+      ),
+    ];
+  }
+
   bool get _pedeConfirmacao => widget.avisoAoSair != null && _resultado == null;
 
   Widget _cartaoSair() => CartaoJogo(
+    titulo: tr('Sair do desafio?'),
+    estiloTitulo: EstiloBotao.azul,
     filhos: [
-      Text(tr('Sair do desafio?'), style: titulo(26, Cores.ouro)),
-      const SizedBox(height: 10),
+      Image.asset(_imgCapiTriste, height: 80, excludeFromSemantics: true),
+      const SizedBox(height: 8),
       Text(widget.avisoAoSair!, style: corpo(16), textAlign: TextAlign.center),
       const SizedBox(height: 6),
       BotaoJogo(
@@ -731,33 +1184,52 @@ class _JogoScreenState extends State<JogoScreen> {
         aoTocar: () => setState(() => _confirmaSair = false),
         principal: true,
       ),
-      BotaoJogo(texto: tr('Sair'), aoTocar: () => Navigator.of(context).pop()),
+      BotaoJogo(
+        texto: tr('Sair'),
+        aoTocar: () => Navigator.of(context).pop(),
+        estilo: EstiloBotao.neutro,
+      ),
     ],
   );
 
-  Widget _bannerMissao() => Positioned(
-    left: 20,
-    right: 20,
-    bottom: 24,
+  Widget _bannerMissao(bool baixo) => Positioned(
+    left: 14,
+    right: 14,
+    top: baixo ? 50 : 58,
     child: IgnorePointer(
       child: Semantics(
         liveRegion: true,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: Cores.painel,
-            border: Border.all(color: Cores.ouro, width: 2),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.local_fire_department_rounded,
-                color: Color(0xFFFF8A3D),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Entrada(
+              key: ValueKey(_banner),
+              de: const Offset(0, -40),
+              child: PainelCapi(
+                raio: 18,
+                padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                child: Row(
+                  children: [
+                    Pop(
+                      child:
+                          _bannerIcone ??
+                          const Icon(
+                            Icons.local_fire_department_rounded,
+                            color: Color(0xFFFF8A3D),
+                            size: 30,
+                          ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _banner!,
+                        style: corpo(15).copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 8),
-              Expanded(child: Text(_banner!, style: corpo(15))),
-            ],
+            ),
           ),
         ),
       ),
@@ -765,10 +1237,16 @@ class _JogoScreenState extends State<JogoScreen> {
   );
 
   Widget _cartaoAviso() => CartaoJogo(
+    titulo: tr('Novidade!'),
+    estiloTitulo: EstiloBotao.ouro,
     filhos: [
-      Text(tr('Novidade!'), style: titulo(26, Cores.ouro)),
-      const SizedBox(height: 10),
-      Image.asset('assets/capi/feliz.webp', height: 96),
+      Flutuar(
+        child: Image.asset(
+          _imgCapiFeliz,
+          height: 100,
+          excludeFromSemantics: true,
+        ),
+      ),
       const SizedBox(height: 10),
       Text(tr(_aviso!), style: corpo(16), textAlign: TextAlign.center),
       const SizedBox(height: 6),
@@ -776,6 +1254,7 @@ class _JogoScreenState extends State<JogoScreen> {
         texto: tr('Entendi'),
         aoTocar: () => setState(() => _aviso = null),
         principal: true,
+        pulsar: true,
       ),
     ],
   );
@@ -791,6 +1270,8 @@ class _JogoScreenState extends State<JogoScreen> {
       estrelas: _estrelas,
       filhotes: _jogo.lagoa.resgatados,
       restantes: _jogo.restantes,
+      pontos: _jogo.lagoa.pontos,
+      faltas: venceu ? const [] : faltasDaFase(_fase, _jogo.lagoa),
       barra: _temBarra ? _p.vitoriasSeguidas : null,
       premio: _premio,
       aoProxima: temProxima ? _proxima : null,
@@ -805,4 +1286,57 @@ class _JogoScreenState extends State<JogoScreen> {
       aoSair: () => _sai(() => Navigator.of(context).pop()),
     );
   }
+}
+
+/// O que faltou para cada meta não cumprida (cartão de derrota).
+List<Falta> faltasDaFase(Fase f, Lagoa l) {
+  final out = <Falta>[];
+  final metaPontos = f.metaPontos;
+  if (metaPontos != null && l.pontos < metaPontos) {
+    out.add(
+      Falta(
+        tr('Faltaram {n} pontos', {'n': milhar(metaPontos - l.pontos)}),
+        icone: const EstrelaCapi(tamanho: 30),
+      ),
+    );
+  }
+  final metaFilhotes = f.metaFilhotes;
+  if (metaFilhotes != null && l.resgatados < metaFilhotes) {
+    final n = metaFilhotes - l.resgatados;
+    out.add(
+      Falta(
+        n == 1 ? tr('Faltou 1 filhote') : tr('Faltaram {n} filhotes', {'n': n}),
+        icone: Image.asset('assets/capi/filhote.webp', width: 30, height: 30),
+      ),
+    );
+  }
+  if (f.limparLodo && l.lodoRestante > 0) {
+    final n = l.lodoRestante;
+    out.add(
+      Falta(
+        n == 1
+            ? tr('Faltou 1 casa de lodo')
+            : tr('Faltaram {n} casas de lodo', {'n': n}),
+        icone: const IconeLodo(tamanho: 28),
+      ),
+    );
+  }
+  final tipo = f.coletarTipo;
+  if (tipo != null) {
+    final n = f.coletarQtd! - l.coletadas[tipo];
+    if (n > 0) {
+      out.add(
+        Falta(
+          n == 1
+              ? tr('Faltou 1 {fruta}', {'fruta': tr(_frutaSingular[tipo])})
+              : tr('Faltaram {n} {fruta}', {
+                  'n': n,
+                  'fruta': tr(_nomesFruta[tipo]),
+                }),
+          icone: Image.asset(imagemFruta(tipo), width: 30, height: 30),
+        ),
+      );
+    }
+  }
+  return out;
 }

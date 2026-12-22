@@ -15,6 +15,15 @@ abstract final class Sons {
         'win.wav',
         'place.wav',
         for (var i = 2; i <= 4; i++) 'praise$i.wav',
+        // Cena do tabuleiro: troca, especiais, resgate e comemoração.
+        'swap.wav',
+        'invalido.wav',
+        'especial.wav',
+        'raio.wav',
+        'explosao.wav',
+        'redemoinho.wav',
+        'estrela.wav',
+        'salvo.wav',
       ]);
       _player = p;
     } catch (_) {

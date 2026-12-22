@@ -113,4 +113,14 @@ const textosTelas = <String, Map<String, String>>{
   'Cancelar': {'en': 'Cancel', 'es': 'Cancelar'},
   'Apagar tudo': {'en': 'Delete everything', 'es': 'Borrar todo'},
   'Versão {v}': {'en': 'Version {v}', 'es': 'Versión {v}'},
+  'Fases {a}–{b}': {'en': 'Levels {a}–{b}', 'es': 'Niveles {a}–{b}'},
+  'Tem novidade': {'en': 'Something new', 'es': 'Hay novedades'},
+  'Pular comemoração': {'en': 'Skip celebration', 'es': 'Saltar celebración'},
+  'Jogar a fase {n}': {'en': 'Play level {n}', 'es': 'Jugar el nivel {n}'},
+  'Seu melhor': {'en': 'Your best', 'es': 'Tu mejor marca'},
+  'Seu melhor: {n} de 3 estrelas': {
+    'en': 'Your best: {n} of 3 stars',
+    'es': 'Tu mejor marca: {n} de 3 estrellas',
+  },
+  '{n} jogadas': {'en': '{n} moves', 'es': '{n} jugadas'},
 };

@@ -4,10 +4,10 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../game/cartao_fim.dart';
 import '../l10n/idioma.dart';
 import '../screens/jogo_screen.dart';
 import '../screens/rotas.dart';
+import '../ui/kit.dart';
 import '../ui/palette.dart';
 import 'comum.dart';
 
@@ -118,17 +118,22 @@ class _DueloScreenState extends State<DueloScreen> {
   @override
   Widget build(BuildContext context) {
     final convite = _convite, meus = _meus;
+    final venceu =
+        meus != null &&
+        convite != null &&
+        placarDoDuelo(meus, convite.pontos) > 0;
     return TelaDeModo(
       nome: tr('Duelo'),
+      sobre: venceu ? const Confete() : null,
       filhos: [
-        Image.asset(_capi(convite, meus), height: 130),
-        const SizedBox(height: 10),
+        CapiDoModo(asset: _capi(convite, meus)),
+        const SizedBox(height: 6),
         if (meus != null)
-          ..._resultado(meus, convite)
+          _resultado(meus, convite)
         else if (convite != null)
-          ..._desafiado(convite)
+          _desafiado(convite)
         else
-          ..._apresentacao(),
+          _apresentacao(),
         const SizedBox(height: 16),
         Text(
           tr(
@@ -142,85 +147,253 @@ class _DueloScreenState extends State<DueloScreen> {
   }
 
   String _capi(DueloConvite? convite, int? meus) {
-    if (meus == null) return 'assets/capi/feliz.webp';
+    if (meus == null) return _capiFeliz;
     final perdeu = convite != null && placarDoDuelo(meus, convite.pontos) < 0;
-    return 'assets/capi/${perdeu ? 'triste' : 'comemora'}.webp';
+    return perdeu ? _capiTriste : _capiComemora;
   }
 
-  List<Widget> _apresentacao() => [
-    Text(
-      tr(
-        'Jogue um tabuleiro de {n} jogadas e mande o link para um amigo. Ele joga o mesmo tabuleiro e vocês veem quem fez mais pontos.',
-        {'n': jogadasDeModo},
-      ),
-      textAlign: TextAlign.center,
-      style: corpo(17),
-    ),
-    const SizedBox(height: 10),
-    BotaoJogo(texto: tr('Novo duelo'), aoTocar: _novo, principal: true),
-  ];
-
-  List<Widget> _desafiado(DueloConvite c) => [
-    Text(
-      tr('Você foi desafiado!'),
-      textAlign: TextAlign.center,
-      style: titulo(30, Cores.ouro),
-    ),
-    const SizedBox(height: 8),
-    Text(
-      tr('Seu amigo fez {n} pontos neste tabuleiro. Consegue passar?', {
-        'n': milhar(c.pontos),
-      }),
-      textAlign: TextAlign.center,
-      style: corpo(18),
-    ),
-    const SizedBox(height: 10),
-    BotaoJogo(
-      texto: tr('Aceitar duelo'),
-      aoTocar: () => _joga(c.semente),
-      principal: true,
-    ),
-  ];
-
-  List<Widget> _resultado(int meus, DueloConvite? c) {
-    final placar = c == null ? null : placarDoDuelo(meus, c.pontos);
-    return [
-      Semantics(
-        liveRegion: true,
-        child: Text(
-          switch (placar) {
-            null => tr('Sua pontuação: {n}', {'n': milhar(meus)}),
-            > 0 => tr('Você venceu!'),
-            < 0 => tr('Seu amigo venceu!'),
-            _ => tr('Empate!'),
-          },
-          textAlign: TextAlign.center,
-          style: titulo(30, Cores.ouro),
-        ),
-      ),
-      if (c != null) ...[
-        const SizedBox(height: 8),
+  Widget _apresentacao() => Center(
+    child: CartaoCapi(
+      largura: 420,
+      filhos: [
+        const _Versus(),
+        const SizedBox(height: 10),
         Text(
-          tr('Sua pontuação: {n}', {'n': milhar(meus)}),
+          tr(
+            'Jogue um tabuleiro de {n} jogadas e mande o link para um amigo. Ele joga o mesmo tabuleiro e vocês veem quem fez mais pontos.',
+            {'n': jogadasDeModo},
+          ),
           textAlign: TextAlign.center,
-          style: corpo(20),
+          style: corpo(16),
         ),
-        Text(
-          tr('Seu amigo: {n}', {'n': milhar(c.pontos)}),
-          textAlign: TextAlign.center,
-          style: corpo(20, Cores.suave),
+        const SizedBox(height: 6),
+        BotaoDeModo(
+          texto: tr('Novo duelo'),
+          aoTocar: _novo,
+          principal: true,
+          pulsar: true,
         ),
       ],
-      const SizedBox(height: 10),
-      KeyedSubtree(
-        key: _chaveBotao,
-        child: BotaoJogo(
-          texto: c == null ? tr('Desafiar amigo') : tr('Desafiar de volta'),
-          aoTocar: () => _desafia(meus),
-          principal: true,
+    ),
+  );
+
+  Widget _desafiado(DueloConvite c) => Center(
+    child: CartaoCapi(
+      titulo: tr('Você foi desafiado!'),
+      estiloTitulo: EstiloBotao.ouro,
+      largura: 420,
+      filhos: [
+        Text(
+          tr('Seu amigo fez {n} pontos neste tabuleiro. Consegue passar?', {
+            'n': milhar(c.pontos),
+          }),
+          textAlign: TextAlign.center,
+          style: corpo(17),
         ),
+        const SizedBox(height: 10),
+        ExcludeSemantics(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.flag_rounded, color: Cores.vermelho, size: 30),
+              const SizedBox(width: 6),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: TextoContorno(
+                    milhar(c.pontos),
+                    tamanho: 44,
+                    cor: Cores.ouro,
+                    maxLinhas: 1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        BotaoDeModo(
+          texto: tr('Aceitar duelo'),
+          aoTocar: () => _joga(c.semente),
+          principal: true,
+          pulsar: true,
+        ),
+      ],
+    ),
+  );
+
+  Widget _resultado(int meus, DueloConvite? c) {
+    final placar = c == null ? null : placarDoDuelo(meus, c.pontos);
+    final manchete = switch (placar) {
+      null => tr('Sua pontuação: {n}', {'n': milhar(meus)}),
+      > 0 => tr('Você venceu!'),
+      < 0 => tr('Seu amigo venceu!'),
+      _ => tr('Empate!'),
+    };
+    return Center(
+      child: CartaoCapi(
+        titulo: placar == null ? tr('Duelo') : manchete,
+        estiloTitulo: switch (placar) {
+          null => EstiloBotao.azul,
+          > 0 => EstiloBotao.verde,
+          < 0 => EstiloBotao.vermelho,
+          _ => EstiloBotao.ouro,
+        },
+        largura: 420,
+        filhos: [
+          if (c == null)
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label: manchete,
+              excludeSemantics: true,
+              child: Column(
+                children: [
+                  Text(tr('Pontos'), style: corpo(15, Cores.suave)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: TextoContorno(
+                      milhar(meus),
+                      tamanho: 56,
+                      cor: Cores.ouro,
+                      maxLinhas: 1,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label:
+                  '$manchete ${tr('Sua pontuação: {n}', {'n': milhar(meus)})}. '
+                  '${tr('Seu amigo: {n}', {'n': milhar(c.pontos)})}',
+              excludeSemantics: true,
+              child: _Placar(meus: meus, doAmigo: c.pontos),
+            ),
+          KeyedSubtree(
+            key: _chaveBotao,
+            child: BotaoCompartilhar(
+              texto: c == null ? tr('Desafiar amigo') : tr('Desafiar de volta'),
+              aoTocar: () => _desafia(meus),
+            ),
+          ),
+          BotaoDeModo(texto: tr('Novo duelo'), aoTocar: _novo),
+        ],
       ),
-      BotaoJogo(texto: tr('Novo duelo'), aoTocar: _novo),
-    ];
+    );
   }
+}
+
+const _capiFeliz = 'assets/capi/feliz.webp';
+const _capiComemora = 'assets/capi/comemora.webp';
+const _capiTriste = 'assets/capi/triste.webp';
+
+/// Dois Capis frente a frente.
+class _Versus extends StatelessWidget {
+  const _Versus();
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Image.asset(_capiFeliz, height: 64),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10),
+          child: TextoContorno('VS', tamanho: 34, cor: Cores.ouro),
+        ),
+        Transform.flip(flipX: true, child: Image.asset(_capiFeliz, height: 64)),
+      ],
+    ),
+  );
+}
+
+/// Placar do duelo: você e o amigo lado a lado; quem venceu ganha a coroa.
+class _Placar extends StatelessWidget {
+  const _Placar({required this.meus, required this.doAmigo});
+  final int meus, doAmigo;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = placarDoDuelo(meus, doAmigo);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: _Lado(nome: tr('Você'), pontos: meus, coroa: p > 0),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(6, 0, 6, 22),
+          child: TextoContorno('VS', tamanho: 26, cor: Cores.suave),
+        ),
+        Expanded(
+          child: _Lado(nome: tr('Seu amigo'), pontos: doAmigo, coroa: p < 0),
+        ),
+      ],
+    );
+  }
+}
+
+class _Lado extends StatelessWidget {
+  const _Lado({required this.nome, required this.pontos, required this.coroa});
+  final String nome;
+  final int pontos;
+  final bool coroa;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: coroa
+            ? const [Color(0xFFFFE9A0), Cores.ouro]
+            : const [Cores.painel2, Cores.painel],
+      ),
+      border: Border.all(
+        color: coroa ? Colors.white : Cores.borda.withValues(alpha: 0.6),
+        width: coroa ? 2.5 : 1.5,
+      ),
+      boxShadow: coroa
+          ? [
+              BoxShadow(
+                color: Cores.ouro.withValues(alpha: 0.6),
+                blurRadius: 14,
+              ),
+            ]
+          : null,
+    ),
+    child: Column(
+      children: [
+        SizedBox(
+          height: 26,
+          child: coroa
+              ? const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Colors.white,
+                  size: 26,
+                )
+              : null,
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            nome,
+            maxLines: 1,
+            style: coroa
+                ? corpo(15, Cores.marrom).copyWith(shadows: [])
+                : corpo(15, Cores.suave),
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: TextoContorno(milhar(pontos), tamanho: 32, maxLinhas: 1),
+        ),
+      ],
+    ),
+  );
 }

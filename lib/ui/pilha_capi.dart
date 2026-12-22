@@ -6,6 +6,7 @@ import '../services/colecao.dart';
 import 'palette.dart';
 
 const assetCapiFeliz = 'assets/capi/feliz.webp';
+const assetCapiBoia = 'assets/capi/boia.webp';
 String assetBicho(String id) => 'assets/bichos/$id.webp';
 
 /// Posições da pilha em unidades em que o Capi tem 100 de largura e a origem
@@ -50,13 +51,92 @@ class GeometriaPilha {
   }
 
   static const larguraCapi = 100.0;
-  static const alturaCapi = 100.0 * 720 / 615;
+  static const alturaCapi = 100.0 * 720 / 616;
   static const tamBicho = 54.0;
   static const _passo = 37.0;
   static const _zigue = 6.0;
   static const _olhoX = 49.96;
   static const _olhoY = alturaCapi * 379.5 / 1640;
   static const _distOlhos = 100.0 * 609 / 1400;
+
+  final Chapeu? chapeu;
+  final int bichos;
+  Rect? retChapeu;
+  late final List<Rect> retBichos;
+  late final Rect limites;
+}
+
+/// O Capi recostado na boia (o do menu), em unidades em que a imagem tem 100
+/// de largura e a origem fica no canto de cima dela. O chapéu usa os mesmos
+/// números do [Chapeu] (em distâncias entre os olhos), girados com a cabeça,
+/// que é inclinada; os bichos ficam ao redor da boia, cada um no seu lugar.
+class GeometriaBoia {
+  GeometriaBoia(this.chapeu, this.bichos) {
+    var esq = 0.0, topo = 0.0, dir = larguraCapi, baixo = alturaCapi;
+    final c = chapeu;
+    if (c != null) {
+      final w = c.largura * _dist;
+      final h = w / c.aspecto;
+      final x = c.dx * _dist, y = c.dy * _dist;
+      final cs = cos(inclinacao), sn = sin(inclinacao);
+      final bx = _cabecaX + x * cs - y * sn;
+      final by = _cabecaY + x * sn + y * cs;
+      retChapeu = Rect.fromLTWH(bx - w / 2, by - h, w, h);
+      // Cantos do chapéu girados em torno da base, para os limites.
+      for (final (px, py) in [(-w / 2, -h), (w / 2, -h), (-w / 2, 0.0)]) {
+        for (final sx in [1.0, -1.0]) {
+          final qx = bx + px * sx * cs - py * sn;
+          final qy = by + px * sx * sn + py * cs;
+          esq = min(esq, qx);
+          dir = max(dir, qx);
+          topo = min(topo, qy);
+        }
+      }
+    }
+    retBichos = [
+      for (var i = 0; i < min(bichos, _lugares.length); i++)
+        Rect.fromLTWH(
+          (_lugares[i].$1 - _lugares[i].$3 / 2) * _px,
+          (_lugares[i].$2 - _lugares[i].$3) * _px,
+          _lugares[i].$3 * _px,
+          _lugares[i].$3 * _px,
+        ),
+    ];
+    for (final r in retBichos) {
+      esq = min(esq, r.left);
+      dir = max(dir, r.right);
+      topo = min(topo, r.top);
+      baixo = max(baixo, r.bottom);
+    }
+    limites = Rect.fromLTRB(esq - 2, topo - 2, dir + 2, baixo + 1);
+  }
+
+  /// Unidades por pixel da imagem (903 x 820).
+  static const _px = 100 / 903;
+  static const larguraCapi = 100.0;
+  static const alturaCapi = 100.0 * 820 / 903;
+
+  /// Giro da cabeça (horário), em radianos.
+  static const inclinacao = 15 * pi / 180;
+
+  /// Ponto médio "virtual" dos olhos e a distância entre eles: o rosto está
+  /// de três-quartos, então a medida vem da largura da cabeça.
+  static const _cabecaX = 518 * _px;
+  static const _cabecaY = 178 * _px;
+  static const _dist = 190 * _px;
+
+  /// Lugar de cada bicho, na ordem de [Colecao.bichos]: (centro x, base y,
+  /// tamanho), em pixels da imagem.
+  static const _lugares = [
+    (760.0, 455.0, 140.0), // tucano na borda da boia, à direita
+    (85.0, 615.0, 150.0), // tatu na beira da água, à esquerda
+    (210.0, 795.0, 150.0), // jabuti na água, na frente
+    (665.0, 730.0, 120.0), // sapinho na vitória-régia
+    (140.0, 470.0, 140.0), // arara na borda da boia, à esquerda
+    (850.0, 615.0, 140.0), // lontra na água, à direita
+    (520.0, 815.0, 150.0), // boto nadando na frente
+    (360.0, 700.0, 140.0), // onça na frente da boia
+  ];
 
   final Chapeu? chapeu;
   final int bichos;

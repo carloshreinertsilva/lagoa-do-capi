@@ -27,6 +27,9 @@ const textosJogo = <String, Map<String, String>>{
     'es': 'Usar paquete: +{n} jugadas',
   },
   'Sair': {'en': 'Exit', 'es': 'Salir'},
+  'Lagoa limpa!': {'en': 'Lagoon cleared!', 'es': '¡Laguna limpia!'},
+  'Capivástico!': {'en': 'Capytastic!', 'es': '¡Capibástico!'},
+  'Sem jogadas!': {'en': 'Out of moves!', 'es': '¡Sin jugadas!'},
   'Combo x{n}': {'en': 'Combo x{n}', 'es': 'Combo x{n}'},
   'Passo {n} de 3': {'en': 'Step {n} of 3', 'es': 'Paso {n} de 3'},
   'Pular tutorial': {'en': 'Skip tutorial', 'es': 'Saltar tutorial'},
@@ -83,4 +86,50 @@ const textosJogo = <String, Map<String, String>>{
     'es': 'Usar {f}. Disponibles: {n}',
   },
   'Cancelar {f}': {'en': 'Cancel {f}', 'es': 'Cancelar {f}'},
+  // Placar da partida.
+  'Pontos: {n}': {'en': 'Points: {n}', 'es': 'Puntos: {n}'},
+  'Pontos: {n} de {m}': {
+    'en': 'Points: {n} of {m}',
+    'es': 'Puntos: {n} de {m}',
+  },
+  'Filhotes: {n} de {m}': {'en': 'Pups: {n} of {m}', 'es': 'Crías: {n} de {m}'},
+  'Coletar {fruta}: faltam {n}': {
+    'en': 'Collect {fruta}: {n} to go',
+    'es': 'Recoger {fruta}: faltan {n}',
+  },
+  'Lodo restante: {n}': {'en': 'Mud left: {n}', 'es': 'Lodo restante: {n}'},
+  'Fechar': {'en': 'Close', 'es': 'Cerrar'},
+  'Última jogada!': {'en': 'Last move!', 'es': '¡Última jugada!'},
+  'Só mais {n} jogadas, capricha!': {
+    'en': 'Only {n} moves left, make them count!',
+    'es': '¡Solo {n} jugadas más, a por ello!',
+  },
+  // O que faltou na derrota.
+  'Faltaram {n} pontos': {
+    'en': '{n} points short',
+    'es': 'Faltaron {n} puntos',
+  },
+  'Faltou 1 filhote': {'en': '1 pup still to save', 'es': 'Faltó 1 cría'},
+  'Faltaram {n} filhotes': {
+    'en': '{n} pups still to save',
+    'es': 'Faltaron {n} crías',
+  },
+  'Faltou 1 casa de lodo': {
+    'en': '1 muddy tile left',
+    'es': 'Faltó 1 casilla de lodo',
+  },
+  'Faltaram {n} casas de lodo': {
+    'en': '{n} muddy tiles left',
+    'es': 'Faltaron {n} casillas de lodo',
+  },
+  'Faltou 1 {fruta}': {'en': '1 more {fruta} needed', 'es': 'Faltó 1 {fruta}'},
+  'Faltaram {n} {fruta}': {
+    'en': '{n} more {fruta} needed',
+    'es': 'Faltaron {n} {fruta}',
+  },
+  'acerola': {'en': 'acerola', 'es': 'acerola'},
+  'caju': {'en': 'cashew fruit', 'es': 'cajú'},
+  'jabuticaba': {'en': 'jabuticaba', 'es': 'jabuticaba'},
+  'limão': {'en': 'lime', 'es': 'lima'},
+  'coco': {'en': 'coconut', 'es': 'coco'},
 };

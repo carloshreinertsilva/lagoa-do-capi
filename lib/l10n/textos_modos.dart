@@ -84,4 +84,7 @@ const textosModos = <String, Map<String, String>>{
         'en': 'I challenge you on CapiMatch! I scored {n} points on this board. Can you beat it? {link}',
         'es': '¡Te desafío en CapiMatch! Hice {n} puntos en este tablero. ¿Puedes superarlo? {link}',
       },
+  // Placar do duelo.
+  'Você': {'en': 'You', 'es': 'Tú'},
+  'Seu amigo': {'en': 'Your friend', 'es': 'Tu amigo'},
 };

@@ -131,6 +131,30 @@ void main() {
         expect(t.takeException(), isNull);
       });
     }
+
+    for (final idioma in ['pt', 'en', 'es']) {
+      testWidgets('tela inteira cabe em 320 x 568 ($idioma)', (t) async {
+        idiomaAtual = idioma;
+        _tamanho(t, 320, 568);
+        await _mostra(
+          t,
+          ColecaoScreen(dados: _dados(filhotes: 12, liberada: 7)),
+        );
+        expect(t.takeException(), isNull);
+        // Rola até o fim do guarda-roupa: nenhum ladrilho estoura.
+        await t.scrollUntilVisible(find.text(tr('Capacete Dourado')), 200);
+        expect(t.takeException(), isNull);
+      });
+    }
+
+    testWidgets('chapéu liberado é vestido ao tocar', (t) async {
+      _tamanho(t, 430, 3000);
+      final d = _dados(liberada: 7);
+      await _mostra(t, ColecaoScreen(dados: d));
+      await t.tap(find.text('Chapéu de Palha'));
+      await t.pump();
+      expect(d.colecao.chapeuUsado?.id, 'straw');
+    });
   });
 
   group('ajustes', () {
@@ -158,6 +182,37 @@ void main() {
       expect(find.text('Apagar tudo'), findsNothing);
       expect(p.getInt('liberada'), 9);
     });
+
+    testWidgets('interruptor de música liga e desliga e salva', (t) async {
+      _tamanho(t, 320, 640);
+      final p = PreferenciasEmMemoria();
+      final d = _dadosDe(p);
+      await _mostra(t, AjustesScreen(dados: d));
+      expect(d.ajustes.musica, isTrue);
+      await t.tap(find.text('Música'));
+      await t.pump();
+      expect(d.ajustes.musica, isFalse);
+      expect(Ajustes.musicaAtiva, isFalse);
+      expect(p.getBool('musica'), isFalse);
+      await t.tap(find.text('Música'));
+      await t.pump();
+      expect(d.ajustes.musica, isTrue);
+      expect(Ajustes.musicaAtiva, isTrue);
+    });
+
+    for (final idioma in ['pt', 'en', 'es']) {
+      testWidgets('cabe em 320 x 568 ($idioma)', (t) async {
+        idiomaAtual = idioma;
+        _tamanho(t, 320, 568);
+        await _mostra(t, AjustesScreen(dados: _dados()));
+        expect(t.takeException(), isNull);
+        await t.scrollUntilVisible(find.text(tr('Apagar meus dados')), 100);
+        await t.tap(find.text(tr('Apagar meus dados')));
+        await t.pump();
+        await t.scrollUntilVisible(find.text(tr('Apagar tudo')), 100);
+        expect(t.takeException(), isNull);
+      });
+    }
 
     testWidgets('restaurar compras fica inativo sem callback', (t) async {
       _tamanho(t, 320, 800);

@@ -1,7 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../core/lagoa.dart' show Ferramenta;
 import '../core/passe.dart';
+import '../game/cartao_fim.dart' show imagemFerramenta;
 import '../l10n/idioma.dart';
 import '../l10n/textos_loja.dart';
 import '../services/colecao.dart';
@@ -9,10 +13,10 @@ import '../shop/carteira.dart';
 import '../shop/dinheiro.dart';
 import '../shop/loja_service.dart';
 import '../shop/produtos.dart';
+import '../ui/kit.dart';
 import '../ui/palette.dart';
+import '../ui/tela_capi.dart';
 import 'rotas.dart';
-
-const _corBotao = Color(0xFF3A2200);
 
 /// Compra na loja e avisa o jogador do resultado.
 Future<void> comprarComAviso(
@@ -40,66 +44,30 @@ Future<void> comprarComAviso(
   }
 }
 
-/// Título da tela com o botão de voltar.
-class BarraTopo extends StatelessWidget {
-  const BarraTopo({super.key, required this.titulo, this.direita});
-  final String titulo;
-  final Widget? direita;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 8, 16, 4),
-    child: Row(
-      children: [
-        Semantics(
-          button: true,
-          label: tr('Voltar'),
-          excludeSemantics: true,
-          child: IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(
-              Icons.arrow_back_rounded,
-              color: Cores.texto,
-              size: 28,
-            ),
-          ),
-        ),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            titulo,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _titulo(30),
-          ),
-        ),
-        ?direita,
-      ],
-    ),
-  );
-}
-
-TextStyle _titulo(double tam, [Color cor = Cores.texto]) => titulo(tam, cor);
-
-/// O saldo de estrelas.
+/// O saldo de estrelas, numa ficha.
 class SaldoEstrelas extends StatelessWidget {
   const SaldoEstrelas({super.key, required this.saldo});
   final int saldo;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: trLoja('Você tem {n} estrelas', {'n': milhar(saldo)}),
-    excludeSemantics: true,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.star_rounded, color: Cores.ouro, size: 22),
-        const SizedBox(width: 3),
-        Text(milhar(saldo), style: titulo(20, Cores.ouro)),
-      ],
-    ),
+  Widget build(BuildContext context) => FichaSaldo(
+    icone: const EstrelaCapi(tamanho: 24),
+    valor: milhar(saldo),
+    rotulo: trLoja('Você tem {n} estrelas', {'n': milhar(saldo)}),
   );
 }
+
+/// A imagem de uma ferramenta da loja (a mesma do jogo).
+String imagemFerramentaLoja(FerramentaLoja f) =>
+    imagemFerramenta(Ferramenta.values[f.index]);
+
+String nomeFerramentaLoja(FerramentaLoja f) => switch (f) {
+  FerramentaLoja.martelo => trLoja('Um martelo'),
+  FerramentaLoja.pa => trLoja('Uma pá'),
+  FerramentaLoja.redemoinho => trLoja('Um redemoinho'),
+};
+
+Chapeu _chapeu(String id) => Colecao.chapeus.firstWhere((c) => c.id == id);
 
 /// A loja: tudo tem preço fixo e nada é sorteado.
 class LojaScreen extends StatefulWidget {
@@ -145,35 +113,53 @@ class _LojaScreenState extends State<LojaScreen> {
   Future<void> _gastar(
     String item,
     int preco,
-    Future<bool> Function() compra,
-  ) async {
-    final sim = await showDialog<bool>(
-      context: context,
-      builder: (d) => AlertDialog(
-        backgroundColor: Cores.painel2,
-        title: Text(item, style: titulo(22)),
-        content: Text(
-          trLoja('Gastar {n} estrelas?', {'n': preco}),
-          style: corpo(17),
-        ),
-        actions: [
-          Semantics(
-            button: true,
-            label: trLoja('Agora não'),
-            excludeSemantics: true,
-            child: TextButton(
-              onPressed: () => Navigator.of(d).pop(false),
-              child: Text(trLoja('Agora não'), style: corpo(16, Cores.suave)),
-            ),
+    Future<bool> Function() compra, {
+    required Widget imagem,
+  }) async {
+    final sim = await mostraCartao<bool>(
+      context,
+      construtor: (d) => CartaoCapi(
+        titulo: item,
+        estiloTitulo: EstiloBotao.ouro,
+        filhos: [
+          Flutuar(amplitude: 4, child: imagem),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const EstrelaCapi(tamanho: 26),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  trLoja('Gastar {n} estrelas?', {'n': preco}),
+                  textAlign: TextAlign.center,
+                  style: titulo(20),
+                ),
+              ),
+            ],
           ),
-          Semantics(
-            button: true,
-            label: trLoja('Comprar'),
-            excludeSemantics: true,
-            child: TextButton(
-              onPressed: () => Navigator.of(d).pop(true),
-              child: Text(trLoja('Comprar'), style: corpo(16, Cores.ouro)),
-            ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: BotaoCapi(
+                  texto: trLoja('Agora não'),
+                  estilo: EstiloBotao.azul,
+                  altura: 48,
+                  tamanhoTexto: 18,
+                  aoTocar: () => Navigator.of(d).pop(false),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: BotaoCapi(
+                  texto: trLoja('Comprar'),
+                  altura: 48,
+                  tamanhoTexto: 18,
+                  aoTocar: () => Navigator.of(d).pop(true),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -190,88 +176,147 @@ class _LojaScreenState extends State<LojaScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Container(
-      decoration: fundoJogo,
-      child: SafeArea(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([_loja, _c]),
-          builder: (context, _) => Column(
-            children: [
-              BarraTopo(
-                titulo: trLoja('Loja do Capi'),
-                direita: SaldoEstrelas(saldo: _c.saldo),
-              ),
-              Expanded(child: _lista()),
-            ],
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_loja, _c]),
+    builder: (context, _) => TelaCapi(
+      titulo: trLoja('Loja do Capi'),
+      escurecer: 0.32,
+      direita: SaldoEstrelas(saldo: _c.saldo),
+      corpo: _lista(),
     ),
   );
 
   Widget _lista() {
     final agora = _agora;
+    var i = 0;
+    Widget entra(Widget w) => Entrada(
+      atraso: Duration(milliseconds: 45 * min(i++, 8)),
+      child: w,
+    );
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
-        if (Entrega.mostraPacoteInicial(_c, agora)) ...[
-          _item(
-            Produto.pacoteInicial,
-            icone: Icons.card_giftcard_rounded,
-            etiqueta: _restante(agora),
-            destaque: true,
+        entra(_saldos()),
+        const SizedBox(height: 6),
+        if (Entrega.mostraPacoteInicial(_c, agora))
+          entra(
+            _item(
+              Produto.pacoteInicial,
+              medalhao: Medalhao(
+                cor: Cores.ouroEscuro,
+                tamanho: 64,
+                imagem: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Image.asset(
+                    _chapeu('fundador').asset,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+              ),
+              etiqueta: _restante(agora),
+              destaque: true,
+            ),
           ),
-        ],
         if (_c.semAnuncios)
-          _Linha(
-            icone: Icons.check_circle_rounded,
-            titulo: trLoja('Sem anúncios entre fases'),
-            texto: trLoja('Obrigado por apoiar o CapiMatch!'),
+          entra(
+            FichaOpcao(
+              icone: Icons.check_circle_rounded,
+              cor: Cores.verde,
+              titulo: trLoja('Sem anúncios entre fases'),
+              detalhe: trLoja('Obrigado por apoiar o CapiMatch!'),
+              botao: false,
+            ),
           )
         else
-          _item(Produto.removerAnuncios, icone: Icons.block_rounded),
-        _linhaPasse(agora),
-        _secao(trLoja('Para levar à partida')),
-        _item(
-          Produto.continuacoes5,
-          icone: Icons.more_time_rounded,
-          etiqueta: trLoja('Você tem {n} usos guardados', {
-            'n': _c.continuacoes,
-          }),
+          entra(
+            _item(
+              Produto.removerAnuncios,
+              medalhao: const Medalhao(
+                icone: Icons.block_rounded,
+                cor: Cores.vermelho,
+                tamanho: 56,
+              ),
+            ),
+          ),
+        entra(_linhaPasse(agora)),
+        entra(TituloSecao(trLoja('Para levar à partida'))),
+        entra(
+          _item(
+            Produto.continuacoes5,
+            medalhao: const Medalhao(
+              icone: Icons.more_time_rounded,
+              cor: Cores.azulBotao,
+              tamanho: 56,
+            ),
+            etiqueta: trLoja('Você tem {n} usos guardados', {
+              'n': _c.continuacoes,
+            }),
+          ),
         ),
-        _item(Produto.kitFerramentas, icone: Icons.handyman_rounded),
-        _secao(trLoja('Gaste suas estrelas')),
-        for (final f in FerramentaLoja.values) _ferramenta(f),
+        entra(
+          _item(
+            Produto.kitFerramentas,
+            medalhao: Medalhao(
+              cor: const Color(0xFF8E5BD8),
+              tamanho: 56,
+              imagem: _trioFerramentas(),
+            ),
+          ),
+        ),
+        entra(TituloSecao(trLoja('Gaste suas estrelas'))),
+        for (final f in FerramentaLoja.values) entra(_ferramenta(f)),
         for (final c in Colecao.chapeus)
           if (Economia.precoChapeu.containsKey(c.id) &&
               !widget.dados.colecao.liberado(c))
-            _chapeu(c),
+            entra(_chapeuAVenda(c)),
         if (Entrega.mostraPacotesDeEstrelas(_c, agora)) ...[
-          _secao(trLoja('Estrelas')),
-          for (final p in [
-            Produto.estrelas150,
-            Produto.estrelas400,
-            Produto.estrelas1000,
+          entra(TituloSecao(trLoja('Estrelas'))),
+          for (final (k, p) in [
+            (0, Produto.estrelas150),
+            (1, Produto.estrelas400),
+            (2, Produto.estrelas1000),
           ])
-            _item(p, icone: Icons.star_rounded),
+            entra(
+              _item(
+                p,
+                medalhao: Medalhao(
+                  cor: Cores.ouroEscuro,
+                  tamanho: 56,
+                  imagem: _pilhaEstrelas(k + 1),
+                ),
+              ),
+            ),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         if (!_loja.disponivel)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 10),
             child: Text(
               trLoja('A loja não está disponível agora. Tente mais tarde.'),
               textAlign: TextAlign.center,
               style: corpo(14, Cores.suave),
             ),
           ),
-        _botaoTexto(tr('Restaurar compras'), _restaurar),
-        if (_d.anuncios.pedeOpcoesDePrivacidade)
-          _botaoTexto(
-            trLoja('Opções de privacidade dos anúncios'),
-            _d.anuncios.mostraOpcoesDePrivacidade,
+        BotaoCapi(
+          texto: tr('Restaurar compras'),
+          icone: Icons.restore_rounded,
+          estilo: EstiloBotao.azul,
+          altura: 46,
+          tamanhoTexto: 18,
+          aoTocar: _restaurar,
+        ),
+        if (_d.anuncios.pedeOpcoesDePrivacidade) ...[
+          const SizedBox(height: 10),
+          BotaoCapi(
+            texto: trLoja('Opções de privacidade dos anúncios'),
+            icone: Icons.privacy_tip_rounded,
+            estilo: EstiloBotao.neutro,
+            altura: 46,
+            tamanhoTexto: 17,
+            aoTocar: _d.anuncios.mostraOpcoesDePrivacidade,
           ),
+        ],
+        const SizedBox(height: 14),
         Text(
           defaultTargetPlatform == TargetPlatform.iOS
               ? trLoja(
@@ -287,6 +332,73 @@ class _LojaScreenState extends State<LojaScreen> {
     );
   }
 
+  /// Ferramentas e usos de +5 jogadas guardados, numa faixa só.
+  Widget _saldos() {
+    Widget ficha(Widget icone, int n, String rotulo) => Semantics(
+      container: true,
+      label: rotulo,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(width: 28, height: 28, child: icone),
+          const SizedBox(width: 3),
+          TextoContorno('$n', tamanho: 18, maxLinhas: 1),
+        ],
+      ),
+    );
+    return PainelCapi(
+      raio: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: Wrap(
+        alignment: WrapAlignment.spaceEvenly,
+        spacing: 14,
+        runSpacing: 6,
+        children: [
+          for (final f in FerramentaLoja.values)
+            ficha(
+              Image.asset(imagemFerramentaLoja(f), excludeFromSemantics: true),
+              _c.ferramenta(f),
+              '${nomeFerramentaLoja(f)}. '
+              '${trLoja('Você tem {n}', {'n': _c.ferramenta(f)})}',
+            ),
+          ficha(
+            const Icon(Icons.more_time_rounded, color: Cores.borda, size: 26),
+            _c.continuacoes,
+            trLoja('Você tem {n} usos guardados', {'n': _c.continuacoes}),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _trioFerramentas() => Stack(
+    alignment: Alignment.center,
+    children: [
+      for (final (k, f) in FerramentaLoja.values.indexed)
+        Transform.translate(
+          offset: Offset((k - 1) * 9.0, (k == 1 ? -4 : 3).toDouble()),
+          child: Image.asset(
+            imagemFerramentaLoja(f),
+            width: 28,
+            height: 28,
+            excludeFromSemantics: true,
+          ),
+        ),
+    ],
+  );
+
+  Widget _pilhaEstrelas(int n) => Stack(
+    alignment: Alignment.center,
+    children: [
+      for (var k = 0; k < n; k++)
+        Transform.translate(
+          offset: Offset((k - (n - 1) / 2) * 9, k.isEven ? 2 : -4),
+          child: EstrelaCapi(tamanho: 26 + 2.0 * n),
+        ),
+    ],
+  );
+
   String _restante(DateTime agora) {
     final inicio = _c.primeiraAbertura ?? agora;
     final horas = inicio.add(ofertaPacoteInicial).difference(agora).inHours;
@@ -299,21 +411,16 @@ class _LojaScreenState extends State<LojaScreen> {
           });
   }
 
-  Widget _secao(String texto) => Padding(
-    padding: const EdgeInsets.only(top: 14, bottom: 8),
-    child: Text(texto, style: titulo(22, Cores.ouro)),
-  );
-
   Widget _item(
     Produto p, {
-    required IconData icone,
+    required Widget medalhao,
     String? etiqueta,
     bool destaque = false,
   }) {
     final preco = _loja.preco(p);
     final comprando = _comprando == p;
-    return _Cartao(
-      icone: icone,
+    return _CartaoProduto(
+      medalhao: medalhao,
       nome: p.nome,
       descricao: p.descricao,
       etiqueta: etiqueta,
@@ -329,214 +436,238 @@ class _LojaScreenState extends State<LojaScreen> {
 
   Widget _ferramenta(FerramentaLoja f) {
     final preco = Economia.precoFerramenta[f]!;
-    final nome = switch (f) {
-      FerramentaLoja.martelo => trLoja('Um martelo'),
-      FerramentaLoja.pa => trLoja('Uma pá'),
-      FerramentaLoja.redemoinho => trLoja('Um redemoinho'),
-    };
-    return _Cartao(
-      icone: Icons.construction_rounded,
+    final nome = nomeFerramentaLoja(f);
+    Widget img(double t) => Image.asset(
+      imagemFerramentaLoja(f),
+      width: t,
+      height: t,
+      excludeFromSemantics: true,
+    );
+    return _CartaoProduto(
+      medalhao: Medalhao(
+        cor: Cores.painel2,
+        tamanho: 56,
+        imagem: Padding(padding: const EdgeInsets.all(6), child: img(44)),
+      ),
       nome: nome,
       descricao: trLoja('Você tem {n}', {'n': _c.ferramenta(f)}),
-      preco: _precoEstrelas(preco),
+      preco: '$preco',
+      estrelas: true,
       rotulo: trLoja('Comprar {item} por {n} estrelas', {
         'item': nome,
         'n': preco,
       }),
-      aoTocar: () =>
-          _gastar(nome, preco, () => Economia.compraFerramenta(_c, f)),
+      aoTocar: () => _gastar(
+        nome,
+        preco,
+        () => Economia.compraFerramenta(_c, f),
+        imagem: img(72),
+      ),
     );
   }
 
-  Widget _chapeu(Chapeu c) {
+  Widget _chapeuAVenda(Chapeu c) {
     final preco = Economia.precoChapeu[c.id]!;
-    return _Cartao(
-      imagem: c.asset,
+    Widget img(double t) => Image.asset(
+      c.asset,
+      width: t,
+      height: t,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+    );
+    return _CartaoProduto(
+      medalhao: Medalhao(
+        cor: const Color(0xFF2FA3A0),
+        tamanho: 56,
+        imagem: Padding(padding: const EdgeInsets.all(6), child: img(44)),
+      ),
       nome: c.nome,
       descricao: c.marco,
-      preco: _precoEstrelas(preco),
+      preco: '$preco',
+      estrelas: true,
       rotulo: trLoja('Comprar {item} por {n} estrelas', {
         'item': c.nome,
         'n': preco,
       }),
-      aoTocar: () =>
-          _gastar(c.nome, preco, () => Economia.compraChapeu(_c, c.id)),
+      aoTocar: () => _gastar(
+        c.nome,
+        preco,
+        () => Economia.compraChapeu(_c, c.id),
+        imagem: img(84),
+      ),
     );
   }
-
-  static String _precoEstrelas(int n) => '$n ★';
 
   Widget _linhaPasse(DateTime agora) {
     final premium = PasseDoCapi.premium(_c, agora);
     final prontas = PasseDoCapi.prontas(_c, agora);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Semantics(
-        button: true,
-        label: trLoja('Abrir o Passe do Capi'),
-        excludeSemantics: true,
-        child: Material(
-          color: Cores.painel,
-          borderRadius: BorderRadius.circular(14),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () =>
-                Rotas.abre(context, Rotas.passe, widget.dados).then((_) {
-                  if (mounted) setState(() {});
-                }),
-            child: _Linha(
-              icone: Icons.military_tech_rounded,
-              titulo: trLoja('Passe do Capi'),
-              texto: prontas > 0
-                  ? trLoja('{n} prêmios para pegar. Toque para ver.', {
-                      'n': prontas,
-                    })
-                  : premium
-                  ? trLoja('Premium liberado nesta temporada. Toque para ver.')
-                  : trLoja(
-                      'Trilha premium da temporada: {preco}. Toque para ver.',
-                      {'preco': _loja.preco(Produto.passeCapi)},
-                    ),
-            ),
-          ),
-        ),
-      ),
+    return FichaOpcao(
+      icone: Icons.military_tech_rounded,
+      cor: Cores.ouroEscuro,
+      titulo: trLoja('Passe do Capi'),
+      detalhe: prontas > 0
+          ? trLoja('{n} prêmios para pegar. Toque para ver.', {'n': prontas})
+          : premium
+          ? trLoja('Premium liberado nesta temporada. Toque para ver.')
+          : trLoja('Trilha premium da temporada: {preco}. Toque para ver.', {
+              'preco': _loja.preco(Produto.passeCapi),
+            }),
+      rotulo: trLoja('Abrir o Passe do Capi'),
+      brilho: prontas > 0,
+      direita: prontas > 0
+          ? _Selo(texto: '$prontas')
+          : const Icon(Icons.chevron_right_rounded, color: Cores.suave),
+      aoTocar: () => Rotas.abre(context, Rotas.passe, widget.dados).then((_) {
+        if (mounted) setState(() {});
+      }),
     );
   }
-
-  Widget _botaoTexto(String texto, VoidCallback aoTocar) => Semantics(
-    button: true,
-    label: texto,
-    excludeSemantics: true,
-    child: TextButton(
-      onPressed: aoTocar,
-      child: Text(
-        texto,
-        textAlign: TextAlign.center,
-        style: titulo(17, Cores.suave),
-      ),
-    ),
-  );
 }
 
-class _Linha extends StatelessWidget {
-  const _Linha({
-    required this.icone,
-    required this.titulo,
-    required this.texto,
-  });
-  final IconData icone;
-  final String titulo;
+/// Bolinha vermelha com um número (prêmios prontos).
+class _Selo extends StatelessWidget {
+  const _Selo({required this.texto});
   final String texto;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    margin: EdgeInsets.zero,
+    constraints: const BoxConstraints(minWidth: 30),
+    height: 30,
+    padding: const EdgeInsets.symmetric(horizontal: 7),
+    alignment: Alignment.center,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Cores.borda),
+      color: Cores.vermelho,
+      borderRadius: BorderRadius.circular(15),
+      border: Border.all(color: Colors.white, width: 2),
     ),
-    child: Row(
-      children: [
-        Icon(icone, color: Cores.ouro, size: 30),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(titulo, style: _titulo(18)),
-              Text(texto, style: corpo(14, Cores.suave)),
-            ],
-          ),
-        ),
-      ],
-    ),
+    child: TextoContorno(texto, tamanho: 16, maxLinhas: 1),
   );
 }
 
-/// Uma linha da loja, com a pílula de preço.
-class _Cartao extends StatelessWidget {
-  const _Cartao({
+/// Cartão de produto: medalhão grande, nome, o que vem e o preço no botão.
+/// O botão fica à direita em telas largas e embaixo nas estreitas.
+class _CartaoProduto extends StatelessWidget {
+  const _CartaoProduto({
+    required this.medalhao,
     required this.nome,
     required this.descricao,
     required this.preco,
     required this.rotulo,
     required this.aoTocar,
-    this.icone,
-    this.imagem,
     this.etiqueta,
     this.destaque = false,
+    this.estrelas = false,
   });
 
-  final IconData? icone;
-  final String? imagem;
+  final Widget medalhao;
   final String nome;
   final String descricao;
   final String? etiqueta;
   final String preco;
   final String rotulo;
   final bool destaque;
+
+  /// Preço em estrelas (botão dourado com a estrela) em vez de dinheiro.
+  final bool estrelas;
   final VoidCallback? aoTocar;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Semantics(
-      button: true,
-      enabled: aoTocar != null,
-      label: rotulo,
-      excludeSemantics: true,
-      child: Material(
-        color: destaque ? const Color(0xFF3B2A7A) : Cores.painel,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: destaque ? Cores.ouro : Cores.borda),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: aoTocar,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 42,
-                  height: 42,
-                  child: imagem != null
-                      ? Image.asset(imagem!, fit: BoxFit.contain)
-                      : Icon(icone, color: Cores.ouro, size: 32),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (etiqueta != null)
-                        Text(etiqueta!, style: corpo(13, Cores.ouro)),
-                      Text(nome, style: titulo(18)),
-                      if (descricao.isNotEmpty)
-                        Text(descricao, style: corpo(14, Cores.suave)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
+  Widget build(BuildContext context) {
+    final corDetalhe = destaque ? Cores.marrom : Cores.suave;
+    // Nó próprio: sem o container, o rótulo do botão se juntaria aos textos
+    // do cartão.
+    final botao = Semantics(
+      container: true,
+      child: BotaoCapi(
+        texto: preco,
+        rotulo: rotulo,
+        estilo: estrelas ? EstiloBotao.ouro : EstiloBotao.verde,
+        prefixo: estrelas ? const EstrelaCapi(tamanho: 22) : null,
+        altura: 46,
+        tamanhoTexto: 19,
+        pulsar: destaque,
+        aoTocar: aoTocar,
+      ),
+    );
+    final info = Row(
+      children: [
+        medalhao,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (etiqueta != null)
                 Container(
+                  margin: const EdgeInsets.only(bottom: 4),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
+                    horizontal: 8,
+                    vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Cores.ouro,
-                    borderRadius: BorderRadius.circular(12),
+                    color: destaque ? Cores.vermelho : Cores.ouro,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(preco, style: titulo(15, _corBotao)),
+                  child: Text(
+                    etiqueta!,
+                    style: corpo(
+                      12.5,
+                      destaque ? Colors.white : Cores.marrom,
+                    ).copyWith(fontWeight: FontWeight.w700, shadows: []),
+                  ),
+                ),
+              TextoContorno(nome, tamanho: 20, maxLinhas: 2),
+              if (descricao.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  descricao,
+                  style: corpo(
+                    14,
+                    corDetalhe,
+                  ).copyWith(shadows: destaque ? [] : null),
                 ),
               ],
-            ),
+            ],
           ),
         ),
+      ],
+    );
+    final painel = PainelCapi(
+      claro: destaque,
+      raio: 20,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      child: LayoutBuilder(
+        builder: (_, c) => c.maxWidth >= 380
+            ? Row(
+                children: [
+                  Expanded(child: info),
+                  const SizedBox(width: 10),
+                  SizedBox(width: 122, child: botao),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [info, const SizedBox(height: 10), botao],
+              ),
       ),
-    ),
-  );
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: destaque
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Cores.ouro.withValues(alpha: 0.6),
+                    blurRadius: 18,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+              child: painel,
+            )
+          : painel,
+    );
+  }
 }
