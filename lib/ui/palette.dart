@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/idioma.dart';
+
 /// Paleta "lagoa tropical de dia": água turquesa, painéis azul-oceano,
 /// ouro para destaques e texto claro com contorno azul-escuro.
 abstract final class Cores {
@@ -65,10 +67,12 @@ TextStyle corpo(double tam, [Color cor = Cores.texto]) => TextStyle(
   shadows: _sombraSe(cor, 1, 2),
 );
 
+/// 12.400 em português e espanhol, 12,400 em inglês.
 String milhar(int v) {
+  final sep = idiomaAtual == 'en' ? ',' : '.';
   final s = v.toString(), out = StringBuffer();
   for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) out.write('.');
+    if (i > 0 && (s.length - i) % 3 == 0) out.write(sep);
     out.write(s[i]);
   }
   return out.toString();

@@ -3,7 +3,7 @@
  * de demonstração. Depois, `python tool/loja/montar.py` põe as legendas.
  *
  *   flutter build web --release --no-web-resources-cdn --dart-define=CAPI_DEMO=true
- *   node tool/loja/capturar.cjs <pasta do playwright-core> <saida> [pt-BR en-US es-ES]
+ *   [ALTURA=846] node tool/loja/capturar.cjs <pasta do playwright-core> <saida> [pt-BR en-US es-ES]
  */
 const http = require('http'), fs = require('fs'), path = require('path');
 const [pw, saida, ...ids] = process.argv.slice(2);
@@ -20,6 +20,8 @@ const servidor = http.createServer((q, r) => {
     r.end(b);
   });
 }).listen(0);
+// ALTURA=846 captura na proporção do iPhone 6,9" (App Store); 700 é a da Play.
+const ALTURA = Number(process.env.ALTURA || 700), APPLE = ALTURA > 800;
 const D = 2.4, espera = (ms) => new Promise((f) => setTimeout(f, ms));
 
 // Lê a fruta de cada casa pela cor (r acerola, o caju, g limão, p jabuticaba, w coco).
@@ -73,8 +75,8 @@ const CENAS = {
   vitoria: { rota: '/#/demo/vitoria' },
   colheita: { rota: '/#/demo/mapa', toque: [230, 88] },
   duelo: { rota: '/duelo?s=2026&p=12400' },
-  combo: { rota: '/#/demo/fase-5', grade: { x: 49, y: 215, p: 48.65 } },
-  desafios: { rota: '/#/demo/fase-160', grade: { x: 56, y: 232, p: 46.3 } },
+  combo: { rota: '/#/demo/fase-5', grade: APPLE ? { x: 44, y: 272, p: 50.4 } : { x: 49, y: 215, p: 48.65 } },
+  desafios: { rota: '/#/demo/fase-160', grade: APPLE ? { x: 44, y: 282, p: 50.4 } : { x: 56, y: 232, p: 46.3 } },
 };
 
 (async () => {
@@ -84,7 +86,7 @@ const CENAS = {
     const pasta = path.join(saida, id);
     fs.mkdirSync(pasta, { recursive: true });
     const roda = async ([nome, c]) => {
-      const ctx = await nav.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: D, locale: id });
+      const ctx = await nav.newContext({ viewport: { width: 390, height: ALTURA }, deviceScaleFactor: D, locale: id });
       const p = await ctx.newPage();
       p.on('pageerror', (e) => console.log(id, nome, 'ERRO', e.message.slice(0, 200)));
       await p.goto(base + c.rota);

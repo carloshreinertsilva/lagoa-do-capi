@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:capimatch/l10n/idioma.dart';
+import 'package:capimatch/ui/palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:capimatch/game/elogios.dart';
 import 'package:capimatch/l10n/textos.dart';
@@ -35,5 +37,15 @@ void main() {
           t,
     ];
     expect(faltam, isEmpty, reason: 'sem tradução:\n${faltam.join('\n')}');
+  });
+
+  test('milhar segue o idioma', () {
+    final antes = idiomaAtual;
+    addTearDown(() => idiomaAtual = antes);
+    idiomaAtual = 'pt';
+    expect(milhar(12400), '12.400');
+    idiomaAtual = 'en';
+    expect(milhar(1012400), '1,012,400');
+    expect(milhar(752), '752');
   });
 }
