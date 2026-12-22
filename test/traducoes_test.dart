@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:capimatch/game/elogios.dart';
 import 'package:capimatch/l10n/textos.dart';
 import 'package:capimatch/lembretes/lembrete.dart';
 import 'package:capimatch/promo/mais_jogos.dart';
@@ -24,6 +25,7 @@ void main() {
     // Lembretes e chamadas dos outros jogos, traduzidos com tr(variável).
     usados.addAll(Lembrete.mensagens);
     usados.addAll(jogosDoCapi.map((j) => j.frase));
+    usados.addAll(Elogios.palavras.values.expand((l) => l));
     expect(usados.length, greaterThan(25));
     // Lista tudo o que falta de uma vez.
     final faltam = [

@@ -16,6 +16,7 @@ import '../services/sons.dart';
 import '../ui/kit.dart';
 import '../ui/palette.dart';
 import 'efeitos.dart';
+import 'elogios.dart';
 import 'pintura_bloqueios.dart';
 import 'pintura_tabuleiro.dart';
 
@@ -155,7 +156,7 @@ class LagoaGame extends FlameGame {
   void Function(Ferramenta)? aoUsarFerramenta;
 
   /// Opcional: cada combo (nível ≥ 2), com o nível, no instante do elogio.
-  void Function(int nivel)? aoCombo;
+  void Function(int nivel, String elogio)? aoCombo;
 
   /// Opcional: algo saiu do tabuleiro e conta para uma meta (fruta coletada,
   /// filhote salvo, lodo limpo) ou rendeu pontos de uma jogada.
@@ -858,14 +859,16 @@ class _Cena extends PositionComponent
     );
   }
 
+  /// Vale para o app todo: trocar de fase não recomeça as palavras.
+  static final _elogios = Elogios();
+
   void _elogio(int nivel) {
     if (nivel < 2) return;
-    final (t, som) = switch (nivel) {
-      2 => (tr('Boa!'), 'praise2.wav'),
-      3 => (tr('Muito bem!'), 'praise3.wav'),
-      4 => (tr('Incrível!'), 'praise3.wav'),
-      5 => (tr('Espetacular!'), 'praise4.wav'),
-      _ => (tr('Capivástico!'), 'praise4.wav'),
+    final t = tr(_elogios.proxima(nivel));
+    final som = switch (nivel) {
+      2 => 'praise2.wav',
+      3 || 4 => 'praise3.wav',
+      _ => 'praise4.wav',
     };
     _mostraFaixa(
       t,
@@ -879,7 +882,7 @@ class _Cena extends PositionComponent
     }
     _som(som, 0.8);
     if (nivel >= 4) _impacto(0.5);
-    game.aoCombo?.call(nivel);
+    game.aoCombo?.call(nivel, t);
     game.aoComemorar?.call();
   }
 

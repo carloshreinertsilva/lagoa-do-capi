@@ -586,15 +586,10 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
   }
 
   /// Combo grande: o Capi pula e elogia, e a borda da tela pulsa.
-  void _combo(int nivel) {
+  /// [elogio] é a mesma palavra da faixa do tabuleiro.
+  void _combo(int nivel, String elogio) {
     _capiReage.combo(nivel);
     if (!mounted || nivel < 3 || _resultado != null) return;
-    final elogio = switch (nivel) {
-      3 => tr('Muito bem!'),
-      4 => tr('Incrível!'),
-      5 => tr('Espetacular!'),
-      _ => tr('Capivástico!'),
-    };
     setState(() {
       _corVinheta = min(nivel, 5) - 3;
       _mostraIncentivo(elogio, ms: 1400);
