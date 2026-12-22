@@ -37,6 +37,7 @@ flutter:
     - assets/audio/
     - assets/bichos/
     - assets/capi/
+    - assets/capi/gestos/
     - assets/capi/itens/
     - assets/frutas/
     - assets/fundos/

@@ -5,8 +5,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../game/capi_gestos_dados.dart';
 import '../../game/capi_reacoes.dart';
 import '../../ui/kit.dart';
+import 'folhas_gestos.dart';
 
 /// Para onde o Capi olha (de -1 a 1 em cada eixo) quando algo acontece em
 /// [ponto]. Ele mora no canto de baixo, então o ganho lateral é maior: a
@@ -40,13 +42,18 @@ class _CapiReativoState extends State<CapiReativo>
   /// Relógio do respiro, que não para nem quando a partida recomeça.
   double _respiro = 0;
   final _folhas = <String, _Folha>{};
+  final _gestos = FolhasGestos();
+  double _confere = 0;
+  ReacaoCapi? _ultima;
   final _carregou = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    widget.reacoes.addListener(_mudou);
+    widget.reacoes
+      ..gestoPronto = _gestos.pronta
+      ..addListener(_mudou);
   }
 
   @override
@@ -73,9 +80,12 @@ class _CapiReativoState extends State<CapiReativo>
   void didUpdateWidget(CapiReativo old) {
     super.didUpdateWidget(old);
     if (old.reacoes == widget.reacoes) return;
-    old.reacoes.removeListener(_mudou);
+    old.reacoes
+      ..gestoPronto = null
+      ..removeListener(_mudou);
     widget.reacoes
       ..animado = _anima
+      ..gestoPronto = _gestos.pronta
       ..addListener(_mudou);
     _mudou();
   }
@@ -107,6 +117,13 @@ class _CapiReativoState extends State<CapiReativo>
     _antes = agora;
     _respiro = (_respiro + dt / 2.4) % 1;
     widget.reacoes.avanca(dt);
+    // Abre com antecedência as folhas dos próximos gestos.
+    _confere -= dt;
+    final a = widget.reacoes.atual;
+    if (_confere > 0 && a == _ultima) return;
+    _confere = 0.1;
+    _ultima = a;
+    _gestos.prepara(widget.reacoes.provaveis);
   }
 
   /// Sem animação, um único timer devolve a imagem de sempre.
@@ -125,9 +142,12 @@ class _CapiReativoState extends State<CapiReativo>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    widget.reacoes.removeListener(_mudou);
+    widget.reacoes
+      ..gestoPronto = null
+      ..removeListener(_mudou);
     _volta?.cancel();
     _tique.dispose();
+    _gestos.dispose();
     for (final f in _folhas.values) {
       f.dispose();
     }
@@ -142,6 +162,7 @@ class _CapiReativoState extends State<CapiReativo>
       painter: _Pintor(
         widget.reacoes,
         _folhas,
+        _gestos,
         () => _anima ? _respiro : null,
         Listenable.merge([widget.reacoes, _carregou]),
       ),
@@ -213,30 +234,57 @@ const _olhos = {
 };
 
 class _Pintor extends CustomPainter {
-  _Pintor(this.reacoes, this.folhas, this.respiro, Listenable quando)
-    : super(repaint: quando);
+  _Pintor(
+    this.reacoes,
+    this.folhas,
+    this.gestos,
+    this.respiro,
+    Listenable quando,
+  ) : super(repaint: quando);
   final CapiReacoes reacoes;
   final Map<String, _Folha> folhas;
+  final FolhasGestos gestos;
 
   /// 0 a 1 no ciclo do respiro; nulo = parado.
   final double? Function() respiro;
 
   static final _tinta = Paint()..filterQuality = FilterQuality.medium;
+  // A folha do gesto já está perto do tamanho da tela.
+  static final _tintaGesto = Paint()..filterQuality = FilterQuality.low;
   static final _cilio = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round;
 
   @override
   void paint(Canvas c, Size s) {
+    if (s.isEmpty) return;
     final p = reacoes.pose;
-    final im = folhas[p.imagem.name]?.imagem;
-    if (im == null || s.isEmpty) return;
+    _capi(c, s, p, p);
+    // O desenho que sai some por cima, no mesmo lugar do que entrou.
+    if (reacoes.saindo case (final antes, final resta)) {
+      c.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, resta));
+      _capi(c, s, antes, p);
+      c.restore();
+    }
+  }
+
+  static const _pintura = Size(616, 720);
+
+  /// Desenha a imagem (ou o quadro do gesto) de [p] com o corpo em [corpo].
+  void _capi(Canvas c, Size s, PoseCapi p, PoseCapi corpo) {
+    final folhaGesto = p.gesto == null ? null : gestos[p.gesto!];
+    // A folha fechou? A pintura da reação segura o lugar.
+    final im = folhaGesto == null ? folhas[p.imagem.name]?.imagem : null;
+    if (im == null && folhaGesto == null) return;
+    final t = im == null
+        ? _pintura
+        : Size(im.width.toDouble(), im.height.toDouble());
     final h = s.height;
-    final k = min(s.width / im.width, h / im.height);
+    final k = min(s.width / t.width, h / t.height);
 
     // Boia e respira, como sempre fez.
     final r = respiro();
-    var dy = p.dy * h, sx = p.sx, sy = p.sy;
+    var dy = corpo.dy * h, sx = corpo.sx, sy = corpo.sy;
     if (r != null) {
       final a = r * 2 * pi;
       dy -= 4 * sin(a);
@@ -245,17 +293,27 @@ class _Pintor extends CustomPainter {
     }
     c
       ..save()
-      ..translate(s.width / 2 + p.dx * h, h + dy)
+      ..translate(s.width / 2 + corpo.dx * h, h + dy)
       // O corpo acompanha o olhar: inclina para o lado e estica para cima.
-      ..rotate(p.giro + 0.06 * p.olharX)
-      ..scale(k * sx, k * sy * (1 - 0.025 * p.olharY))
-      ..translate(-im.width / 2, -im.height.toDouble())
-      ..drawImage(im, Offset.zero, _tinta);
-    final o = _olhos[p.imagem];
-    final folha = o == null ? null : folhas[o.arquivo]?.imagem;
-    if (o != null && folha != null) {
-      for (var i = 0; i < o.origens.length; i++) {
-        _olho(c, o, folha, i, p);
+      ..rotate(corpo.giro + 0.06 * corpo.olharX)
+      ..scale(k * sx, k * sy * (1 - 0.025 * corpo.olharY))
+      ..translate(-t.width / 2, -t.height);
+    if (folhaGesto != null) {
+      final f = folhasDosGestos[p.gesto!]!;
+      c.drawImageRect(
+        folhaGesto,
+        f.fonte(p.quadro),
+        f.lugar(p.quadro),
+        _tintaGesto,
+      );
+    } else {
+      c.drawImage(im!, Offset.zero, _tinta);
+      final o = _olhos[p.imagem];
+      final folha = o == null ? null : folhas[o.arquivo]?.imagem;
+      if (o != null && folha != null) {
+        for (var i = 0; i < o.origens.length; i++) {
+          _olho(c, o, folha, i, p);
+        }
       }
     }
     c.restore();

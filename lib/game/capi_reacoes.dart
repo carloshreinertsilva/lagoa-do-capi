@@ -3,36 +3,66 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 
+import 'capi_gestos.dart';
+import 'capi_gestos_dados.dart';
+
 /// As pinturas do Capi que as reações usam (`assets/capi/<nome>.webp`).
 enum ImagemCapi { feliz, comemora, triste }
 
 /// Tudo o que o Capi faz no canto da tela. A de [prioridade] maior (ou
 /// igual) interrompe a outra; [segundos] zero = fica até recomeçar.
-/// [parada] é a imagem com as animações desligadas.
+/// [parada] é a imagem com as animações desligadas; [gesto] é a folha animada,
+/// usada quando já está carregada (senão vale [imagem] com o corpo mexendo).
 enum ReacaoCapi {
   bocejo(0, 1.3),
-  espreguica(0, 1.3, imagem: ImagemCapi.comemora),
-  torcendo(1, 1.3),
-  nervoso(1, 1.2),
+  espreguica(0, 1.3, imagem: ImagemCapi.comemora, gesto: GestoCapi.espreguica),
+  torcendo(1, 1.3, gesto: GestoCapi.torcendo),
+  nervoso(1, 1.2, gesto: GestoCapi.nervoso),
   sorriso(2, 0.7),
-  aceno(2, 0.9, imagem: ImagemCapi.comemora),
-  confuso(2, 0.9),
-  balanco(3, 1.0, parada: ImagemCapi.comemora),
-  espanto(4, 0.8, parada: ImagemCapi.comemora),
-  pulo(5, 0.9, imagem: ImagemCapi.comemora, parada: ImagemCapi.comemora),
-  festa(6, 1.3, imagem: ImagemCapi.comemora, parada: ImagemCapi.comemora),
-  vitoria(9, 0, imagem: ImagemCapi.comemora, parada: ImagemCapi.comemora),
-  derrota(9, 0, imagem: ImagemCapi.triste, parada: ImagemCapi.triste);
+  aceno(2, 0.9, imagem: ImagemCapi.comemora, gesto: GestoCapi.aceno),
+  confuso(2, 0.9, gesto: GestoCapi.confuso),
+  balanco(3, 1.0, parada: ImagemCapi.comemora, gesto: GestoCapi.aplaudir),
+  espanto(4, 0.8, parada: ImagemCapi.comemora, gesto: GestoCapi.espanto),
+  pulo(
+    5,
+    0.9,
+    imagem: ImagemCapi.comemora,
+    parada: ImagemCapi.comemora,
+    gesto: GestoCapi.pulo,
+  ),
+  festa(
+    6,
+    1.3,
+    imagem: ImagemCapi.comemora,
+    parada: ImagemCapi.comemora,
+    gesto: GestoCapi.festa,
+  ),
+  vitoria(
+    9,
+    0,
+    imagem: ImagemCapi.comemora,
+    parada: ImagemCapi.comemora,
+    gesto: GestoCapi.vitoria,
+  ),
+  derrota(
+    9,
+    0,
+    imagem: ImagemCapi.triste,
+    parada: ImagemCapi.triste,
+    gesto: GestoCapi.derrota,
+  );
 
   const ReacaoCapi(
     this.prioridade,
     this.segundos, {
     this.imagem = ImagemCapi.feliz,
     this.parada = ImagemCapi.feliz,
+    this.gesto,
   });
   final int prioridade;
   final double segundos;
   final ImagemCapi imagem, parada;
+  final GestoCapi? gesto;
 
   bool get fim => segundos == 0;
 }
@@ -56,6 +86,8 @@ class PoseCapi {
     this.iris = 1,
     this.olharX = 0,
     this.olharY = 0,
+    this.gesto,
+    this.quadro = 0,
   });
 
   final ImagemCapi imagem;
@@ -68,7 +100,11 @@ class PoseCapi {
   final double iris;
   final double olharX, olharY;
 
-  /// Daqui até [b]; a imagem já é a de [b].
+  /// Com um gesto, vale o quadro [quadro] da folha dele no lugar da [imagem].
+  final GestoCapi? gesto;
+  final int quadro;
+
+  /// Daqui até [b]; a imagem e o quadro já são os de [b].
   PoseCapi ate(PoseCapi b, double k) {
     double m(double x, double y) => lerpDouble(x, y, k)!;
     return PoseCapi(
@@ -83,6 +119,8 @@ class PoseCapi {
       iris: m(iris, b.iris),
       olharX: m(olharX, b.olharX),
       olharY: m(olharY, b.olharY),
+      gesto: b.gesto,
+      quadro: b.quadro,
     );
   }
 }
@@ -106,6 +144,9 @@ class CapiReacoes extends ChangeNotifier {
   /// Desligado, só a imagem muda (opção de reduzir animações).
   bool animado = true;
 
+  /// Diz se a folha de um gesto já pode ser desenhada. Nulo = nenhuma.
+  bool Function(GestoCapi)? gestoPronto;
+
   ReacaoCapi? get atual => _atual;
   HumorCapi get humor => _humor;
   bool get dedoNaTela => _dedo;
@@ -117,6 +158,14 @@ class CapiReacoes extends ChangeNotifier {
   int _variacao = 0, _semAvanco = 0;
   int? _faltava;
   double _t = 0, _tempo = 0;
+
+  /// A reação de agora usa a folha? Decidido quando ela começa, para não
+  /// trocar de desenho no meio.
+  bool _comGesto = false;
+
+  // Para adivinhar os próximos gestos.
+  int _ultimoCombo = 0, _restantes = 99;
+  double _comboAte = 0;
 
   // Olhar: para onde vai, onde está e até quando cada alvo vale.
   bool _dedo = false;
@@ -132,12 +181,17 @@ class CapiReacoes extends ChangeNotifier {
   bool _dicaDaVez = false;
 
   PoseCapi _de = const PoseCapi();
-  double _mistura = 1;
+  double _mistura = 1, _durMistura = _misturaCurta;
+  static const _misturaCurta = 0.12;
 
   double _sorte(double a, double b) => a + _rnd.nextDouble() * (b - a);
 
   void _zera() {
     _atual = null;
+    _comGesto = false;
+    _ultimoCombo = 0;
+    _restantes = 99;
+    _comboAte = 0;
     _humor = HumorCapi.calmo;
     _semAvanco = 0;
     _faltava = null;
@@ -212,6 +266,8 @@ class CapiReacoes extends ChangeNotifier {
 
   void combo(int nivel) {
     if (nivel < 2) return;
+    _ultimoCombo = nivel;
+    _comboAte = _tempo + 3;
     reage(switch (nivel) {
       2 => ReacaoCapi.balanco,
       3 => ReacaoCapi.pulo,
@@ -228,8 +284,10 @@ class CapiReacoes extends ChangeNotifier {
   /// Uma jogada terminou. [falta] é quanto falta para a meta (0 = cumprida);
   /// nulo quando a partida não tem meta.
   void fimDaJogada({required int restantes, required int? falta}) {
+    _restantes = restantes;
     if (falta == null || falta <= 0) {
       _semAvanco = 0;
+      _faltava = falta;
       _muda(HumorCapi.calmo);
       return;
     }
@@ -271,11 +329,59 @@ class CapiReacoes extends ChangeNotifier {
   }
 
   void _troca(ReacaoCapi? r) {
-    _de = pose;
-    _mistura = 0;
+    _parteDaqui(_misturaCurta);
     _atual = r;
+    _comGesto = _temFolha(r);
     _t = 0;
     notifyListeners();
+  }
+
+  bool _temFolha(ReacaoCapi? r) {
+    final g = r?.gesto;
+    return animado && g != null && (gestoPronto?.call(g) ?? false);
+  }
+
+  /// O que está na tela vira o ponto de partida da próxima pose.
+  void _parteDaqui(double segundos) {
+    _de = pose;
+    _mistura = 0;
+    _durMistura = segundos;
+  }
+
+  /// O desenho que está saindo e quanto dele ainda aparece (1 a 0). Só
+  /// quando há gesto num dos lados; entre pinturas a troca é seca.
+  (PoseCapi, double)? get saindo =>
+      !animado || _mistura >= 1 || (_de.gesto == null && !_comGesto)
+      ? null
+      : (_de, 1 - _mistura);
+
+  /// Os gestos que podem ser precisos logo, do mais ao menos urgente. Quem
+  /// desenha deixa abertas as folhas do começo da lista.
+  List<GestoCapi> get provaveis {
+    if (!animado) return const [];
+    final falta = _faltava;
+    return {
+      ?_atual?.gesto,
+      if (_mistura < 1) ?_de.gesto,
+      if (_atual?.fim != true) ...[
+        if (_tempo < _comboAte)
+          _ultimoCombo == 2 ? GestoCapi.pulo : GestoCapi.festa,
+        if (falta != null && falta <= 2) GestoCapi.vitoria,
+        if (_restantes <= 2)
+          falta != null && falta > 0 ? GestoCapi.derrota : GestoCapi.vitoria,
+        // Uma jogada antes de o nervosismo começar.
+        if (_restantes <= jogadasNervoso + 1 && falta != null && falta > 0)
+          GestoCapi.nervoso
+        else if (_semAvanco >= semAvancoParaTorcer - 2)
+          GestoCapi.torcendo,
+        GestoCapi.aplaudir,
+        GestoCapi.espanto,
+        if (_parado > 1.5) GestoCapi.espreguica,
+        GestoCapi.confuso,
+        GestoCapi.aceno,
+        GestoCapi.pulo,
+      ],
+    }.toList();
   }
 
   // -------------------------------------------------------------------------
@@ -286,9 +392,21 @@ class CapiReacoes extends ChangeNotifier {
     if (dt <= 0) return;
     _tempo += dt;
     _t += dt;
-    if (_mistura < 1) _mistura = min(1, _mistura + dt / 0.12);
+    if (_mistura < 1) _mistura = min(1, _mistura + dt / _durMistura);
     final a = _atual;
     if (a != null && !a.fim && _t >= a.segundos) _troca(null);
+    if (a == ReacaoCapi.derrota && _comGesto) {
+      // Os ombros caíram: a pintura triste, com as lágrimas, fica no lugar.
+      if (_t >= folhasDosGestos[GestoCapi.derrota]!.segundos) {
+        _parteDaqui(0.3);
+        _comGesto = false;
+      }
+    } else if (a == ReacaoCapi.vitoria && !_comGesto && _temFolha(a)) {
+      // A folha chegou depois: a dança começa agora.
+      _parteDaqui(_misturaCurta);
+      _comGesto = true;
+      _t = 0;
+    }
     if (animado) {
       _quieto(dt);
       _segueOlhar(dt);
@@ -389,7 +507,7 @@ class CapiReacoes extends ChangeNotifier {
     if (!animado) {
       return PoseCapi(imagem: a?.parada ?? ImagemCapi.feliz);
     }
-    var p = _gesto(a);
+    var p = _comGesto ? _comFolha(a!) : _gesto(a);
     if (_mistura < 1) p = _de.ate(p, _mistura);
     return PoseCapi(
       imagem: p.imagem,
@@ -403,7 +521,69 @@ class CapiReacoes extends ChangeNotifier {
       iris: p.iris,
       olharX: _olharX,
       olharY: _olharY,
+      gesto: p.gesto,
+      quadro: p.quadro,
     );
+  }
+
+  /// O corpo já se mexe na folha: aqui ficam só o salto, o esticar e amassar
+  /// e a tremidinha, que pedem mais que os 14 quadros por segundo dela.
+  PoseCapi _comFolha(ReacaoCapi a) {
+    final g = a.gesto!;
+    final f = folhasDosGestos[g]!;
+    final volta = _t / (a.fim ? f.segundos : a.segundos);
+    final p = volta.clamp(0.0, 1.0);
+    final q = a == ReacaoCapi.vitoria ? volta % 1 : p;
+    final quadro = min(f.quadros - 1, (q * f.quadros).floor());
+    PoseCapi corpo({
+      double dx = 0,
+      double dy = 0,
+      double sx = 1,
+      double sy = 1,
+    }) => PoseCapi(
+      imagem: a.imagem,
+      gesto: g,
+      quadro: quadro,
+      dx: dx,
+      dy: dy,
+      sx: sx,
+      sy: sy,
+    );
+    switch (a) {
+      case ReacaoCapi.pulo:
+        final (alto, amassa) = _salto(p, 0.2, 0.8);
+        return corpo(
+          dy: -0.2 * alto,
+          sx: 1 - 0.03 * alto + 0.06 * amassa,
+          sy: 1 + 0.03 * alto - 0.07 * amassa,
+        );
+      case ReacaoCapi.festa:
+        // Dança com os pés no chão e termina num salto.
+        final (alto, amassa) = _salto(p, 0.66, 0.9);
+        return corpo(
+          dy: -0.13 * alto,
+          sx: 1 + 0.05 * amassa,
+          sy: 1 - 0.06 * amassa,
+        );
+      case ReacaoCapi.vitoria:
+        // Dois saltinhos por volta, um para cada lado.
+        final alto = sin(volta * 2 * pi).abs();
+        return corpo(
+          dy: -0.07 * alto,
+          sx: 1 - 0.02 * alto,
+          sy: 1 + 0.02 * alto,
+        );
+      case ReacaoCapi.espanto:
+        final m = p < 0.2 ? p / 0.2 : exp(-5 * (p - 0.2)) * cos((p - 0.2) * 9);
+        return corpo(sx: 1 - 0.05 * m, sy: 1 + 0.07 * m);
+      case ReacaoCapi.nervoso:
+        return corpo(dx: 0.006 * sin(_t * 55) * _plato(p));
+      case ReacaoCapi.espreguica:
+        final s = _plato(p, 0.4, 0.35);
+        return corpo(sx: 1 - 0.02 * s, sy: 1 + 0.04 * s);
+      default:
+        return corpo();
+    }
   }
 
   /// Sobe em [entra], fica em 1 e desce em [sai] (frações da duração).
