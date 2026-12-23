@@ -146,7 +146,8 @@ void main() {
       );
       expect(await g.videoContinuar!(), isTrue);
       expect(falso.videos, 1);
-      expect(Ganchos.jogadasPorVideo, 5);
+      expect(Ganchos.jogadasPorVideo, 2);
+      expect(Ganchos.jogadasPorVideo, lessThan(Ganchos.jogadasPorPacote));
     });
 
     testWidgets('sem vídeo disponível, não há oferta', (t) async {

@@ -63,9 +63,35 @@ const textosVendas = <String, Map<String, String>>{
     'es': 'Tienes {n} guardadas',
   },
   'Assista a um vídeo': {'en': 'Watch a video', 'es': 'Mira un video'},
-  '+5 jogadas com vídeo': {
-    'en': '+5 moves with a video',
-    'es': '+5 jugadas con video',
+  '+2 jogadas': {'en': '+2 moves', 'es': '+2 jugadas'},
+  '+2 jogadas com vídeo': {
+    'en': '+2 moves with a video',
+    'es': '+2 jugadas con video',
+  },
+
+  // Ferramenta que acabou no meio da fase.
+  'Acabou: {f}': {'en': 'Out of: {f}', 'es': 'Se acabó: {f}'},
+  'Leve mais e continue a fase:': {
+    'en': 'Get more and keep playing:',
+    'es': 'Lleva más y sigue el nivel:',
+  },
+  '1 {f} com vídeo': {'en': '1 {f} with a video', 'es': '1 {f} con video'},
+  '3 de cada ferramenta': {
+    'en': '3 of each tool',
+    'es': '3 de cada herramienta',
+  },
+  '1 de cada ferramenta': {
+    'en': '1 of each tool',
+    'es': '1 de cada herramienta',
+  },
+  'Limpam linhas inteiras': {
+    'en': 'They clear whole rows',
+    'es': 'Limpian filas enteras',
+  },
+  'Conseguir mais: {f}': {'en': 'Get more: {f}', 'es': 'Conseguir más: {f}'},
+  'O vídeo não abriu agora. Tente de novo.': {
+    'en': 'The video did not open. Please try again.',
+    'es': 'El video no se abrió. Inténtalo de nuevo.',
   },
   'Não, obrigado': {'en': 'No, thanks', 'es': 'No, gracias'},
   'Pagamento pendente. As jogadas ficam guardadas assim que ele for aprovado.': {

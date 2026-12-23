@@ -1,4 +1,7 @@
+import 'package:flutter/widgets.dart' show BuildContext;
+
 import '../analise/analise.dart';
+import '../core/lagoa.dart' show Ferramenta;
 import '../ofertas/motor_ofertas.dart';
 import '../retencao/retencao.dart' show FimDePartida;
 
@@ -14,9 +17,11 @@ class Ganchos {
     this.desafiarAmigo,
     this.vendas,
     this.aoFimDaPartida,
+    this.reforco,
   });
 
-  static const jogadasPorVideo = 5, jogadasPorPacote = 5;
+  /// O vídeo dá menos que a compra, de propósito.
+  static const jogadasPorVideo = 2, jogadasPorPacote = 5;
 
   /// Mostra o vídeo; true se foi assistido até o fim. Dá [jogadasPorVideo]
   /// jogadas, uma vez por tentativa. Só vale sem [vendas].
@@ -38,6 +43,10 @@ class Ganchos {
   /// ofertas do [MotorOfertas] no lugar de [videoContinuar] e
   /// [comprarContinuar].
   final VendasDoJogo? vendas;
+
+  /// Abre a compra de uma ferramenta que acabou no meio da fase; true se o
+  /// saldo mudou. Null: só o aviso de como ganhar mais.
+  final Future<bool> Function(BuildContext context, Ferramenta f)? reforco;
 
   /// Fim de uma partida da campanha (vitória ou jogadas acabaram), com as
   /// frutas de cada cor que saíram desde o último fim desta tentativa. Conta
@@ -80,7 +89,8 @@ abstract class VendasDoJogo {
   void recusou(Oferta oferta, int fase);
 
   /// Executa a opção (compra, vídeo, uso guardado). O [Pagamento.ok] das
-  /// opções de jogadas já significa +5 jogadas para usar agora.
+  /// opções de jogadas já significa jogadas para usar agora: +5 na compra ou
+  /// no uso guardado, +2 no vídeo.
   Future<Pagamento> executa(Opcao opcao, int fase);
 
   /// Preço da opção, como a loja mostra ("R$ 1,90"); null se não é compra.
@@ -88,4 +98,7 @@ abstract class VendasDoJogo {
 
   /// Usos de +5 jogadas guardados.
   int get guardadas;
+
+  /// Há como repor uma ferramenta agora (loja ou vídeo).
+  bool get repoeFerramenta;
 }

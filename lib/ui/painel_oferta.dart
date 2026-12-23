@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../game/ganchos.dart' show Ganchos;
 import '../l10n/idioma.dart';
 import '../ofertas/motor_ofertas.dart';
 import 'kit.dart';
 import 'palette.dart';
 
-/// Medalha "+5" das jogadas extras.
+/// Medalha das jogadas extras: "+5" da compra ou "+2" do vídeo.
 class MedalhaJogadas extends StatelessWidget {
-  const MedalhaJogadas({super.key, this.tamanho = 48});
+  const MedalhaJogadas({super.key, this.tamanho = 48, this.jogadas = 5});
+  final int jogadas;
   final double tamanho;
 
   @override
@@ -28,7 +30,11 @@ class MedalhaJogadas extends StatelessWidget {
       fit: BoxFit.scaleDown,
       child: Padding(
         padding: EdgeInsets.all(tamanho * 0.12),
-        child: TextoContorno('+5', tamanho: tamanho * 0.42, maxLinhas: 1),
+        child: TextoContorno(
+          '+$jogadas',
+          tamanho: tamanho * 0.42,
+          maxLinhas: 1,
+        ),
       ),
     ),
   );
@@ -137,7 +143,7 @@ class PainelOferta extends StatelessWidget {
   String _texto(Opcao o) => switch (o) {
     Opcao.comprarJogadas => tr('+5 jogadas'),
     Opcao.usarGuardada => tr('Usar +5 jogadas'),
-    Opcao.videoJogadas => tr('+5 jogadas'),
+    Opcao.videoJogadas => tr('+2 jogadas'),
     Opcao.comprarMartelos => tr('3 martelos'),
     Opcao.videoMartelo => tr('1 martelo'),
   };
@@ -153,7 +159,7 @@ class PainelOferta extends StatelessWidget {
   String _textoSecundario(Opcao o) {
     final p = preco(o);
     return switch (o) {
-      Opcao.videoJogadas => tr('+5 jogadas com vídeo'),
+      Opcao.videoJogadas => tr('+2 jogadas com vídeo'),
       Opcao.videoMartelo => tr('1 martelo com vídeo'),
       _ => p == null ? _texto(o) : '${_texto(o)} · $p',
     };
@@ -161,6 +167,10 @@ class PainelOferta extends StatelessWidget {
 
   Widget _icone(Opcao o, double t) => switch (o) {
     Opcao.comprarMartelos || Opcao.videoMartelo => medalhaMartelo(t),
+    Opcao.videoJogadas => MedalhaJogadas(
+      tamanho: t,
+      jogadas: Ganchos.jogadasPorVideo,
+    ),
     _ => MedalhaJogadas(tamanho: t),
   };
 

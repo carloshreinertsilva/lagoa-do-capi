@@ -174,20 +174,30 @@ class PainelSequencia extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          venceu
-              ? tr('Prêmio de hoje garantido! Volte amanhã para o próximo.')
-              : tr('Vença uma fase hoje para ganhar'),
+          switch ((premioHoje.vazio, venceu)) {
+            (true, true) => tr(
+              'Sequência garantida! Volte amanhã para o prêmio.',
+            ),
+            (true, false) => tr('Vença uma fase hoje para manter a sequência'),
+            (false, true) => tr(
+              'Prêmio de hoje garantido! Volte amanhã para o próximo.',
+            ),
+            (false, false) => tr('Vença uma fase hoje para ganhar'),
+          },
           style: corpo(16).copyWith(fontWeight: FontWeight.w600),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
-        if (premioHoje.vazio)
+        // Um dia sem prêmio é sempre seguido de um com prêmio.
+        if (premioHoje.vazio) ...[
           Text(
-            tr('Hoje o prêmio é abrir a sequência. Amanhã tem pá!'),
+            tr('Prêmio de amanhã:'),
             style: corpo(14, Cores.suave),
             textAlign: TextAlign.center,
-          )
-        else
+          ),
+          const SizedBox(height: 4),
+          LinhaPremio(Sequencia.premio(hoje + 1), tamanho: 36),
+        ] else
           LinhaPremio(premioHoje, tamanho: 44),
         const SizedBox(height: 6),
         Text(
@@ -294,7 +304,7 @@ Future<void> mostraDiaFechado(BuildContext context, DiaFechado d) =>
           const SizedBox(height: 8),
           if (d.premio.vazio)
             Text(
-              tr('Sequência começada. Volte amanhã!'),
+              tr('Volte amanhã: tem prêmio!'),
               style: corpo(16),
               textAlign: TextAlign.center,
             )

@@ -19,6 +19,10 @@ class PerfilJogador {
 
   int videosVistos = 0;
   int videosIncompletos = 0;
+
+  /// Vídeos vistos até o fim no dia [_diaVideos] (AAAAMMDD), por tipo.
+  int _diaVideos = 0, _jogadasNoDia = 0, _ferramentasNoDia = 0;
+
   int compras = 0;
   int centavosGastos = 0;
 
@@ -80,6 +84,24 @@ class PerfilJogador {
 
   void video({required bool completo}) {
     completo ? videosVistos++ : videosIncompletos++;
+    _mudou();
+  }
+
+  static int _dia(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
+
+  int videosDeJogadasHoje(DateTime agora) =>
+      _diaVideos == _dia(agora) ? _jogadasNoDia : 0;
+
+  int videosDeFerramentaHoje(DateTime agora) =>
+      _diaVideos == _dia(agora) ? _ferramentasNoDia : 0;
+
+  /// Conta um vídeo premiado no limite do dia.
+  void contaVideoPremiado(DateTime agora, {required bool ferramenta}) {
+    if (_diaVideos != _dia(agora)) {
+      _diaVideos = _dia(agora);
+      _jogadasNoDia = _ferramentasNoDia = 0;
+    }
+    ferramenta ? _ferramentasNoDia++ : _jogadasNoDia++;
     _mudou();
   }
 
@@ -148,6 +170,9 @@ class PerfilJogador {
     'tentativasNaFase': tentativasNaFase,
     'videosVistos': videosVistos,
     'videosIncompletos': videosIncompletos,
+    'diaVideos': _diaVideos,
+    'jogadasNoDia': _jogadasNoDia,
+    'ferramentasNoDia': _ferramentasNoDia,
     'compras': compras,
     'centavosGastos': centavosGastos,
     'ofertasExibidas': ofertasExibidas,
@@ -175,6 +200,9 @@ class PerfilJogador {
       ..tentativasNaFase = n('tentativasNaFase')
       ..videosVistos = n('videosVistos')
       ..videosIncompletos = n('videosIncompletos')
+      .._diaVideos = n('diaVideos')
+      .._jogadasNoDia = n('jogadasNoDia')
+      .._ferramentasNoDia = n('ferramentasNoDia')
       ..compras = n('compras')
       ..centavosGastos = n('centavosGastos')
       ..ofertasExibidas = n('ofertasExibidas')

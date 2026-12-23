@@ -31,6 +31,13 @@ enum Produto {
     'R\$ 4,90',
     centavos: 490,
   ),
+  miniKit(
+    'mini_kit',
+    'Mini kit',
+    '1 martelo, 1 pá e 1 redemoinho.',
+    'R\$ 4,90',
+    centavos: 490,
+  ),
   kitFerramentas(
     'kit_ferramentas',
     'Kit de ferramentas',
@@ -227,6 +234,10 @@ abstract final class Entrega {
             await c.somaFerramenta(FerramentaLoja.martelo, 3);
           case Produto.continuacoes5:
             await c.somaContinuacoes(5);
+          case Produto.miniKit:
+            for (final f in FerramentaLoja.values) {
+              await c.somaFerramenta(f, 1);
+            }
           case Produto.kitFerramentas:
             for (final f in FerramentaLoja.values) {
               await c.somaFerramenta(f, ferramentasDoKit);

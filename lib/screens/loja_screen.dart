@@ -301,6 +301,16 @@ class _LojaScreenState extends State<LojaScreen> {
         ),
         entra(
           _item(
+            Produto.miniKit,
+            medalhao: Medalhao(
+              cor: Cores.azulBotao,
+              tamanho: 56,
+              imagem: _trioFerramentas(),
+            ),
+          ),
+        ),
+        entra(
+          _item(
             Produto.kitFerramentas,
             medalhao: Medalhao(
               cor: const Color(0xFF8E5BD8),

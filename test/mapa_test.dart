@@ -124,6 +124,51 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('o balão "Jogar" não tapa o Capi nem as fases vizinhas', (
+      t,
+    ) async {
+      final capi = find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName == assetCapiFeliz,
+      );
+      final erros = <String>[];
+      for (final largura in [320.0, 375.0, 430.0]) {
+        _tamanho(t, largura, 800);
+        // O desenho do caminho se repete a cada 7 fases, com um leve desvio;
+        // 70 fases passam por todas as posições e plaquinhas.
+        for (var n = 1; n <= 70; n++) {
+          await t.pumpWidget(
+            MaterialApp(
+              home: MapaScreen(
+                key: UniqueKey(),
+                dados: _dados(liberada: n),
+              ),
+            ),
+          );
+          await t.pump();
+          await t.pump(const Duration(seconds: 2));
+          final balao = t.getRect(find.byKey(const ValueKey('balao-jogar')));
+          void confere(String nome, Finder f, double tolera) {
+            for (final e in f.evaluate()) {
+              final r = t.getRect(find.byWidget(e.widget)).deflate(tolera);
+              if (r.overlaps(balao)) erros.add('$largura fase $n: $nome');
+            }
+          }
+
+          confere('Capi', capi, 3);
+          confere('fase seguinte', _no(n + 1), 0);
+          confere('fase anterior', _no(n - 1), 0);
+          confere('plaquinha', find.byType(PlacaTrecho), 0);
+          if (balao.left < 0 || balao.right > largura) {
+            erros.add('$largura fase $n: fora da tela');
+          }
+        }
+      }
+      expect(erros, isEmpty);
+    });
+
     testWidgets('mostra a plaquinha do trecho', (t) async {
       _tamanho(t, 375, 760);
       await t.pumpWidget(

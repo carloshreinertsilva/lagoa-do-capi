@@ -390,6 +390,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       ..aoImpacto = _impacto
       ..aoUsarFerramenta = _p.usaFerramenta
       ..dicaImediata = _dicaDoTutorial
+      ..dicaParado = !_emModo && widget.numero <= Recursos.faseDica
       ..aoEstourar = _capiOlhaEstouro
       ..aoDica = _capiOlhaDica
       ..aoSurpreender = _capiReage.surpresa
@@ -873,7 +874,11 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     switch (r) {
       case Pagamento.ok:
         _oferta = null;
-        _continua(Ganchos.jogadasPorPacote);
+        _continua(
+          o == Opcao.videoJogadas
+              ? Ganchos.jogadasPorVideo
+              : Ganchos.jogadasPorPacote,
+        );
       case Pagamento.pendente:
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
@@ -927,6 +932,27 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     );
   });
 
+  /// A ferramenta zerada vira botão de compra (só na campanha).
+  bool get _vendeFerramenta =>
+      widget.ganchos.reforco != null && (_v?.repoeFerramenta ?? false);
+
+  /// Compra (ou vídeo) da ferramenta que acabou. Se deu certo, ela já fica
+  /// armada para usar.
+  Future<void> _repoe(Ferramenta f) async {
+    final abre = widget.ganchos.reforco;
+    if (abre == null || _aguardando) return;
+    _aguardando = true;
+    var mudou = false;
+    try {
+      mudou = await abre(context, f);
+    } catch (e) {
+      debugPrint('Reforço: $e');
+    }
+    if (!mounted) return;
+    setState(() => _aguardando = false);
+    if (mudou && _p.ferramenta(f) > 0) _alternaFerramenta(f);
+  }
+
   void _alternaFerramenta(Ferramenta f) {
     if (!_carregado || _jogo.ocupado || _resultado != null || _abertura) {
       return;
@@ -936,6 +962,10 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       return;
     }
     if (_p.ferramenta(f) <= 0) {
+      if (_vendeFerramenta) {
+        _repoe(f);
+        return;
+      }
       _mostraBanner(
         tr('Vença fases novas para ganhar mais ferramentas.'),
         icone: Image.asset(imagemFerramenta(f), width: 30, height: 30),
@@ -1097,6 +1127,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
                 armada: _carregado && _jogo.armada == f,
                 aoTocar: () => _alternaFerramenta(f),
                 tamanho: t,
+                vende: _vendeFerramenta,
               ),
           ],
         );

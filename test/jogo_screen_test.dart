@@ -110,7 +110,7 @@ void main() {
     testWidgets('derrota com ganchos oferece vídeo e pacote', (t) async {
       await t.pumpWidget(_cartao(video: () {}, pacote: () {}));
       await t.pumpAndSettle();
-      expect(_rotulo('Assistir vídeo: +5 jogadas'), findsOneWidget);
+      expect(_rotulo('Assistir vídeo: +2 jogadas'), findsOneWidget);
       expect(_rotulo('Usar pacote: +5 jogadas'), findsOneWidget);
     });
 
@@ -153,7 +153,7 @@ void main() {
         expect(find.text('Faltou só 1 filhote!'), findsOneWidget);
         expect(find.byType(BotaoCompra), findsOneWidget);
         expect(find.text(r'R$ 1,90'), findsOneWidget);
-        expect(find.text('+5 jogadas com vídeo'), findsOneWidget);
+        expect(find.text('+2 jogadas com vídeo'), findsOneWidget);
         // Enquanto a oferta está na tela, tentar de novo e sair esperam.
         expect(_rotulo('Tentar de novo'), findsNothing);
         final compra = t.getSize(find.byType(BotaoCompra));

@@ -371,6 +371,19 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
             ),
           ),
         ),
+        if (widget.dados.dinheiro != null) ...[
+          const SizedBox(width: 8),
+          BotaoRedondo(
+            icone: Icons.storefront_rounded,
+            rotulo: tr('Loja'),
+            estilo: EstiloBotao.verde,
+            tamanho: 50,
+            aoTocar: () =>
+                Rotas.abre(context, Rotas.loja, widget.dados).then((_) {
+                  if (mounted) setState(() {});
+                }),
+          ),
+        ],
         // As estrelas são só a nota de cada fase: não há saldo no topo.
         if (_p.liberada >= Recursos.faseDesafio) ...[
           const SizedBox(width: 8),
@@ -879,7 +892,7 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
     );
   }
 
-  /// Balão "Jogar" quicando acima do Capi; abre o cartão da fase atual.
+  /// Balão "Jogar" quicando ao lado do Capi; abre o cartão da fase atual.
   Widget _balao(double largura) {
     final quica = _quica;
     // Fica ao lado do Capi, do lado oposto ao próximo nó (acima dele o
@@ -888,26 +901,30 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
     final proximo = _noCapi < Fases.total
         ? xDoNo(_noCapi + 1, largura)
         : xNo + 1;
-    final aEsquerda = proximo >= xNo;
+    final ladoLivreAEsquerda = proximo >= xNo;
     const w = _BalaoJogar.largura, h = _BalaoJogar.altura;
-    const afasta = _capiAlt * 616 / 720 / 2 + w / 2 - 2;
-    final cx = (xNo + (aEsquerda ? -afasta : afasta)).clamp(
-      w / 2 + 2,
-      largura - w / 2 - 2,
-    );
+    const afastaDoCapi = _capiAlt * 616 / 720 / 2 + w / 2 - 2;
+    final folga = ladoLivreAEsquerda ? xNo : largura - xNo;
+    // Com a fase na beirada, o balão não cabe ali sem tapar o Capi: passa
+    // para o outro lado, na altura do número (mais acima fica a próxima fase).
+    final cabe = folga >= afastaDoCapi + w / 2 + 2;
+    final aEsquerda = cabe == ladoLivreAEsquerda;
+    final raioNo = NoFase.tamanho(EstadoNo.atual) / 2;
+    final afasta = cabe ? afastaDoCapi : raioNo + w / 2 + 3;
+    final cx = xNo + (aEsquerda ? -afasta : afasta);
+    // Na altura da cabeça do Capi (à esquerda, um pouco abaixo, para não
+    // encostar na próxima fase) ou, sem espaço, ao lado do número e abaixo da
+    // plaquinha do trecho.
+    final dy = cabe
+        ? -raioNo - _capiAlt + 18 + (aEsquerda ? 14 : 4)
+        : (_noCapi % 10 == 1 ? 30.0 : 6.0);
     return AnimatedBuilder(
       animation: Listenable.merge([_rolagem, _festa, _chega, ?quica]),
       builder: (_, filho) {
         if (_emFesta && _festa.value < 0.9) {
           return const Positioned(left: 0, top: 0, child: SizedBox.shrink());
         }
-        // Na altura da cabeça do Capi.
-        final y =
-            _yNaVista(_noCapi) -
-            NoFase.tamanho(EstadoNo.atual) / 2 -
-            _capiAlt +
-            18 +
-            4;
+        final y = _yNaVista(_noCapi) + dy;
         final q = quica?.value ?? 0;
         final sobe = sin(((q + 0.3) % 1) * pi);
         final aparece = _emFesta
@@ -931,6 +948,7 @@ class _MapaScreenState extends State<MapaScreen> with TickerProviderStateMixin {
         );
       },
       child: _BalaoJogar(
+        key: const ValueKey('balao-jogar'),
         rabichoADireita: aEsquerda,
         rotulo: tr('Jogar a fase {n}', {'n': _atual}),
         aoTocar: () => _mostraPreFase(_atual),
@@ -1222,6 +1240,7 @@ class _AneisFesta extends CustomPainter {
 /// Plaquinha "Jogar" ao lado do Capi, com o rabicho apontando para ele.
 class _BalaoJogar extends StatelessWidget {
   const _BalaoJogar({
+    super.key,
     required this.rotulo,
     required this.aoTocar,
     required this.rabichoADireita,

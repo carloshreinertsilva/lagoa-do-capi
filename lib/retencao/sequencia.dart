@@ -57,11 +57,11 @@ class Sequencia {
   static const premios = [
     Premio.nada,
     Premio(pa: 1),
+    Premio.nada,
     Premio(martelo: 1),
+    Premio.nada,
     Premio(redemoinho: 1),
-    Premio(jogadas: 1),
-    Premio(martelo: 1, pa: 1),
-    Premio(martelo: 1, pa: 1, redemoinho: 1, jogadas: 1),
+    Premio(martelo: 1, jogadas: 1),
   ];
 
   Map<String, int> paraJson() => {'dias': dias, 'ultimo': ultimoDia};
