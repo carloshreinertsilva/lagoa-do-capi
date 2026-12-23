@@ -19,11 +19,11 @@ AZUL, BRANCO, OURO = (10, 38, 92), (255, 255, 255), (255, 214, 64)
 
 # nome: (quadro, ou um por idioma, {idioma: (linha branca, linha dourada)})
 PRINTS = {
-    '1-combo': ({'pt-BR': 'combo-1-02', 'en-US': 'combo-1-09', 'es-419': 'combo-1-06'}, {
+    '1-combo': ('combo-0-11', {
         'pt-BR': ('Junte frutas e faça', 'combos incríveis!'),
         'en-US': ('Match fruits and make', 'amazing combos!'),
         'es-419': ('¡Junta frutas y haz', 'combos increíbles!')}),
-    '2-especiais': ({'pt-BR': 'desafios-0-00', 'en-US': 'desafios-0-05', 'es-419': 'desafios-0-03'}, {
+    '2-especiais': ('desafios-0-06', {
         'pt-BR': ('Peças especiais que', 'varrem a lagoa!'),
         'en-US': ('Special pieces that', 'clear the lagoon!'),
         'es-419': ('¡Piezas especiales que', 'barren la laguna!')}),
