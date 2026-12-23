@@ -1,7 +1,7 @@
 name: capimatch
 description: "CapiMatch!: junte frutas e leve os filhotes até a superfície."
 publish_to: 'none'
-version: 1.4.2+7
+version: 1.4.2+8
 
 environment:
   sdk: ^3.13.5
