@@ -67,6 +67,10 @@ abstract class Analise {
         'currency': 'BRL',
       });
 
+  /// Uma compra que não deu certo; [motivo] é o código da loja.
+  void compraErro({required String produto, required String motivo}) =>
+      registra(Eventos.compraErro, {'produto': produto, 'motivo': motivo});
+
   void anuncio({required String tipo, required bool completo}) =>
       registra(Eventos.anuncio, {'tipo': tipo, 'completo': completo ? 1 : 0});
 
@@ -126,6 +130,7 @@ abstract final class Eventos {
   static const ofertaAceita = 'oferta_aceita';
   static const ofertaRecusada = 'oferta_recusada';
   static const compra = 'compra';
+  static const compraErro = 'compra_erro';
   static const anuncio = 'anuncio';
   static const notificacaoAberta = 'notificacao_aberta';
   static const promoClicada = 'promo_clicada';
@@ -148,6 +153,7 @@ abstract final class Eventos {
     ofertaAceita,
     ofertaRecusada,
     compra,
+    compraErro,
     anuncio,
     notificacaoAberta,
     promoClicada,
