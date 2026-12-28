@@ -76,7 +76,8 @@ Na Vercel, importe o repositório: `vercel.json` já aponta para
 
 ## Site (capimatch.vercel.app)
 
-Publicado à mão em 21/12/2026 (projeto Vercel `capimatch`). O site não sai
+Publicado à mão em 21/12/2026 (projeto Vercel `capimatch`); em 28/12/2026
+saiu de novo, igual (jogo 1.2.0), só com o `app-ads.txt` a mais. O site não sai
 sozinho com a `main`. Para publicar de novo:
 `flutter build web --release --wasm --no-web-resources-cdn`, copiar
 `build/web` para uma pasta fora do repositório, copiar `index.html` para
