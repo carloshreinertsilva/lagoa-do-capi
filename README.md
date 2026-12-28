@@ -35,20 +35,28 @@ Mudou as fases? Confira a curva:
 ```sh
 dart run tool/simulate.dart 1 100 40
 dart run tool/simulate.dart 101 300 40
+dart run tool/gente.dart 1 300 60
 ```
+
+O robô prevê as cascatas e as frutas que ainda vão entrar, e gente não. Por
+isso as metas de pontos e de coleta saem de `tool/gente.dart`, que joga vendo só
+o tabuleiro. Depois de `calibra`, rode sempre `dart run tool/gente.dart ajusta`
+(cerca de 3 minutos). Alvo do jogador "metade atento": 90% nas fases 1 a 6, 80%
+na 7 e na 8, 60% na 9 e na 10; depois, 45% nas normais, 30% nas difíceis e 70%
+nas de alívio. As metas de filhotes, lodo e bloqueios continuam medidas pelo robô.
 
 Referência atual do robô (40 partidas por fase):
 
 | Medida | Fases 1 a 100 | Fases 101 a 300 |
 |---|---|---|
-| Fases normais | 76% (de 55% a 100%) | 76% (de 53% a 100%) |
-| Fases difíceis | 51% (de 40% a 70%) | 51% (de 40% a 70%) |
-| Fases de alívio | 91% (de 80% a 100%) | 92% (de 78% a 100%) |
-| Banco de sementes, ajuda 1 (2 derrotas seguidas) | 81% | 82% |
-| Banco de sementes, ajuda 2 (4 derrotas seguidas) | 88% | 88% |
+| Fases normais | 84% (de 55% a 100%) | 81% (de 53% a 100%) |
+| Fases difíceis | 57% (de 40% a 98%) | 59% (de 40% a 100%) |
+| Fases de alívio | 94% (de 80% a 100%) | 94% (de 78% a 100%) |
+| Banco de sementes, ajuda 1 (2 derrotas seguidas) | 83% | 85% |
+| Banco de sementes, ajuda 2 (4 derrotas seguidas) | 89% | 89% |
 
-Estrelas nas vitórias: 16% com 1, 27% com 2 e 56% com 3 (1 a 100); 17%, 23%
-e 58% (101 a 300). Jogadas e sementes ficam em
+Estrelas nas vitórias: 8% com 1, 18% com 2 e 72% com 3 (1 a 100); 11%, 18%
+e 70% (101 a 300). Jogadas e sementes ficam em
 `lib/core/fases_calibradas.dart`, gerado por
 `dart run tool/simulate.dart calibra 120`. Para refazer só um trecho sem mexer
 no resto da tabela: `dart run tool/simulate.dart calibra 120 101 300`. O teste
