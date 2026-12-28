@@ -7,15 +7,15 @@
   "tipos": 4,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 4850,
+  "metaPontos": 2200,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    7936,
-   322123,
-   426852
+   112665,
+   217394
   ],
   "robo": [
    8566,
@@ -46,15 +46,15 @@
   "tipos": 4,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3850,
+  "metaPontos": 1950,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    15855,
-   330042,
-   539500
+   225313,
+   644229
   ],
   "robo": [
    10754,
@@ -79,7 +79,7 @@
  },
  {
   "n": 3,
-  "jogadas": 14,
+  "jogadas": 16,
   "dificuldade": "normal",
   "seed": 23774,
   "tipos": 4,
@@ -129,15 +129,15 @@
   "tipos": 4,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 7400,
+  "metaPontos": 3700,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    31693,
-   869525,
-   974254
+   136422,
+   450609
   ],
   "robo": [
    12517,
@@ -175,8 +175,7 @@
   "coletarQtd": 43,
   "sementes": [
    39612,
-   353799,
-   563257
+   5694978
   ],
   "robo": [
    14823,
@@ -207,15 +206,15 @@
   "tipos": 4,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 19800,
+  "metaPontos": 5700,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    47531,
-   152260,
-   885363
+   885363,
+   152260
   ],
   "robo": [
    13746,
@@ -240,7 +239,7 @@
  },
  {
   "n": 7,
-  "jogadas": 14,
+  "jogadas": 27,
   "dificuldade": "normal",
   "seed": 55450,
   "tipos": 4,
@@ -418,15 +417,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3300,
+  "metaPontos": 1900,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    79207,
-   393394,
-   602852
+   917039,
+   812310
   ],
   "robo": [
    1537,
@@ -1020,11 +1019,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 37,
+  "coletarQtd": 30,
   "sementes": [
    142559,
-   666204,
-   561475
+   561475,
+   666204
   ],
   "robo": [
    2690,
@@ -1107,15 +1106,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3150,
+  "metaPontos": 2050,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    158397,
-   263126,
-   682042
+   891500,
+   1310416
   ],
   "robo": [
    3157,
@@ -1150,10 +1149,10 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 46,
+  "coletarQtd": 30,
   "sementes": [
    705775,
-   166316
+   1019962
   ],
   "robo": [
    2540,
@@ -1292,11 +1291,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 53,
+  "coletarQtd": 32,
   "sementes": [
    182154,
-   1019986,
-   496341
+   1229444,
+   915257
   ],
   "robo": [
    3117,
@@ -1502,10 +1501,10 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 1,
-  "coletarQtd": 47,
+  "coletarQtd": 29,
   "sementes": [
    205911,
-   1148472,
+   624827,
    520098
   ],
   "robo": [
@@ -1661,15 +1660,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3450,
+  "metaPontos": 2000,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    221749,
-   850123,
-   745394
+   640665,
+   1269039
   ],
   "robo": [
    2415,
@@ -1997,11 +1996,11 @@
   "metaFilhotes": 2,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 32,
+  "coletarQtd": 18,
   "sementes": [
    245506,
-   350235,
-   978609
+   664422,
+   350235
   ],
   "robo": [
    1165,
@@ -2032,15 +2031,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 4100,
+  "metaPontos": 2300,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    253425,
-   1195986,
-   777070
+   358154,
+   1300715
   ],
   "robo": [
    7652,
@@ -2306,14 +2305,14 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2900,
+  "metaPontos": 1750,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    285101,
-   1227662,
+   599288,
    913475
   ],
   "robo": [
@@ -2400,10 +2399,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 49,
+  "coletarQtd": 30,
   "sementes": [
    300939,
-   1049856
+   1138771,
+   405668
   ],
   "robo": [
    5264,
@@ -2638,10 +2638,10 @@
   "metaFilhotes": 2,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 38,
+  "coletarQtd": 21,
   "sementes": [
    324696,
-   534154,
+   1162528,
    1057799
   ],
   "robo": [
@@ -2673,15 +2673,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3300,
+  "metaPontos": 2050,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    332615,
-   1275176,
-   437344
+   1379905,
+   1275176
   ],
   "robo": [
    3090,
@@ -2725,11 +2725,11 @@
   "metaFilhotes": 2,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 34,
+  "coletarQtd": 19,
   "sementes": [
    340534,
    759450,
-   654721
+   1597282
   ],
   "robo": [
    3819,
@@ -2764,10 +2764,10 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 51,
+  "coletarQtd": 34,
   "sementes": [
    348453,
-   872098,
+   662640,
    1081556
   ],
   "robo": [
@@ -2799,15 +2799,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3200,
+  "metaPontos": 2000,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    356372,
-   565830,
-   1298933
+   880017,
+   1089475
   ],
   "robo": [
    1045,
@@ -2838,7 +2838,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3350,
+  "metaPontos": 1850,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -2846,7 +2846,7 @@
   "sementes": [
    364291,
    992665,
-   887936
+   783207
   ],
   "robo": [
    3180,
@@ -2881,10 +2881,9 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 58,
+  "coletarQtd": 39,
   "sementes": [
    372210,
-   1210042,
    581668
   ],
   "robo": [
@@ -2932,7 +2931,7 @@
   "coletarQtd": 28,
   "sementes": [
    380129,
-   1008503
+   2684167
   ],
   "robo": [
    1165,
@@ -3100,11 +3099,10 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 52,
+  "coletarQtd": 34,
   "sementes": [
    395967,
-   1241706,
-   1346435
+   1966902
   ],
   "robo": [
    3147,
@@ -3135,14 +3133,14 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2700,
+  "metaPontos": 1700,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    403886,
-   718073,
+   1451176,
    508615
   ],
   "robo": [
@@ -3311,10 +3309,10 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 41,
+  "coletarQtd": 23,
   "sementes": [
    846547,
-   419724
+   1684379
   ],
   "robo": [
    2702,
@@ -3937,11 +3935,11 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 42,
+  "coletarQtd": 24,
   "sementes": [
    467238,
-   1200341,
-   571967
+   571967,
+   1619257
   ],
   "robo": [
    1915,
@@ -3976,10 +3974,10 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 44,
+  "coletarQtd": 30,
   "sementes": [
    700429,
-   475157
+   1957177
   ],
   "robo": [
    3707,
@@ -4014,7 +4012,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 54,
+  "coletarQtd": 32,
   "sementes": [
    483076,
    901992,
@@ -4489,11 +4487,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 55,
+  "coletarQtd": 39,
   "sementes": [
    530590,
-   740048,
-   1158964
+   1158964,
+   635319
   ],
   "robo": [
    2680,
@@ -4579,14 +4577,14 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2600,
+  "metaPontos": 1800,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    546428,
-   965344,
+   1384260,
    755886
   ],
   "robo": [
@@ -4635,10 +4633,10 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 39,
+  "coletarQtd": 22,
   "sementes": [
    554347,
-   1392179
+   7257003
   ],
   "robo": [
    1330,
@@ -4737,11 +4735,10 @@
   "metaFilhotes": 2,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 32,
+  "coletarQtd": 18,
   "sementes": [
    570185,
-   1198559,
-   1303288
+   1826933
   ],
   "robo": [
    1975,
@@ -5034,14 +5031,14 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2350,
+  "metaPontos": 1600,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    593942,
-   1222316,
+   1536503,
    1327045
   ],
   "robo": [
@@ -5090,10 +5087,10 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 40,
+  "coletarQtd": 22,
   "sementes": [
    706590,
-   1230235
+   811319
   ],
   "robo": [
    1230,
@@ -5301,10 +5298,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 1,
-  "coletarQtd": 48,
+  "coletarQtd": 29,
   "sementes": [
    1246073,
-   617699
+   1664989,
+   2188634
   ],
   "robo": [
    2210,
@@ -5335,15 +5333,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3350,
+  "metaPontos": 1500,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    625618,
-   1157170,
-   1471357
+   939805,
+   1149263
   ],
   "robo": [
    3092,
@@ -5635,11 +5633,11 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 41,
+  "coletarQtd": 23,
   "sementes": [
    649375,
-   1487207,
-   754104
+   754104,
+   1487207
   ],
   "robo": [
    1697,
@@ -5991,11 +5989,11 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 41,
+  "coletarQtd": 23,
   "sementes": [
    673132,
-   1196777,
-   777861
+   1092048,
+   987319
   ],
   "robo": [
    1685,
@@ -6026,15 +6024,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2200,
+  "metaPontos": 1400,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    681051,
-   890509,
-   1518883
+   1309425,
+   890509
   ],
   "robo": [
    1680,
@@ -6265,15 +6263,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3100,
+  "metaPontos": 1500,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    696889,
-   1220534,
-   801618
+   1848908,
+   906347
   ],
   "robo": [
    4980,
@@ -6364,10 +6362,10 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 50,
+  "coletarQtd": 33,
   "sementes": [
    712727,
-   1671102
+   5739719
   ],
   "robo": [
    5084,
@@ -6818,10 +6816,10 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 43,
+  "coletarQtd": 24,
   "sementes": [
    1372777,
-   760217
+   4828834
   ],
   "robo": [
    2362,
@@ -6911,11 +6909,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 51,
+  "coletarQtd": 33,
   "sementes": [
    760241,
-   1074428,
-   1702802
+   1912260,
+   1388615
   ],
   "robo": [
    2949,
@@ -6946,14 +6944,14 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2050,
+  "metaPontos": 1400,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    768160,
-   1082347,
+   977618,
    1291805
   ],
   "robo": [
@@ -7002,10 +7000,10 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 44,
+  "coletarQtd": 25,
   "sementes": [
    776079,
-   1509182,
+   1823369,
    1194995
   ],
   "robo": [
@@ -7210,14 +7208,14 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 3150,
+  "metaPontos": 1400,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    791917,
-   1106104,
+   1734478,
    1315562
   ],
   "robo": [

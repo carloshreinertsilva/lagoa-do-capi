@@ -96,8 +96,9 @@ enum _Tipo {
 
 /// Fases geradas a partir do número: a fase 17 é igual para todo mundo.
 /// Dente de serra: quatro fases de subida, uma difícil e uma de alívio. A
-/// estrutura sai de [base]; jogadas, metas de pontos e sementes vêm da tabela
-/// medida pelo robô em `fases_calibradas.dart`.
+/// estrutura sai de [base]; jogadas, metas de pontos e de coleta e sementes vêm
+/// da tabela em `fases_calibradas.dart`. As metas são medidas com um jogador que
+/// só vê o tabuleiro (`tool/gente.dart`): o robô prevê cascatas e gente não.
 abstract final class Fases {
   static const total = 300;
 
@@ -401,21 +402,16 @@ abstract final class Fases {
       config: b.variante(semente: t[2]).config,
       jogadas: t[0],
       dificuldade: b.dificuldade,
-      metaPontos: b.metaPontos == null ? null : _metaNovato(b.numero, t[1]),
+      metaPontos: b.metaPontos == null ? null : t[1],
       metaFilhotes: b.metaFilhotes,
       limparLodo: b.limparLodo,
       quebrarTroncos: b.quebrarTroncos,
       limparAguape: b.limparAguape,
       coletarTipo: b.coletarTipo,
-      coletarQtd: b.coletarQtd,
+      coletarQtd: b.coletarTipo != null && t[1] > 0 ? t[1] : b.coletarQtd,
       sementes: t.sublist(2),
     );
   }
-
-  /// O robô vence fácil as primeiras fases de pontos; quem está aprendendo não.
-  /// As quatro primeiras têm 60% da meta calibrada.
-  static int _metaNovato(int fase, int meta) =>
-      fase > 4 ? meta : (meta * 0.6 / 50).round() * 50;
 
   /// A fase antes da calibragem, com a semente de partida do calibrador.
   static Fase base(int n) {
