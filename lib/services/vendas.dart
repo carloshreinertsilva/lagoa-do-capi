@@ -26,6 +26,8 @@ class Vendas implements VendasDoJogo {
     this.relogio = DateTime.now,
   }) {
     dinheiro.loja.aoComprar = _comprou;
+    dinheiro.loja.aoFalhar = (p, motivo) =>
+        analise.compraErro(produto: p.id, motivo: motivo);
   }
 
   /// Carrega o perfil salvo e passa a salvá-lo.

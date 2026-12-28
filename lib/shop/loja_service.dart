@@ -17,6 +17,10 @@ abstract class LojaService extends ChangeNotifier {
   /// Pix aprovado depois, com o jogo fechado. Serve ao registro.
   void Function(Produto produto)? aoComprar;
 
+  /// Avisado quando uma compra falha, com o código do motivo. Cancelar não
+  /// conta. Serve ao registro.
+  void Function(Produto produto, String motivo)? aoFalhar;
+
   bool get disponivel;
 
   /// Começa a ouvir as compras, inclusive as que terminaram com o jogo

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -90,6 +92,13 @@ class _LojaScreenState extends State<LojaScreen> {
   Carteira get _c => _d.carteira;
   LojaService get _loja => _d.loja;
   DateTime get _agora => (widget.relogio ?? DateTime.now)();
+
+  @override
+  void initState() {
+    super.initState();
+    // Se a loja não respondeu na abertura do jogo, pergunta de novo.
+    unawaited(_loja.iniciar());
+  }
 
   bool get _mostraBoasVindas =>
       (widget.dados.vendas?.perfil.boasVindasOferecida ?? false) &&
