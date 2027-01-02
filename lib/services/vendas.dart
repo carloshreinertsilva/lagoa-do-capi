@@ -101,7 +101,7 @@ class Vendas implements VendasDoJogo {
     return visto;
   }
 
-  /// Uma ferramenta por um vídeo, no meio da fase.
+  /// Uma ferramenta por um vídeo, no meio da fase ou na loja.
   Future<bool> videoFerramenta(BuildContext context, FerramentaLoja f) async {
     if (!temVideoFerramenta) return false;
     if (!await _assiste(context, 'videoFerramenta', ferramenta: true)) {

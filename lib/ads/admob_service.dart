@@ -35,6 +35,14 @@ class AdMobService implements AdService {
   DateTime? _intersticialEm;
   bool _carregandoIntersticial = false;
 
+  /// Novas tentativas depois de uma falha: 15 s, 30 s, 1 min, 2 min e daí em
+  /// diante a cada 4 min.
+  int _falhasVideo = 0, _falhasIntersticial = 0;
+  Timer? _deNovoVideo, _deNovoIntersticial;
+
+  static Duration _espera(int falhas) =>
+      Duration(seconds: 15 * (1 << (falhas - 1).clamp(0, 4)));
+
   @override
   bool get temVideo => true;
 
@@ -103,6 +111,7 @@ class AdMobService implements AdService {
       request: _pedido,
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
+          _falhasVideo = 0;
           _video = ad;
           _videoEm = DateTime.now();
           _carregandoVideo = null;
@@ -111,6 +120,8 @@ class AdMobService implements AdService {
         onAdFailedToLoad: (_) {
           _carregandoVideo = null;
           carregando.complete();
+          _deNovoVideo?.cancel();
+          _deNovoVideo = Timer(_espera(++_falhasVideo), _carregaVideo);
         },
       ),
     );
@@ -129,11 +140,19 @@ class AdMobService implements AdService {
       request: _pedido,
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
+          _falhasIntersticial = 0;
           _intersticial = ad;
           _intersticialEm = DateTime.now();
           _carregandoIntersticial = false;
         },
-        onAdFailedToLoad: (_) => _carregandoIntersticial = false,
+        onAdFailedToLoad: (_) {
+          _carregandoIntersticial = false;
+          _deNovoIntersticial?.cancel();
+          _deNovoIntersticial = Timer(
+            _espera(++_falhasIntersticial),
+            _carregaIntersticial,
+          );
+        },
       ),
     );
   }

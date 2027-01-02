@@ -43,10 +43,10 @@ const textosJogo = <String, Map<String, String>>{
         'en': 'Tools unlocked! Tap one and then a fruit. Capi gave you one of each.',
         'es': '¡Herramientas desbloqueadas! Toca una y luego una fruta. Capi te dio una de cada.',
       },
-  'Vença fases seguidas para encher a barra: a próxima fase começa com Martelo, Pá e Redemoinho no tabuleiro. Perder zera a barra.':
+  'Vença fases seguidas para encher a barra: a próxima fase começa com Martelo, Pá e Redemoinho no tabuleiro. Depois de usar a barra cheia, ela recomeça. Perder zera a barra.':
       {
-        'en': 'Win levels in a row to fill the bar: the next level starts with a Hammer, Shovel and Whirlpool on the board. Losing resets the bar.',
-        'es': 'Gana niveles seguidos para llenar la barra: el siguiente nivel empieza con Martillo, Pala y Remolino en el tablero. Perder reinicia la barra.',
+        'en': 'Win levels in a row to fill the bar: the next level starts with a Hammer, Shovel and Whirlpool on the board. Once you use a full bar, it starts over. Losing resets the bar.',
+        'es': 'Gana niveles seguidos para llenar la barra: el siguiente nivel empieza con Martillo, Pala y Remolino en el tablero. Después de usar la barra llena, vuelve a empezar. Perder reinicia la barra.',
       },
   'Uma fruta nova chegou à lagoa: o coco! Agora são 5 tipos.': {
     'en': 'A new fruit has reached the lagoon: the coconut! Now there are 5 kinds.',

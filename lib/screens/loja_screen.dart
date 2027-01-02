@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../core/lagoa.dart' show Ferramenta;
 import '../core/passe.dart';
-import '../game/cartao_fim.dart' show imagemFerramenta;
+import '../game/cartao_fim.dart' show imagemFerramenta, nomeFerramenta;
 import '../l10n/idioma.dart';
 import '../l10n/textos_loja.dart';
 import '../recursos.dart';
@@ -109,6 +109,29 @@ class _LojaScreenState extends State<LojaScreen> {
     setState(() => _comprando = p);
     await comprarComAviso(context, _loja, p);
     if (mounted) setState(() => _comprando = null);
+  }
+
+  bool _vendoVideo = false;
+
+  /// A ferramenta do vídeo grátis: a que o jogador tem menos.
+  FerramentaLoja get _ferramentaDoVideo => FerramentaLoja.values.reduce(
+    (a, b) => _c.ferramenta(b) < _c.ferramenta(a) ? b : a,
+  );
+
+  Future<void> _ferramentaPorVideo(FerramentaLoja f) async {
+    final vendas = widget.dados.vendas;
+    if (vendas == null || _vendoVideo) return;
+    setState(() => _vendoVideo = true);
+    final ok = await vendas.videoFerramenta(context, f);
+    if (!mounted) return;
+    setState(() => _vendoVideo = false);
+    _avisa(
+      ok
+          ? trLoja('Pronto! {produto} é seu.', {
+              'produto': nomeFerramentaLoja(f),
+            })
+          : tr('O vídeo não abriu agora. Tente de novo.'),
+    );
   }
 
   void _avisa(String texto) =>
@@ -279,6 +302,26 @@ class _LojaScreenState extends State<LojaScreen> {
           ),
         if (Recursos.passe) entra(_linhaPasse(agora)),
         entra(TituloSecao(trLoja('Para levar à partida'))),
+        if (widget.dados.vendas?.temVideoFerramenta ?? false)
+          entra(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: BotaoCapi(
+                texto: tr('1 {f} com vídeo', {
+                  'f': nomeFerramenta(
+                    Ferramenta.values[_ferramentaDoVideo.index],
+                  ).toLowerCase(),
+                }),
+                icone: Icons.play_circle_fill_rounded,
+                estilo: EstiloBotao.azul,
+                altura: 48,
+                tamanhoTexto: 19,
+                aoTocar: _vendoVideo
+                    ? null
+                    : () => _ferramentaPorVideo(_ferramentaDoVideo),
+              ),
+            ),
+          ),
         entra(
           _item(
             Produto.jogadas5,

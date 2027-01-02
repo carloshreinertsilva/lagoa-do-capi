@@ -14,6 +14,7 @@ class Ganchos {
     this.videoContinuar,
     this.comprarContinuar,
     this.aoSairDaFase,
+    this.aoTentarDeNovo,
     this.desafiarAmigo,
     this.vendas,
     this.aoFimDaPartida,
@@ -35,6 +36,9 @@ class Ganchos {
   /// próxima ou para o mapa: é a vez do intersticial (ou de outra coisa
   /// depois de uma vitória).
   final Future<void> Function(int fase, {bool venceu})? aoSairDaFase;
+
+  /// Chamado no "Tentar de novo", antes de a fase recomeçar.
+  final Future<void> Function(int fase)? aoTentarDeNovo;
 
   /// "Desafiar um amigo" na vitória.
   final void Function()? desafiarAmigo;

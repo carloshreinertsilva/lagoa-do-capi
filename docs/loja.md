@@ -59,8 +59,9 @@ As regras ficam em `lib/ofertas/motor_ofertas.dart` (puro e testado em
 - **No meio da fase** (campanha): a ferramenta zerada mostra um "+" e abre
   `CartaoReforco`: 3 martelos (ou o Mini kit, para a pá e o redemoinho), o
   Kit e 1 ferramenta por vídeo. Só abre quando o jogador toca.
-- **Loja**: botão no menu e no mapa.
-- **Limite de vídeos por dia**: 3 de jogadas e 2 de ferramenta
+- **Loja**: botão no menu e no mapa. Um botão dá 1 ferramenta por vídeo (a que
+  o jogador tem menos), dentro do limite do dia.
+- **Limite de vídeos por dia**: 5 de jogadas e 3 de ferramenta
   (`MotorOfertas.videosJogadasPorDia` e `videosFerramentaPorDia`).
 - **Pacote de boas-vindas**: oferecido uma vez, ao sair da 8ª vitória. Depois
   fica na loja, sem prazo, até ser comprado. A âncora riscada é calculada do
@@ -113,11 +114,14 @@ As ferramentas seguem como prêmio fixo a cada 5 fases (`Fases.premio`).
   (`android/app/build.gradle.kts`) e em `GADApplicationIdentifier`
   (`ios/Runner/Info.plist`).
 - `lib/ads/ad_policy.dart`: nenhum intersticial antes de vencer a fase 6, nos
-  5 primeiros minutos da sessão ou a menos de 6 minutos do anúncio anterior.
+  2 primeiros minutos da sessão ou a menos de 2 minutos do anúncio anterior. No
+  "Tentar de novo" o intervalo é de 1 minuto. Se um anúncio não carrega, o jogo
+  tenta de novo sozinho (15 s, 30 s, 1, 2 e 4 minutos).
   Quem comprou Remover anúncios não vê nenhum. Depois de uma vitória com o
   pacote de boas-vindas, o pedido do lembrete ou os outros jogos do Capi, não
   há intersticial.
-- Vídeo sempre opcional: +5 jogadas na derrota ou 1 martelo na pré-fase.
+- Vídeo sempre opcional: +2 jogadas na derrota, 1 martelo na pré-fase ou 1
+  ferramenta no meio da fase e na loja.
 - Todo pedido sai como não personalizado (`nonPersonalizedAds: true`), com a
   mensagem de consentimento do UMP onde a lei exige. A opção de rever o
   consentimento fica no fim da Loja.

@@ -137,33 +137,40 @@ class Anuncios {
   }
 
   /// A [AdPolicy] deixa mostrar um intersticial agora, ao sair da [fase]?
-  bool podeEntreFases(int fase, {DateTime? agora}) => politica.podeIntersticial(
-    agora: agora ?? DateTime.now(),
-    faseConcluida: fase,
-    inicioDaSessao: inicioDaSessao,
-    ultimoTelaCheia: carteira.ultimoTelaCheia,
-    semAnuncios: carteira.semAnuncios,
-  );
+  bool podeEntreFases(int fase, {DateTime? agora, bool tentarDeNovo = false}) =>
+      politica.podeIntersticial(
+        agora: agora ?? DateTime.now(),
+        faseConcluida: fase,
+        inicioDaSessao: inicioDaSessao,
+        ultimoTelaCheia: carteira.ultimoTelaCheia,
+        semAnuncios: carteira.semAnuncios,
+        tentarDeNovo: tentarDeNovo,
+      );
 
   /// Mostra o intersticial sem perguntar de novo à política (quem chama já
   /// conferiu com [podeEntreFases]).
-  Future<void> mostraIntersticial(
+  /// Devolve true se ele apareceu.
+  Future<bool> mostraIntersticial(
     BuildContext context, {
     DateTime? agora,
   }) async {
-    if (await servico.mostraIntersticial(context)) {
-      await carteira.marcaTelaCheia(agora ?? DateTime.now());
-    }
+    if (!await servico.mostraIntersticial(context)) return false;
+    await carteira.marcaTelaCheia(agora ?? DateTime.now());
+    return true;
   }
 
-  /// Chamado ao sair de uma fase terminada, nunca durante a partida.
-  Future<void> entreFases(
+  /// Chamado ao sair de uma fase terminada ou no "Tentar de novo", nunca
+  /// durante a partida. Devolve true se o anúncio apareceu.
+  Future<bool> entreFases(
     BuildContext context,
     int fase, {
     DateTime? agora,
+    bool tentarDeNovo = false,
   }) async {
     final quando = agora ?? DateTime.now();
-    if (!podeEntreFases(fase, agora: quando)) return;
-    await mostraIntersticial(context, agora: quando);
+    if (!podeEntreFases(fase, agora: quando, tentarDeNovo: tentarDeNovo)) {
+      return false;
+    }
+    return mostraIntersticial(context, agora: quando);
   }
 }

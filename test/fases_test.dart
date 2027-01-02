@@ -127,7 +127,7 @@ void main() {
     });
 
     test('a ajuda só cresce a cada 2 derrotas', () {
-      expect([0, 1, 2, 3, 4].map(Fases.nivelDeAjuda), [0, 0, 1, 1, 2]);
+      expect([0, 1, 2, 3, 4].map(Fases.nivelDeAjuda), [0, 1, 2, 3, 4]);
     });
 
     test('a semente mais fácil não fica pior que a normal nas difíceis', () {

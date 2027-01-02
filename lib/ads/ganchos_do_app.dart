@@ -52,7 +52,7 @@ Ganchos montaGanchos(
   aoSairDaFase: (fase, {venceu = false}) async {
     if (!context.mounted) return;
     if (!venceu) {
-      await anuncios.entreFases(context, fase);
+      _registra(vendas, await anuncios.entreFases(context, fase));
       return;
     }
     // Depois de uma vitória, no máximo um aviso. Quem decide a ordem é
@@ -63,6 +63,13 @@ Ganchos montaGanchos(
     );
     await _mostra(context, aviso, vendas, anuncios);
   },
+  aoTentarDeNovo: (fase) async {
+    if (!context.mounted) return;
+    _registra(
+      vendas,
+      await anuncios.entreFases(context, fase, tentarDeNovo: true),
+    );
+  },
   desafiarAmigo: desafiarAmigo,
   vendas: vendas,
   aoFimDaPartida: retencao?.fimDePartida,
@@ -70,6 +77,12 @@ Ganchos montaGanchos(
       ? null
       : (context, f) => mostraReforco(context, vendas, f),
 );
+
+void _registra(Vendas? vendas, bool apareceu) {
+  if (apareceu) {
+    vendas?.analise.anuncio(tipo: 'intersticial', completo: true);
+  }
+}
 
 /// O único aviso depois de uma vitória. Sem vendas (testes, web sem loja),
 /// só o intersticial disputa a vez.
@@ -102,7 +115,7 @@ Future<void> _mostra(
       vendas.analise.ofertaExibida('mais_jogos', vendas.perfil.faseAtual);
       await mostraMaisJogos(context, vendas.analise);
     case AposVitoria.intersticial:
-      await anuncios.mostraIntersticial(context);
+      _registra(vendas, await anuncios.mostraIntersticial(context));
     case AposVitoria.nada:
       return;
   }
