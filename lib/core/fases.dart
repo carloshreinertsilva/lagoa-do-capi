@@ -111,9 +111,9 @@ abstract final class Fases {
   /// A partir de quando aparecem as ferramentas e a barra de vitórias.
   static const faseFerramentas = 6, faseBarra = 7;
 
-  /// Ajuda invisível: a cada 2 derrotas seguidas na mesma fase, uma semente
+  /// Ajuda invisível: a cada derrota seguida na mesma fase, uma semente
   /// mais fácil. Só as derrotas contam; o que o jogador gasta nunca conta.
-  static int nivelDeAjuda(int derrotas) => derrotas ~/ 2;
+  static int nivelDeAjuda(int derrotas) => derrotas;
 
   /// Ferramenta ganha ao vencer pela primeira vez as fases múltiplas de 5.
   static Ferramenta? premio(int n) =>

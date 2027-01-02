@@ -6,6 +6,8 @@ import 'package:capimatch/l10n/idioma.dart';
 import 'package:capimatch/l10n/textos.dart';
 import 'package:capimatch/l10n/textos_loja.dart';
 import 'package:capimatch/screens/loja_screen.dart';
+import 'package:capimatch/services/vendas.dart';
+import 'package:capimatch/analise/analise.dart';
 import 'package:capimatch/screens/passe_screen.dart';
 import 'package:capimatch/screens/rotas.dart';
 import 'package:capimatch/services/ajustes.dart';
@@ -202,5 +204,44 @@ void main() {
       ),
     );
     expect(find.byType(LojaScreen), findsOneWidget);
+  });
+
+  testWidgets('a loja dá uma ferramenta por vídeo, com limite por dia', (
+    t,
+  ) async {
+    _tamanho(t, 430, 3000);
+    final p = PreferenciasEmMemoria();
+    final c = Carteira(Progresso(p), p);
+    final dinheiro = Dinheiro(
+      carteira: c,
+      loja: LojaSimulada(c),
+      anuncios: Anuncios(AnunciosDeTeste(), c),
+    );
+    final d = DadosApp(
+      progresso: c.progresso,
+      ajustes: Ajustes(p),
+      colecao: ColecaoLoja(c.progresso, p, c),
+      dinheiro: dinheiro,
+      vendas: Vendas.carrega(
+        p,
+        analise: const SemAnalise(),
+        dinheiro: dinheiro,
+      ),
+    );
+    await _mostra(t, LojaScreen(dados: d));
+    await t.pump(const Duration(seconds: 2));
+    // A ferramenta que falta muda a cada vídeo: martelo, pá e redemoinho.
+    for (final nome in ['martelo', 'pá', 'redemoinho']) {
+      await t.tap(find.text('1 $nome com vídeo'));
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 400));
+      }
+    }
+    for (final f in FerramentaLoja.values) {
+      expect(c.ferramenta(f), 1, reason: f.name);
+    }
+    expect(find.textContaining('com vídeo'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
   });
 }

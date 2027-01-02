@@ -41,7 +41,10 @@ dart run tool/gente.dart 1 300 60
 O robô prevê as cascatas e as frutas que ainda vão entrar, e gente não. Por
 isso as metas de pontos e de coleta saem de `tool/gente.dart`, que joga vendo só
 o tabuleiro. Depois de `calibra`, rode sempre `dart run tool/gente.dart ajusta`
-(cerca de 3 minutos). Alvo do jogador "metade atento": 90% nas fases 1 a 6, 80%
+(cerca de 3 minutos) e, por último, `dart run tool/gente.dart aperta 11 300`:
+ele aperta as fases que um jogador atento vence fácil demais contando os bônus da
+barra de vitórias (teto de 62% caindo para 52% nas normais, 42% para 36% nas
+difíceis, 85% para 80% nas de alívio). Alvo do jogador "metade atento": 90% nas fases 1 a 6, 80%
 na 7 e na 8, 60% na 9 e na 10; depois, 45% nas normais, 30% nas difíceis e 70%
 nas de alívio. As metas de filhotes, lodo e bloqueios continuam medidas pelo robô.
 
@@ -49,14 +52,13 @@ Referência atual do robô (40 partidas por fase):
 
 | Medida | Fases 1 a 100 | Fases 101 a 300 |
 |---|---|---|
-| Fases normais | 84% (de 55% a 100%) | 81% (de 53% a 100%) |
-| Fases difíceis | 57% (de 40% a 98%) | 59% (de 40% a 100%) |
-| Fases de alívio | 94% (de 80% a 100%) | 94% (de 78% a 100%) |
-| Banco de sementes, ajuda 1 (2 derrotas seguidas) | 83% | 85% |
-| Banco de sementes, ajuda 2 (4 derrotas seguidas) | 89% | 89% |
+| Fases normais | 79% (de 43% a 100%) | 73% (de 35% a 100%) |
+| Fases difíceis | 53% (de 33% a 98%) | 57% (de 38% a 100%) |
+| Fases de alívio | 90% (de 73% a 100%) | 92% (de 73% a 100%) |
+| Banco de sementes, ajuda 1 (1 derrota) | 81% | 82% |
+| Banco de sementes, ajuda 2 (2 derrotas seguidas) | 85% | 86% |
 
-Estrelas nas vitórias: 8% com 1, 18% com 2 e 72% com 3 (1 a 100); 11%, 18%
-e 70% (101 a 300). Jogadas e sementes ficam em
+Estrelas nas vitórias: 12% com 1, 21% com 2 e 65% com 3 (1 a 100); 14% com 1, 21% com 2 e 63% com 3 (101 a 300). Jogadas e sementes ficam em
 `lib/core/fases_calibradas.dart`, gerado por
 `dart run tool/simulate.dart calibra 120`. Para refazer só um trecho sem mexer
 no resto da tabela: `dart run tool/simulate.dart calibra 120 101 300`. O teste

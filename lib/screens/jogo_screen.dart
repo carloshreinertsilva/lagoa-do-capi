@@ -98,7 +98,7 @@ String objetivo(Fase f) {
   ),
   Fases.faseBarra => (
     'barra',
-    'Vença fases seguidas para encher a barra: a próxima fase começa com Martelo, Pá e Redemoinho no tabuleiro. Perder zera a barra.',
+    'Vença fases seguidas para encher a barra: a próxima fase começa com Martelo, Pá e Redemoinho no tabuleiro. Depois de usar a barra cheia, ela recomeça. Perder zera a barra.',
   ),
   8 => (
     'lodo',
@@ -806,6 +806,23 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
     if (_emModo || _resultado != false || _derrotaContada) return;
     _derrotaContada = true;
     _p.perdeu(widget.numero);
+  }
+
+  /// "Tentar de novo": pode passar por um intersticial antes.
+  Future<void> _tentaDeNovo() async {
+    if (_aguardando) return;
+    final gancho = _emModo ? null : widget.ganchos.aoTentarDeNovo;
+    if (gancho != null) {
+      setState(() => _aguardando = true);
+      try {
+        await gancho(widget.numero);
+      } catch (_) {
+        // Anúncio que falha não pode prender o jogador na fase.
+      }
+      if (!mounted) return;
+      setState(() => _aguardando = false);
+    }
+    _reinicia();
   }
 
   void _reinicia() {
@@ -1544,7 +1561,7 @@ class _JogoScreenState extends State<JogoScreen> with TickerProviderStateMixin {
       aoPacote: ofertas && pacote != null
           ? () => _pedeContinuar(pacote, Ganchos.jogadasPorPacote)
           : null,
-      aoTentar: _emModo ? null : _reinicia,
+      aoTentar: _emModo ? null : _tentaDeNovo,
       rotuloSair: _emModo ? tr('Sair') : tr('Mapa'),
       aoSair: () => _sai(() => Navigator.of(context).pop()),
     );

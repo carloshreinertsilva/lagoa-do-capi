@@ -101,7 +101,7 @@ abstract final class MotorOfertas {
   static const sessoesLembrete = 3;
 
   /// Vídeos por dia que dão jogadas e que dão uma ferramenta.
-  static const videosJogadasPorDia = 3, videosFerramentaPorDia = 2;
+  static const videosJogadasPorDia = 5, videosFerramentaPorDia = 3;
 
   static bool _podeOfertar(PerfilJogador p, int fase) =>
       fase >= faseMinima && p.partidasDesdeOferta > 0;

@@ -59,12 +59,14 @@ void main() {
     DateTime? agora,
     DateTime? ultimo,
     bool sem = false,
+    bool deNovo = false,
   }) => politica.podeIntersticial(
     agora: agora ?? depois,
     faseConcluida: fase,
     inicioDaSessao: inicio,
     ultimoTelaCheia: ultimo,
     semAnuncios: sem,
+    tentarDeNovo: deNovo,
   );
 
   group('política', () {
@@ -73,20 +75,29 @@ void main() {
       expect(pode(fase: 6), isTrue);
     });
 
-    test('nenhum nos 5 primeiros minutos da sessão', () {
+    test('nenhum nos 2 primeiros minutos da sessão', () {
       expect(
-        pode(agora: inicio.add(const Duration(minutes: 4, seconds: 59))),
+        pode(agora: inicio.add(const Duration(minutes: 1, seconds: 59))),
         isFalse,
       );
-      expect(pode(agora: inicio.add(const Duration(minutes: 5))), isTrue);
+      expect(pode(agora: inicio.add(const Duration(minutes: 2))), isTrue);
     });
 
-    test('intervalo mínimo de 6 minutos', () {
+    test('intervalo mínimo de 2 minutos', () {
       expect(
-        pode(ultimo: depois.subtract(const Duration(minutes: 5))),
+        pode(ultimo: depois.subtract(const Duration(seconds: 119))),
         isFalse,
       );
-      expect(pode(ultimo: depois.subtract(const Duration(minutes: 6))), isTrue);
+      expect(pode(ultimo: depois.subtract(const Duration(minutes: 2))), isTrue);
+    });
+
+    test('no "Tentar de novo" basta 1 minuto', () {
+      DateTime ha(int s) => depois.subtract(Duration(seconds: s));
+      expect(pode(ultimo: ha(59), deNovo: true), isFalse);
+      expect(pode(ultimo: ha(60), deNovo: true), isTrue);
+      expect(pode(ultimo: ha(60)), isFalse);
+      expect(pode(fase: 5, deNovo: true), isFalse);
+      expect(pode(sem: true, deNovo: true), isFalse);
     });
 
     test('nada para quem removeu anúncios', () {
@@ -190,6 +201,16 @@ void main() {
       expect(falso.intersticiais, 0);
       await g.aoSairDaFase!(6);
       expect(falso.intersticiais, 1);
+      // Logo depois não repete; passado 1 minuto, só o "Tentar de novo".
+      await g.aoTentarDeNovo!(6);
+      expect(falso.intersticiais, 1);
+      await c.marcaTelaCheia(
+        DateTime.now().subtract(const Duration(seconds: 70)),
+      );
+      await g.aoSairDaFase!(6);
+      expect(falso.intersticiais, 1);
+      await g.aoTentarDeNovo!(6);
+      expect(falso.intersticiais, 2);
 
       final c2 = _carteira();
       await Entrega.aplicar(c2, Produto.removerAnuncios, compraId: 'r');

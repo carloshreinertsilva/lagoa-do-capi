@@ -27,14 +27,16 @@ class Progresso extends ChangeNotifier {
     return t;
   }
 
-  /// Vitórias seguidas guardadas na barra (0 a 3).
+  /// Vitórias seguidas guardadas na barra (0 a 3). Vencer com a barra cheia
+  /// gasta o bônus: ela recomeça em 1, para o jogo não ficar fácil demais para
+  /// quem ganha sempre.
   int get vitoriasSeguidas => _p.getInt('vitorias_seguidas') ?? 0;
 
   /// Derrotas seguidas nesta fase; decidem a semente do banco.
   int derrotasSeguidas(int fase) => _p.getInt('derrotas_$fase') ?? 0;
 
   Future<void> venceu(int fase, int qtd) async {
-    final barra = (vitoriasSeguidas + 1).clamp(0, 3);
+    final barra = vitoriasSeguidas >= 3 ? 1 : vitoriasSeguidas + 1;
     await _p.setInt('vitorias_seguidas', barra);
     await _p.remove('derrotas_$fase');
     if (qtd > estrelas(fase)) await _p.setInt('estrelas_$fase', qtd);

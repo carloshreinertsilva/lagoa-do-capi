@@ -9,14 +9,16 @@ Future<Progresso> _novo([Map<String, Object> v = const {}]) async {
 }
 
 void main() {
-  test('a barra enche até 3 e perder zera', () async {
+  test('a barra enche até 3, recomeça depois de cheia e perder zera', () async {
     final p = await _novo();
     expect(p.vitoriasSeguidas, 0);
-    for (var i = 1; i <= 5; i++) {
+    final barra = <int>[];
+    for (var i = 1; i <= 7; i++) {
       await p.venceu(i, 2);
+      barra.add(p.vitoriasSeguidas);
     }
-    expect(p.vitoriasSeguidas, 3);
-    await p.perdeu(6);
+    expect(barra, [1, 2, 3, 1, 2, 3, 1]);
+    await p.perdeu(8);
     expect(p.vitoriasSeguidas, 0);
   });
 

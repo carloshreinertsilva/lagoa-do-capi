@@ -28,7 +28,17 @@ class _Video extends SemAnuncios {
   Future<bool> mostraVideo(BuildContext context) async => true;
 }
 
+class _Intersticial extends SemAnuncios {
+  var vistos = 0;
+  @override
+  Future<bool> mostraIntersticial(BuildContext context) async {
+    vistos++;
+    return true;
+  }
+}
+
 ({Vendas v, AnaliseMemoria a, Carteira c, Progresso p}) _monta({
+  AdService? anuncios,
   bool video = true,
   bool loja = true,
 }) {
@@ -42,7 +52,11 @@ class _Video extends SemAnuncios {
     dinheiro: Dinheiro(
       carteira: c,
       loja: loja ? LojaSimulada(c) : SemLoja(c),
-      anuncios: Anuncios(video ? _Video() : SemAnuncios(), c),
+      anuncios: Anuncios(
+        anuncios ?? (video ? _Video() : SemAnuncios()),
+        c,
+        inicioDaSessao: DateTime.now().subtract(const Duration(hours: 1)),
+      ),
     ),
   );
   return (v: v, a: a, c: c, p: p);
@@ -204,5 +218,31 @@ void main() {
     for (final f in FerramentaLoja.values) {
       expect(m.c.ferramenta(f), 1);
     }
+  });
+
+  testWidgets('"Tentar de novo" passa pelo anúncio e recomeça a fase', (
+    t,
+  ) async {
+    final inter = _Intersticial();
+    final m = _monta(anuncios: inter);
+    final jogo = await _abre(t, m, 12);
+    await m.c.marcaTelaCheia(
+      DateTime.now().subtract(const Duration(seconds: 70)),
+    );
+    jogo.aoFim(false);
+    await _anda(t);
+    // A oferta vem primeiro; recusada, aparece o cartão da derrota.
+    final nao = find.text('Não, obrigado');
+    if (nao.evaluate().isNotEmpty) {
+      await t.tap(nao.first);
+      await _anda(t);
+    }
+    await t.tap(find.bySemanticsLabel('Tentar de novo').first);
+    await _anda(t);
+    expect(inter.vistos, 1);
+    expect(m.p.derrotasSeguidas(12), 1);
+    expect(find.bySemanticsLabel('Tentar de novo'), findsNothing);
+    expect(m.a.de(Eventos.anuncio).single['tipo'], 'intersticial');
+    await t.pumpWidget(const SizedBox());
   });
 }

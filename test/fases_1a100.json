@@ -502,7 +502,7 @@
  },
  {
   "n": 12,
-  "jogadas": 22,
+  "jogadas": 16,
   "dificuldade": "alivio",
   "seed": 95045,
   "tipos": 5,
@@ -572,8 +572,8 @@
   "coletarQtd": null,
   "sementes": [
    95045,
-   199774,
-   618690
+   312410,
+   199774
   ],
   "robo": [
    1990,
@@ -598,7 +598,7 @@
  },
  {
   "n": 13,
-  "jogadas": 30,
+  "jogadas": 27,
   "dificuldade": "normal",
   "seed": 102964,
   "tipos": 5,
@@ -673,8 +673,8 @@
   "coletarQtd": null,
   "sementes": [
    102964,
-   1045525,
-   836067
+   836067,
+   948703
   ],
   "robo": [
    4975,
@@ -800,7 +800,7 @@
  },
  {
   "n": 15,
-  "jogadas": 34,
+  "jogadas": 31,
   "dificuldade": "normal",
   "seed": 537718,
   "tipos": 5,
@@ -826,8 +826,8 @@
   "coletarQtd": null,
   "sementes": [
    537718,
-   231438,
-   440896
+   440896,
+   231438
   ],
   "robo": [
    1872,
@@ -852,7 +852,7 @@
  },
  {
   "n": 16,
-  "jogadas": 34,
+  "jogadas": 33,
   "dificuldade": "normal",
   "seed": 126721,
   "tipos": 5,
@@ -1019,10 +1019,10 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 30,
+  "coletarQtd": 31,
   "sementes": [
    142559,
-   561475,
+   1721401,
    666204
   ],
   "robo": [
@@ -1048,7 +1048,7 @@
  },
  {
   "n": 19,
-  "jogadas": 34,
+  "jogadas": 29,
   "dificuldade": "normal",
   "seed": 150478,
   "tipos": 5,
@@ -1075,7 +1075,7 @@
   "sementes": [
    150478,
    778852,
-   464665
+   577301
   ],
   "robo": [
    570,
@@ -1106,7 +1106,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2050,
+  "metaPontos": 2400,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -1149,10 +1149,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 30,
+  "coletarQtd": 34,
   "sementes": [
    705775,
-   1019962
+   818411,
+   1237327
   ],
   "robo": [
    2540,
@@ -1177,7 +1178,7 @@
  },
  {
   "n": 22,
-  "jogadas": 12,
+  "jogadas": 9,
   "dificuldade": "normal",
   "seed": 174235,
   "tipos": 5,
@@ -1291,7 +1292,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 32,
+  "coletarQtd": 39,
   "sementes": [
    182154,
    1229444,
@@ -1320,7 +1321,7 @@
  },
  {
   "n": 24,
-  "jogadas": 17,
+  "jogadas": 13,
   "dificuldade": "alivio",
   "seed": 190073,
   "tipos": 5,
@@ -1440,7 +1441,7 @@
  },
  {
   "n": 25,
-  "jogadas": 23,
+  "jogadas": 19,
   "dificuldade": "normal",
   "seed": 197992,
   "tipos": 5,
@@ -1466,6 +1467,7 @@
   "coletarQtd": null,
   "sementes": [
    197992,
+   310628,
    931095
   ],
   "robo": [
@@ -1501,7 +1503,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 1,
-  "coletarQtd": 29,
+  "coletarQtd": 33,
   "sementes": [
    205911,
    624827,
@@ -1530,7 +1532,7 @@
  },
  {
   "n": 27,
-  "jogadas": 14,
+  "jogadas": 12,
   "dificuldade": "normal",
   "seed": 213830,
   "tipos": 5,
@@ -1628,8 +1630,8 @@
   "coletarQtd": null,
   "sementes": [
    213830,
-   1156391,
-   632746
+   632746,
+   1156391
   ],
   "robo": [
    5581,
@@ -1660,7 +1662,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2000,
+  "metaPontos": 2250,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -1853,7 +1855,7 @@
  },
  {
   "n": 30,
-  "jogadas": 25,
+  "jogadas": 19,
   "dificuldade": "alivio",
   "seed": 237587,
   "tipos": 5,
@@ -1951,8 +1953,8 @@
   "coletarQtd": null,
   "sementes": [
    237587,
-   342316,
-   865961
+   350223,
+   559681
   ],
   "robo": [
    3087,
@@ -1996,7 +1998,7 @@
   "metaFilhotes": 2,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 18,
+  "coletarQtd": 49,
   "sementes": [
    245506,
    664422,
@@ -2031,7 +2033,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2300,
+  "metaPontos": 2600,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -2064,7 +2066,7 @@
  },
  {
   "n": 33,
-  "jogadas": 34,
+  "jogadas": 31,
   "dificuldade": "normal",
   "seed": 261344,
   "tipos": 5,
@@ -2248,7 +2250,7 @@
  },
  {
   "n": 35,
-  "jogadas": 14,
+  "jogadas": 11,
   "dificuldade": "dificil",
   "seed": 1235557,
   "tipos": 5,
@@ -2274,7 +2276,8 @@
   "coletarQtd": null,
   "sementes": [
    1235557,
-   277182
+   2081296,
+   1557651
   ],
   "robo": [
    4750,
@@ -2305,7 +2308,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1750,
+  "metaPontos": 2000,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -2338,7 +2341,7 @@
  },
  {
   "n": 37,
-  "jogadas": 32,
+  "jogadas": 29,
   "dificuldade": "normal",
   "seed": 623021,
   "tipos": 5,
@@ -2364,7 +2367,7 @@
   "coletarQtd": null,
   "sementes": [
    623021,
-   293020
+   1887676
   ],
   "robo": [
    2115,
@@ -2399,7 +2402,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 30,
+  "coletarQtd": 33,
   "sementes": [
    300939,
    1138771,
@@ -2480,7 +2483,7 @@
  },
  {
   "n": 40,
-  "jogadas": 12,
+  "jogadas": 11,
   "dificuldade": "normal",
   "seed": 316777,
   "tipos": 5,
@@ -2594,7 +2597,8 @@
   "coletarQtd": null,
   "sementes": [
    316777,
-   421506
+   534142,
+   743600
   ],
   "robo": [
    2005,
@@ -2673,15 +2677,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2050,
+  "metaPontos": 2450,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    332615,
-   1379905,
-   1275176
+   1275176,
+   1379905
   ],
   "robo": [
    3090,
@@ -2725,11 +2729,11 @@
   "metaFilhotes": 2,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 19,
+  "coletarQtd": 39,
   "sementes": [
    340534,
-   759450,
-   1597282
+   557899,
+   662628
   ],
   "robo": [
    3819,
@@ -2764,7 +2768,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 34,
+  "coletarQtd": 39,
   "sementes": [
    348453,
    662640,
@@ -2799,7 +2803,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 2000,
+  "metaPontos": 2500,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -2838,7 +2842,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1850,
+  "metaPontos": 2050,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -2881,9 +2885,10 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 39,
+  "coletarQtd": 42,
   "sementes": [
    372210,
+   694304,
    581668
   ],
   "robo": [
@@ -2928,9 +2933,10 @@
   "metaFilhotes": 2,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 28,
+  "coletarQtd": 44,
   "sementes": [
    380129,
+   702223,
    2684167
   ],
   "robo": [
@@ -2956,7 +2962,7 @@
  },
  {
   "n": 49,
-  "jogadas": 32,
+  "jogadas": 23,
   "dificuldade": "normal",
   "seed": 388048,
   "tipos": 5,
@@ -3063,8 +3069,8 @@
   "coletarQtd": null,
   "sementes": [
    388048,
-   911693,
-   1121151
+   1121151,
+   911693
   ],
   "robo": [
    1595,
@@ -3099,10 +3105,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 34,
+  "coletarQtd": 40,
   "sementes": [
    395967,
-   1966902
+   1346435,
+   1241706
   ],
   "robo": [
    3147,
@@ -3133,7 +3140,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1700,
+  "metaPontos": 1950,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -3166,7 +3173,7 @@
  },
  {
   "n": 52,
-  "jogadas": 13,
+  "jogadas": 11,
   "dificuldade": "normal",
   "seed": 411805,
   "tipos": 5,
@@ -3260,8 +3267,8 @@
   "coletarQtd": null,
   "sementes": [
    411805,
-   621263,
-   1354366
+   1354366,
+   621263
   ],
   "robo": [
    4065,
@@ -3309,10 +3316,11 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 23,
+  "coletarQtd": 29,
   "sementes": [
    846547,
-   1684379
+   1684379,
+   1692286
   ],
   "robo": [
    2702,
@@ -3486,7 +3494,7 @@
  },
  {
   "n": 55,
-  "jogadas": 28,
+  "jogadas": 20,
   "dificuldade": "normal",
   "seed": 435562,
   "tipos": 5,
@@ -3738,7 +3746,7 @@
  },
  {
   "n": 57,
-  "jogadas": 15,
+  "jogadas": 13,
   "dificuldade": "normal",
   "seed": 451400,
   "tipos": 5,
@@ -3836,6 +3844,7 @@
   "coletarQtd": null,
   "sementes": [
    451400,
+   878223,
    556129
   ],
   "robo": [
@@ -3974,10 +3983,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 30,
+  "coletarQtd": 34,
   "sementes": [
    700429,
-   1957177
+   813065,
+   917794
   ],
   "robo": [
    3707,
@@ -4012,11 +4022,11 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 32,
+  "coletarQtd": 39,
   "sementes": [
    483076,
-   901992,
-   1320908
+   1320908,
+   901992
   ],
   "robo": [
    2775,
@@ -4041,7 +4051,7 @@
  },
  {
   "n": 62,
-  "jogadas": 16,
+  "jogadas": 12,
   "dificuldade": "normal",
   "seed": 490995,
   "tipos": 5,
@@ -4221,7 +4231,7 @@
  },
  {
   "n": 64,
-  "jogadas": 23,
+  "jogadas": 21,
   "dificuldade": "normal",
   "seed": 506833,
   "tipos": 5,
@@ -4348,7 +4358,8 @@
   "coletarQtd": null,
   "sementes": [
    506833,
-   821020
+   1457301,
+   1247843
   ],
   "robo": [
    1000,
@@ -4373,7 +4384,7 @@
  },
  {
   "n": 65,
-  "jogadas": 33,
+  "jogadas": 26,
   "dificuldade": "dificil",
   "seed": 514752,
   "tipos": 5,
@@ -4403,8 +4414,8 @@
   "coletarQtd": null,
   "sementes": [
    514752,
-   1038397,
-   828939
+   828939,
+   941575
   ],
   "robo": [
    2015,
@@ -4487,7 +4498,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 39,
+  "coletarQtd": 47,
   "sementes": [
    530590,
    1158964,
@@ -4516,7 +4527,7 @@
  },
  {
   "n": 68,
-  "jogadas": 34,
+  "jogadas": 31,
   "dificuldade": "normal",
   "seed": 1166883,
   "tipos": 5,
@@ -4546,7 +4557,7 @@
   "coletarQtd": null,
   "sementes": [
    1166883,
-   1279519
+   2222080
   ],
   "robo": [
    3612,
@@ -4577,7 +4588,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1800,
+  "metaPontos": 2150,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -4633,7 +4644,7 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 22,
+  "coletarQtd": 37,
   "sementes": [
    554347,
    7257003
@@ -4735,10 +4746,11 @@
   "metaFilhotes": 2,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 18,
+  "coletarQtd": 45,
   "sementes": [
    570185,
-   1826933
+   2253756,
+   1520653
   ],
   "robo": [
    1975,
@@ -4902,7 +4914,7 @@
  },
  {
   "n": 74,
-  "jogadas": 12,
+  "jogadas": 11,
   "dificuldade": "normal",
   "seed": 586023,
   "tipos": 5,
@@ -5000,7 +5012,8 @@
   "coletarQtd": null,
   "sementes": [
    586023,
-   1004939
+   1117575,
+   1327033
   ],
   "robo": [
    3605,
@@ -5031,7 +5044,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1600,
+  "metaPontos": 1850,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -5087,10 +5100,11 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 0,
-  "coletarQtd": 22,
+  "coletarQtd": 49,
   "sementes": [
    706590,
-   811319
+   811319,
+   2285432
   ],
   "robo": [
    1230,
@@ -5115,7 +5129,7 @@
  },
  {
   "n": 77,
-  "jogadas": 34,
+  "jogadas": 29,
   "dificuldade": "dificil",
   "seed": 609780,
   "tipos": 5,
@@ -5262,8 +5276,8 @@
   "coletarQtd": null,
   "sementes": [
    609780,
-   1133425,
-   1342883
+   1342883,
+   1133425
   ],
   "robo": [
    1310,
@@ -5298,7 +5312,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 1,
-  "coletarQtd": 29,
+  "coletarQtd": 33,
   "sementes": [
    1246073,
    1664989,
@@ -5333,15 +5347,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1500,
+  "metaPontos": 1950,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    625618,
-   939805,
-   1149263
+   1149263,
+   939805
   ],
   "robo": [
    3092,
@@ -5366,7 +5380,7 @@
  },
  {
   "n": 80,
-  "jogadas": 18,
+  "jogadas": 15,
   "dificuldade": "normal",
   "seed": 633537,
   "tipos": 5,
@@ -5554,7 +5568,7 @@
  },
  {
   "n": 81,
-  "jogadas": 33,
+  "jogadas": 24,
   "dificuldade": "normal",
   "seed": 746185,
   "tipos": 5,
@@ -5584,8 +5598,8 @@
   "coletarQtd": null,
   "sementes": [
    746185,
-   1173008,
-   1382466
+   1382466,
+   1173008
   ],
   "robo": [
    1425,
@@ -5633,10 +5647,10 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 23,
+  "coletarQtd": 61,
   "sementes": [
    649375,
-   754104,
+   1076198,
    1487207
   ],
   "robo": [
@@ -5842,7 +5856,7 @@
  },
  {
   "n": 84,
-  "jogadas": 17,
+  "jogadas": 16,
   "dificuldade": "alivio",
   "seed": 665213,
   "tipos": 5,
@@ -5989,11 +6003,11 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 4,
-  "coletarQtd": 23,
+  "coletarQtd": 55,
   "sementes": [
    673132,
-   1092048,
-   987319
+   995226,
+   785768
   ],
   "robo": [
    1685,
@@ -6024,15 +6038,15 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1400,
+  "metaPontos": 1700,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
   "coletarQtd": null,
   "sementes": [
    681051,
-   1309425,
-   890509
+   890509,
+   1309425
   ],
   "robo": [
    1680,
@@ -6057,7 +6071,7 @@
  },
  {
   "n": 87,
-  "jogadas": 30,
+  "jogadas": 26,
   "dificuldade": "normal",
   "seed": 688970,
   "tipos": 5,
@@ -6232,6 +6246,7 @@
   "coletarQtd": null,
   "sementes": [
    688970,
+   1011064,
    1631531
   ],
   "robo": [
@@ -6263,7 +6278,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1500,
+  "metaPontos": 1800,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -6362,7 +6377,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 33,
+  "coletarQtd": 34,
   "sementes": [
    712727,
    5739719
@@ -6390,7 +6405,7 @@
  },
  {
   "n": 91,
-  "jogadas": 18,
+  "jogadas": 15,
   "dificuldade": "normal",
   "seed": 720646,
   "tipos": 5,
@@ -6550,7 +6565,7 @@
  },
  {
   "n": 92,
-  "jogadas": 20,
+  "jogadas": 14,
   "dificuldade": "normal",
   "seed": 728565,
   "tipos": 5,
@@ -6712,8 +6727,8 @@
   "coletarQtd": null,
   "sementes": [
    728565,
-   1147481,
-   1042752
+   1050659,
+   945930
   ],
   "robo": [
    2470,
@@ -6738,7 +6753,7 @@
  },
  {
   "n": 93,
-  "jogadas": 32,
+  "jogadas": 26,
   "dificuldade": "normal",
   "seed": 1372765,
   "tipos": 5,
@@ -6768,7 +6783,7 @@
   "coletarQtd": null,
   "sementes": [
    1372765,
-   1260129
+   2846878
   ],
   "robo": [
    2592,
@@ -6909,7 +6924,7 @@
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": 2,
-  "coletarQtd": 33,
+  "coletarQtd": 39,
   "sementes": [
    760241,
    1912260,
@@ -6944,7 +6959,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1400,
+  "metaPontos": 1600,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,
@@ -7000,10 +7015,10 @@
   "metaFilhotes": 3,
   "limparLodo": false,
   "coletarTipo": 3,
-  "coletarQtd": 25,
+  "coletarQtd": 49,
   "sementes": [
    776079,
-   1823369,
+   888715,
    1194995
   ],
   "robo": [
@@ -7029,7 +7044,7 @@
  },
  {
   "n": 99,
-  "jogadas": 31,
+  "jogadas": 30,
   "dificuldade": "normal",
   "seed": 783998,
   "tipos": 5,
@@ -7208,7 +7223,7 @@
   "tipos": 5,
   "filhotes": [],
   "lodo": [],
-  "metaPontos": 1400,
+  "metaPontos": 1950,
   "metaFilhotes": null,
   "limparLodo": false,
   "coletarTipo": null,

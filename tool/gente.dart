@@ -5,6 +5,9 @@
 //   dart run tool/gente.dart ajusta       refaz as metas de pontos e de coleta
 //                                         (rode sempre depois de `calibra`);
 //                                         aceita os números das fases
+//   dart run tool/gente.dart aperta 11 300   aperta as fases fáceis demais para
+//                                         um jogador atento com a barra de
+//                                         vitórias (rode depois de `ajusta`)
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
@@ -183,8 +186,135 @@ List<int> ajustaFase(int n) {
   ];
 }
 
+/// Teto de vitórias do jogador atento, na média da barra de vitórias (0 a 3
+/// especiais de início). Sobe devagar: a fase 11 é onde o desafio começa.
+double teto(int n, Dificuldade d) => switch (d) {
+  Dificuldade.normal => n <= 20 ? 0.62 : (n <= 40 ? 0.56 : 0.52),
+  Dificuldade.dificil =>
+    n <= 11
+        ? 0.52
+        : n <= 20
+        ? 0.42
+        : (n <= 40 ? 0.38 : 0.36),
+  Dificuldade.alivio => n <= 20 ? 0.85 : 0.80,
+};
+
+/// Nas metas de pontos e de coleta, o total ao fim das jogadas; nas outras,
+/// quantas jogadas a vitória levou (999 se não veio).
+int _resultado(Fase f, int semente, double atencao) {
+  final l = Lagoa.nova(f.config), s = SorteioSeed(semente);
+  final porTotal = f.metaPontos != null || f.coletarTipo != null;
+  for (var u = 0; u < f.jogadas; u++) {
+    if (!porTotal && f.venceu(l)) return u;
+    final t = jogadaDeGente(l, s, f, atencao);
+    if (t == null) break;
+    l.troca(t.a, t.b);
+  }
+  if (!porTotal) return f.venceu(l) ? f.jogadas : 999;
+  if (f.metaPontos != null) return l.pontos;
+  return l.resgatados < (f.metaFilhotes ?? 0)
+      ? -1
+      : l.coletadas[f.coletarTipo!];
+}
+
+/// Fases que já estavam no limite: apertadas, ficavam duras demais na medição.
+const _semAperto = {
+  11,
+  41,
+  71,
+  104,
+  113,
+  115,
+  124,
+  137,
+  143,
+  149,
+  155,
+  161,
+  197,
+  203,
+  205,
+  227,
+  245,
+  257,
+  262,
+  263,
+  268,
+  269,
+  283,
+  287,
+  293,
+};
+
+/// Aperta a fase [n] até o [teto]: sobe a meta ou tira jogadas (no máximo
+/// 30%). Nunca afrouxa; as que já estão no ponto ficam como estão.
+List<int> apertaFase(int n) {
+  final f = Fases.numero(n), linha = [...fasesCalibradas[n - 1]];
+  if (_semAperto.contains(n)) return linha;
+  final porTotal = f.metaPontos != null || f.coletarTipo != null;
+  final r = [
+    for (var barra = 0; barra <= 3; barra++)
+      for (var k = 0; k < 60; k++)
+        _resultado(
+          f.variante(presentes: Fases.presentes(f, barra)),
+          n * 11003 + barra * 101 + k * 7,
+          1,
+        ),
+  ]..sort((x, y) => porTotal ? y.compareTo(x) : x.compareTo(y));
+  final medida = r[(teto(n, f.dificuldade) * r.length).ceil() - 1];
+  final int novo;
+  if (porTotal) {
+    final atual = f.metaPontos ?? f.coletarQtd!;
+    novo = f.metaPontos != null ? medida ~/ 50 * 50 : medida;
+    if (novo <= atual) return linha;
+    linha[1] = novo;
+  } else {
+    novo = max(medida, max(9, (f.jogadas * 0.7).ceil()));
+    if (novo >= f.jogadas) return linha;
+    linha[0] = novo;
+  }
+
+  // As sementes de ajuda são para quem está perdendo: barra vazia.
+  double taxa(int semente, int jogos) {
+    final g = f.variante(semente: semente);
+    var v = 0;
+    for (var k = 0; k < jogos; k++) {
+      final x = _resultado(g, n * 13007 + k * 11, 0.5);
+      if (porTotal ? x >= novo : x <= novo) v++;
+    }
+    return v / jogos;
+  }
+
+  final normal = linha[2], base = taxa(normal, 100);
+  List<(double, int)> boas(Iterable<int> sementes) =>
+      [for (final s in sementes.toSet()) (taxa(s, 100), s)]
+          .where((x) => x.$1 > base)
+          .toList();
+  var ajuda = boas(linha.skip(3));
+  for (var lote = 0; lote < 4 && ajuda.length < 2; lote++) {
+    ajuda = [
+      ...ajuda,
+      ...boas([
+        for (var k = 1; k <= 4; k++)
+          if (!linha.contains(normal + (lote * 4 + k) * 104729 + 7907))
+            normal + (lote * 4 + k) * 104729 + 7907,
+      ]),
+    ];
+  }
+  if (ajuda.isEmpty) return linha;
+  ajuda.sort((x, y) => x.$1.compareTo(y.$1));
+  return [
+    ...linha.take(3),
+    if (ajuda.length > 1) ajuda[(ajuda.length - 1) ~/ 2].$2,
+    ajuda.last.$2,
+  ];
+}
+
 /// Refaz só as fases de [quais] (todas, se vazia).
-Future<void> ajusta(List<int> quais) async {
+Future<void> ajusta(
+  List<int> quais, {
+  List<int> Function(int) como = ajustaFase,
+}) async {
   final linhas = [...fasesCalibradas];
   final fila = quais.isEmpty
       ? [for (var n = 1; n <= Fases.total; n++) n]
@@ -192,7 +322,7 @@ Future<void> ajusta(List<int> quais) async {
   Future<void> trabalha() async {
     while (fila.isNotEmpty) {
       final n = fila.removeAt(0);
-      linhas[n - 1] = await Isolate.run(() => ajustaFase(n));
+      linhas[n - 1] = await Isolate.run(() => como(n));
     }
   }
 
@@ -202,7 +332,7 @@ Future<void> ajusta(List<int> quais) async {
   ]);
   File('lib/core/fases_calibradas.dart').writeAsStringSync(
     '// Gerado por `dart run tool/simulate.dart calibra` seguido de\n'
-    '// `dart run tool/gente.dart ajusta`. Não edite à mão.\n\n'
+    '// `dart run tool/gente.dart ajusta` e `aperta`. Não edite à mão.\n\n'
     '/// Por fase: jogadas, meta de pontos ou de coleta (0 = a da base) e\n'
     '/// sementes em ordem de dificuldade, da normal à mais fácil.\n'
     'const fasesCalibradas = <List<int>>[\n'
@@ -213,6 +343,11 @@ Future<void> ajusta(List<int> quais) async {
 Future<void> main(List<String> a) async {
   if (a.first == 'ajusta') {
     return ajusta([for (final x in a.skip(1)) int.parse(x)]);
+  }
+  if (a.first == 'aperta') {
+    return ajusta([
+      for (var n = int.parse(a[1]); n <= int.parse(a[2]); n++) n,
+    ], como: apertaFase);
   }
   final de = int.parse(a[0]), ate = int.parse(a[1]), jogos = int.parse(a[2]);
   final linhas = <int, String>{};
